@@ -2,8 +2,8 @@ import { CouponCodeData } from '@internxt/sdk/dist/drive/payments/types/types';
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { bytesToString } from 'app/drive/services/size.service';
 import { Translate } from 'app/i18n/types';
+import { HIDDEN_COUPON_CODES } from 'views/Checkout/constants';
 import { Currency } from 'views/Checkout/types';
-import { HIDDEN_COUPON_CODES } from 'views/Checkout/components/CheckoutProductCard';
 import { formatPrice, getProductAmount } from 'views/Checkout/utils';
 
 export interface UrgentCheckoutPlanSummary {

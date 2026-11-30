@@ -320,7 +320,6 @@
     "form": {
       "emailLabel": "Ihre E-Mail-Adresse",
       "emailPlaceholder": "name@email.com",
-      "createPasswordLabel": "Passwort erstellen",
       "passwordLabel": "Ihr Passwort",
       "passwordPlaceholder": "Passwort",
       "togglePasswordVisibility": "Passwort anzeigen oder ausblenden",

@@ -320,7 +320,6 @@
     "form": {
       "emailLabel": "Tu dirección de correo electrónico",
       "emailPlaceholder": "tu@email.com",
-      "createPasswordLabel": "Crea una contraseña",
       "passwordLabel": "Tu contraseña",
       "passwordPlaceholder": "Contraseña",
       "togglePasswordVisibility": "Mostrar u ocultar la contraseña",

@@ -320,7 +320,6 @@
     "form": {
       "emailLabel": "Ваш адрес электронной почты",
       "emailPlaceholder": "name@email.com",
-      "createPasswordLabel": "Создайте пароль",
       "passwordLabel": "Ваш пароль",
       "passwordPlaceholder": "Пароль",
       "togglePasswordVisibility": "Показать или скрыть пароль",

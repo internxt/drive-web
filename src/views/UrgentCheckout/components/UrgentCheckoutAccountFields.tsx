@@ -15,8 +15,8 @@ interface UrgentCheckoutAccountFieldsProps {
   errors: FieldErrors<IFormValues>;
   register: UseFormRegister<IFormValues>;
   userData: UserInfoProps;
+  isPasswordlessSignUp: boolean;
   authError?: string;
-  isPasswordlessSignUp?: boolean;
   pendingAccountSetupEmail?: string;
   onAuthMethodToggled: (authMethod: AuthMethodTypes) => void;
   onLogOut: () => void;
@@ -29,8 +29,8 @@ export const UrgentCheckoutAccountFields = ({
   errors,
   register,
   userData,
+  isPasswordlessSignUp,
   authError,
-  isPasswordlessSignUp = false,
   pendingAccountSetupEmail,
   onAuthMethodToggled,
   onLogOut,
@@ -91,15 +91,11 @@ export const UrgentCheckoutAccountFields = ({
 
       {isPasswordFieldVisible && (
         <div className="flex flex-col gap-1.5">
-          <FieldLabel>
-            {isSignUp
-              ? translate('urgentCheckout.form.createPasswordLabel')
-              : translate('urgentCheckout.form.passwordLabel')}
-          </FieldLabel>
+          <FieldLabel>{translate('urgentCheckout.form.passwordLabel')}</FieldLabel>
           <div className="relative">
             <input
               type={isPasswordVisible ? 'text' : 'password'}
-              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              autoComplete="current-password"
               placeholder={translate('urgentCheckout.form.passwordPlaceholder')}
               className={`${URGENT_CHECKOUT_INPUT_CLASSNAME} pr-12`}
               aria-invalid={Boolean(errors.password)}

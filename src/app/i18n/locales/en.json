@@ -341,7 +341,6 @@
     "form": {
       "emailLabel": "Your email address",
       "emailPlaceholder": "you@email.com",
-      "createPasswordLabel": "Create a password",
       "passwordLabel": "Your password",
       "passwordPlaceholder": "Password",
       "togglePasswordVisibility": "Show or hide password",

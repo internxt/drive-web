@@ -341,7 +341,6 @@
     "form": {
       "emailLabel": "Seu endereço de e-mail",
       "emailPlaceholder": "voce@email.com",
-      "createPasswordLabel": "Crie uma senha",
       "passwordLabel": "Sua senha",
       "passwordPlaceholder": "Senha",
       "togglePasswordVisibility": "Mostrar ou ocultar a senha",

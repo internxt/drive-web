@@ -320,7 +320,6 @@
     "form": {
       "emailLabel": "Votre adresse email",
       "emailPlaceholder": "vous@email.com",
-      "createPasswordLabel": "Créer un mot de passe",
       "passwordLabel": "Votre mot de passe",
       "passwordPlaceholder": "Mot de passe",
       "togglePasswordVisibility": "Afficher ou masquer le mot de passe",

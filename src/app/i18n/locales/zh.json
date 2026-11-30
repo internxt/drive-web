@@ -341,7 +341,6 @@
     "form": {
       "emailLabel": "您的电子邮件地址",
       "emailPlaceholder": "name@email.com",
-      "createPasswordLabel": "创建密码",
       "passwordLabel": "您的密码",
       "passwordPlaceholder": "密码",
       "togglePasswordVisibility": "显示或隐藏密码",

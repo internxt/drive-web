@@ -35,10 +35,10 @@ interface UrgentCheckoutViewProps {
   checkoutViewVariables: {
     isPaying: boolean;
     authMethod: AuthMethodTypes;
+    currentSelectedPlan: PriceWithTax | null;
+    isPasswordlessSignUp: boolean;
     authError?: string;
     couponCodeData?: CouponCodeData;
-    currentSelectedPlan: PriceWithTax | null;
-    isPasswordlessSignUp?: boolean;
     pendingAccountSetupEmail?: string;
   };
   checkoutViewManager: CheckoutViewManager;
