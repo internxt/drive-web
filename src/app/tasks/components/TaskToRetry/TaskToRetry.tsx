@@ -1,9 +1,11 @@
 import { X } from '@phosphor-icons/react';
 import { FixedSizeList as List } from 'react-window';
-import TaskToRetryItem, { FailedItemToRetry } from '../TaskToRetryItem/TaskToRetryItem';
+import TaskToRetryItem from '../TaskToRetryItem/TaskToRetryItem';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import { Button, Modal } from '@internxt/ui';
 import RestartIcon from '../../../../assets/icons/tasklogger/circle-arrow.svg?react';
+import { canBeRetried } from 'app/upload/failedUploadItem';
+import { FailedItemToRetry } from 'app/tasks/types';
 
 interface TaskToRetryProps {
   isOpen: boolean;
@@ -12,8 +14,6 @@ interface TaskToRetryProps {
   onClose: () => void;
   onRetryAll?: () => void;
 }
-
-const canBeRetried = (failedItem: FailedItemToRetry) => failedItem.isRetryable && !failedItem.isRetrying;
 
 const TaskToRetry = ({ isOpen, failedItems, isUpload, onClose, onRetryAll }: TaskToRetryProps): JSX.Element => {
   const { translate } = useTranslationContext();

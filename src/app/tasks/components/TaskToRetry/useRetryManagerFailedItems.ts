@@ -7,8 +7,8 @@ import { renameFile } from 'app/crypto/services/utils';
 import { FileToUpload } from 'app/drive/services/file.service/types';
 import { DownloadItemType } from 'app/drive/services/downloadManager.service';
 import { UploadManagerFileParams } from 'app/tasks/upload/uploadFilesWithTasks';
-import { FailedItemToRetry } from '../TaskToRetryItem/TaskToRetryItem';
 import { enqueueRetry } from '../../services/retryQueue';
+import { FailedItemToRetry } from 'app/tasks/types';
 
 type DisplayData = Pick<FailedItemToRetry, 'name' | 'type' | 'size' | 'modifiedAt' | 'isFolder'>;
 
@@ -43,7 +43,7 @@ const getTaskId = ({ taskId, params }: RetryableTask): string => taskId ?? param
 
 const changeRetryStatus = (task: RetryableTask, status: RetryableTaskStatus): void => {
   if (task.type === RetryableTaskType.Download) {
-    RetryManager.changeStatus(getTaskId(task), status, { id: task.params?.id });
+    RetryManager.changeStatus(getTaskId(task), status, { uuid: task.params?.uuid });
     return;
   }
   RetryManager.changeStatus(getTaskId(task), status);

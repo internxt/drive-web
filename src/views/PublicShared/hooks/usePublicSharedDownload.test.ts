@@ -39,7 +39,9 @@ vi.mock('app/notifications/services/notifications.service', () => ({
   },
 }));
 
+import { ErrorMessages } from 'app/core/constants';
 import { downloadFile } from 'app/network/download';
+import errorService from 'services/error.service';
 import notificationsService from 'app/notifications/services/notifications.service';
 import { downloadPublicSharedItems } from 'app/share/services/share.service';
 import { binaryStreamToBlob } from 'services/stream.service';
@@ -76,12 +78,16 @@ const createDeferred = <T>() => {
   return { promise, resolve, reject };
 };
 
-const renderDownloadHook = ({ withCredentials = true }: { withCredentials?: boolean } = {}) =>
+const renderDownloadHook = ({
+  withCredentials = true,
+  accessToken,
+}: { withCredentials?: boolean; accessToken?: string } = {}) =>
   renderHook(() =>
     usePublicSharedDownload({
       credentials: withCredentials ? CREDENTIALS : undefined,
       publicShareKey: PUBLIC_SHARE_KEY,
       code: CODE,
+      accessToken,
       resourcesToken: 'resources-token',
     }),
   );
@@ -241,6 +247,44 @@ describe('usePublicSharedDownload', () => {
       expect(result.current.isDownloading).toBe(false);
     });
 
+    test('When the link is password protected, then the download is started with the code and the access token', () => {
+      mockedDownloadPublicSharedItems.mockResolvedValue();
+      const items = [createFileItem()];
+
+      const { result } = renderDownloadHook({ accessToken: 'access-token' });
+      act(() => {
+        result.current.downloadItems(items);
+      });
+
+      expect(mockedDownloadPublicSharedItems).toHaveBeenCalledWith({
+        items,
+        credentials: CREDENTIALS,
+        key: PUBLIC_SHARE_KEY,
+        code: CODE,
+        accessToken: 'access-token',
+        resourcesToken: 'resources-token',
+      });
+    });
+
+    test('When the link is not password protected, then the download is started with the code and no access token', () => {
+      mockedDownloadPublicSharedItems.mockResolvedValue();
+      const items = [createFileItem()];
+
+      const { result } = renderDownloadHook();
+      act(() => {
+        result.current.downloadItems(items);
+      });
+
+      expect(mockedDownloadPublicSharedItems).toHaveBeenCalledWith({
+        items,
+        credentials: CREDENTIALS,
+        key: PUBLIC_SHARE_KEY,
+        code: CODE,
+        accessToken: undefined,
+        resourcesToken: 'resources-token',
+      });
+    });
+
     test('When the download fails, then an error notification is shown and isDownloading is reset', async () => {
       mockedDownloadPublicSharedItems.mockRejectedValue(new Error('zip failed'));
 
@@ -253,6 +297,21 @@ describe('usePublicSharedDownload', () => {
         expect(result.current.isDownloading).toBe(false);
       });
       expect(notificationsService.show).toHaveBeenCalledWith({ text: 'zip failed', type: 'error' });
+    });
+
+    test('when the download is cancelled from the browser, then it ends without reporting or showing an error', async () => {
+      mockedDownloadPublicSharedItems.mockRejectedValue(new Error(ErrorMessages.DownloadCancelledFromBrowser));
+
+      const { result } = renderDownloadHook();
+      act(() => {
+        result.current.downloadItems([createFileItem()]);
+      });
+
+      await waitFor(() => {
+        expect(result.current.isDownloading).toBe(false);
+      });
+      expect(errorService.reportError).not.toHaveBeenCalled();
+      expect(notificationsService.show).not.toHaveBeenCalled();
     });
 
     test('When there are no items or no credentials, then no download is started', () => {
