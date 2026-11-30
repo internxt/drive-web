@@ -66,6 +66,7 @@ const PublicSharedFolderContent = ({
 
   const { isDownloading, downloadItems, previewItem, previewBlob, previewProgress, openPreview, closePreview } =
     usePublicSharedDownload({
+      access,
       credentials: shareCredentials,
       publicShareKey,
       code,

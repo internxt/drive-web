@@ -18,6 +18,7 @@ import shareService, {
   derivePublicSharingKey,
   downloadPublicSharedFile,
   downloadPublicSharedFolder,
+  downloadPublicSharedFolderFile,
   downloadPublicSharedItems,
   downloadPublicSharedThumbnail,
   getPublicShareLink,
@@ -570,20 +571,26 @@ describe('decryptPublicSharingCodeWithOwner', () => {
 const PUBLIC_ACCESS: PublicShareAccess = { sharingId: 'sharing-id', code: 'plain-code', accessToken: 'access-token' };
 
 const publicShareClient = {
+  getPublicSharedFileDownloadAccess: vi.fn(),
   getPublicSharedThumbnailDownloadAccess: vi.fn(),
 };
+
+const issuedAccessFor = (uuid: string) => ({
+  bucket: 'bucket-id',
+  fileId: `${uuid}-network-id`,
+  encryptionKey: 'abcd',
+  token: `${uuid}-token`,
+});
 
 const stubPublicShareClient = () => {
   vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({
     createShareClient: () => publicShareClient,
   } as unknown as ReturnType<typeof SdkFactory.getNewApiInstance>);
+  publicShareClient.getPublicSharedFileDownloadAccess.mockImplementation(async (_sharingId: string, fileUuid: string) =>
+    issuedAccessFor(fileUuid),
+  );
   publicShareClient.getPublicSharedThumbnailDownloadAccess.mockImplementation(
-    async (_sharingId: string, fileUuid: string) => ({
-      bucket: 'bucket-id',
-      fileId: `${fileUuid}-thumbnail-network-id`,
-      encryptionKey: 'abcd',
-      token: `${fileUuid}-thumbnail-token`,
-    }),
+    async (_sharingId: string, fileUuid: string) => issuedAccessFor(`${fileUuid}-thumbnail`),
   );
 };
 
@@ -905,6 +912,52 @@ describe('Download public shared items', () => {
         undefined,
       );
     });
+  });
+});
+
+describe('Download public shared folder file', () => {
+  const FILE = { uuid: 'photo-uuid', size: '3' };
+
+  beforeEach(() => {
+    stubPublicShareClient();
+    vi.mocked(downloadFile).mockImplementation(async () => createStream(new Uint8Array([1])));
+  });
+
+  test('when a visitor downloads one file from a public folder, then the file is fetched with the access token and file key issued for that file', async () => {
+    await downloadPublicSharedFolderFile(PUBLIC_ACCESS, FILE);
+
+    expect(publicShareClient.getPublicSharedFileDownloadAccess).toHaveBeenCalledWith(
+      'sharing-id',
+      'photo-uuid',
+      'plain-code',
+      'access-token',
+    );
+    expect(downloadFile).toHaveBeenCalledWith({
+      bucketId: 'bucket-id',
+      fileId: 'photo-uuid-network-id',
+      encryptionKey: Buffer.from('abcd', 'hex'),
+      token: 'photo-uuid-token',
+    });
+  });
+
+  test('when an unprotected public folder file is requested, then download access is asked without an access token', async () => {
+    await downloadPublicSharedFolderFile({ sharingId: 'sharing-id', code: 'plain-code' }, FILE);
+
+    expect(publicShareClient.getPublicSharedFileDownloadAccess).toHaveBeenCalledWith(
+      'sharing-id',
+      'photo-uuid',
+      'plain-code',
+      undefined,
+    );
+  });
+
+  test('when download access for a file is denied, then the error reaches the caller and nothing is downloaded from the network', async () => {
+    publicShareClient.getPublicSharedFileDownloadAccess.mockRejectedValue(new Error('Forbidden'));
+
+    await expect(downloadPublicSharedFolderFile(PUBLIC_ACCESS, FILE)).rejects.toThrow('Forbidden');
+
+    expect(downloadFile).not.toHaveBeenCalled();
+    expect(multipartDownloadFile).not.toHaveBeenCalled();
   });
 });
 

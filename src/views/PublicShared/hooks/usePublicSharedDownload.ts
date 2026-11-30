@@ -1,16 +1,16 @@
 import { useRef, useState } from 'react';
 import { ErrorMessages } from 'app/core/constants';
 import { getIsTypeAllowedAndFileExtensionGroupValues } from 'app/drive/components/FileViewer/utils/fileViewerUtils';
-import { downloadFile } from 'app/network/download';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
-import { downloadPublicSharedItems } from 'app/share/services/share.service';
-import { AdvancedSharedItem } from 'app/share/types';
+import { downloadPublicSharedFolderFile, downloadPublicSharedItems } from 'app/share/services/share.service';
+import { AdvancedSharedItem, PublicShareAccess } from 'app/share/types';
 import { isFileSizePreviewable } from 'services';
 import errorService from 'services/error.service';
 import { binaryStreamToBlob } from 'services/stream.service';
 
 interface UsePublicSharedDownloadProps {
+  access: PublicShareAccess;
   credentials?: NetworkCredentials;
   publicShareKey: FileKey;
   code: string;
@@ -22,6 +22,7 @@ const isTypeAllowed = (shareItem: AdvancedSharedItem) =>
   !!getIsTypeAllowedAndFileExtensionGroupValues(shareItem)?.isTypeAllowed;
 
 const usePublicSharedDownload = ({
+  access,
   credentials,
   publicShareKey,
   code,
@@ -68,7 +69,7 @@ const usePublicSharedDownload = ({
   };
 
   const openPreview = (shareItem: AdvancedSharedItem) => {
-    if (shareItem.isFolder || !credentials) return;
+    if (shareItem.isFolder) return;
 
     previewRequestIdRef.current += 1;
     const requestId = previewRequestIdRef.current;
@@ -76,20 +77,14 @@ const usePublicSharedDownload = ({
     setPreviewBlob(null);
     setPreviewProgress(0);
 
-    const { bucket, fileId } = shareItem;
-    if (!isTypeAllowed(shareItem) || !isFileSizePreviewable(Number(shareItem.size)) || !bucket || !fileId) return;
+    const fileSize = Number(shareItem.size);
+    if (!isTypeAllowed(shareItem) || !isFileSizePreviewable(fileSize) || fileSize === 0) return;
 
-    downloadFile({
-      bucketId: bucket,
-      fileId,
-      creds: credentials,
-      key: publicShareKey,
-      options: {
-        notifyProgress: (totalBytes, downloadedBytes) => {
-          if (previewRequestIdRef.current === requestId) {
-            setPreviewProgress(downloadedBytes / totalBytes);
-          }
-        },
+    downloadPublicSharedFolderFile(access, shareItem, {
+      notifyProgress: (totalBytes, downloadedBytes) => {
+        if (previewRequestIdRef.current === requestId) {
+          setPreviewProgress(downloadedBytes / totalBytes);
+        }
       },
     })
       .then((fileStream) => binaryStreamToBlob(fileStream, shareItem.type || ''))

@@ -1,14 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
-import { AdvancedSharedItem } from 'app/share/types';
+import { AdvancedSharedItem, PublicShareAccess } from 'app/share/types';
 import usePublicSharedDownload from './usePublicSharedDownload';
-
-vi.mock('app/network/download', () => ({
-  downloadFile: vi.fn(),
-}));
 
 vi.mock('app/share/services/share.service', () => ({
   downloadPublicSharedItems: vi.fn(),
+  downloadPublicSharedFolderFile: vi.fn(),
 }));
 
 vi.mock('services/stream.service', () => ({
@@ -40,19 +37,19 @@ vi.mock('app/notifications/services/notifications.service', () => ({
 }));
 
 import { ErrorMessages } from 'app/core/constants';
-import { downloadFile } from 'app/network/download';
 import errorService from 'services/error.service';
 import notificationsService from 'app/notifications/services/notifications.service';
-import { downloadPublicSharedItems } from 'app/share/services/share.service';
+import { downloadPublicSharedFolderFile, downloadPublicSharedItems } from 'app/share/services/share.service';
 import { binaryStreamToBlob } from 'services/stream.service';
 
-const mockedDownloadFile = vi.mocked(downloadFile);
+const mockedDownloadFile = vi.mocked(downloadPublicSharedFolderFile);
 const mockedDownloadPublicSharedItems = vi.mocked(downloadPublicSharedItems);
 const mockedBinaryStreamToBlob = vi.mocked(binaryStreamToBlob);
 
 const CREDENTIALS = { user: 'network-user', pass: 'network-pass' };
 const PUBLIC_SHARE_KEY = { mnemonic: 'mnemonic' };
 const CODE = 'plain-code';
+const ACCESS: PublicShareAccess = { sharingId: 'sharing-id', code: CODE, accessToken: 'access-token' };
 
 const createFileItem = (overrides: Partial<AdvancedSharedItem> = {}): AdvancedSharedItem =>
   ({
@@ -62,8 +59,6 @@ const createFileItem = (overrides: Partial<AdvancedSharedItem> = {}): AdvancedSh
     name: 'encrypted-name',
     type: 'png',
     size: '100',
-    bucket: 'bucket-id',
-    fileId: 'network-file-id',
     isFolder: false,
     ...overrides,
   }) as AdvancedSharedItem;
@@ -84,6 +79,7 @@ const renderDownloadHook = ({
 }: { withCredentials?: boolean; accessToken?: string } = {}) =>
   renderHook(() =>
     usePublicSharedDownload({
+      access: ACCESS,
       credentials: withCredentials ? CREDENTIALS : undefined,
       publicShareKey: PUBLIC_SHARE_KEY,
       code: CODE,
@@ -94,7 +90,7 @@ const renderDownloadHook = ({
 
 describe('usePublicSharedDownload', () => {
   describe('openPreview', () => {
-    test('When a previewable file is opened, then its blob is downloaded and exposed', async () => {
+    test('when a previewable file is opened, then its content comes from the file own access token', async () => {
       const fileStream = new ReadableStream();
       const fileBlob = new Blob(['content']);
       mockedDownloadFile.mockResolvedValue(fileStream);
@@ -110,13 +106,11 @@ describe('usePublicSharedDownload', () => {
       await waitFor(() => {
         expect(result.current.previewBlob).toBe(fileBlob);
       });
-      expect(mockedDownloadFile).toHaveBeenCalledWith(
-        expect.objectContaining({ bucketId: 'bucket-id', fileId: 'network-file-id', creds: CREDENTIALS }),
-      );
+      expect(mockedDownloadFile).toHaveBeenCalledWith(ACCESS, item, { notifyProgress: expect.any(Function) });
     });
 
     test('When an empty file is opened, then it is not previewable and the network is not requested', () => {
-      const item = createFileItem({ size: '0', fileId: null } as unknown as Partial<AdvancedSharedItem>);
+      const item = createFileItem({ size: '0' } as unknown as Partial<AdvancedSharedItem>);
 
       const { result } = renderDownloadHook();
       act(() => {
@@ -158,7 +152,7 @@ describe('usePublicSharedDownload', () => {
       const secondBlob = new Blob(['second']);
       mockedDownloadFile.mockReturnValueOnce(firstDeferred.promise).mockReturnValueOnce(secondDeferred.promise);
       mockedBinaryStreamToBlob.mockImplementation(async (stream) => (stream === firstStream ? firstBlob : secondBlob));
-      const secondItem = createFileItem({ uuid: 'second-file-uuid', fileId: 'second-network-file-id' });
+      const secondItem = createFileItem({ uuid: 'second-file-uuid' });
 
       const { result } = renderDownloadHook();
       act(() => {
@@ -187,7 +181,7 @@ describe('usePublicSharedDownload', () => {
       act(() => {
         result.current.openPreview(createFileItem());
       });
-      const staleNotifyProgress = mockedDownloadFile.mock.calls[0][0].options?.notifyProgress;
+      const staleNotifyProgress = mockedDownloadFile.mock.calls[0][2]?.notifyProgress;
       act(() => {
         result.current.closePreview();
       });
@@ -212,18 +206,12 @@ describe('usePublicSharedDownload', () => {
       expect(notificationsService.show).toHaveBeenCalledWith({ text: 'download failed', type: 'error' });
     });
 
-    test('When the item is a folder or there are no credentials, then no preview is opened', () => {
-      const { result: withoutCredentials } = renderDownloadHook({ withCredentials: false });
-      act(() => {
-        withoutCredentials.current.openPreview(createFileItem());
-      });
-
+    test('when the item is a folder, then no preview is opened', () => {
       const { result } = renderDownloadHook();
       act(() => {
         result.current.openPreview(createFileItem({ isFolder: true }));
       });
 
-      expect(withoutCredentials.current.previewItem).toBeNull();
       expect(result.current.previewItem).toBeNull();
       expect(mockedDownloadFile).not.toHaveBeenCalled();
     });

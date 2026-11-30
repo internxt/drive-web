@@ -28,7 +28,7 @@ import errorService from 'services/error.service';
 import workspacesService from 'services/workspace.service';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import { DownloadManager } from '../../network/DownloadManager';
-import { downloadFile } from 'app/network/download';
+import { downloadFile, IDownloadParams } from 'app/network/download';
 import { downloadFileBySize } from 'app/network/download/downloadFileBySize';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 import downloadService from 'app/drive/services/download.service';
@@ -109,6 +109,16 @@ export function getPublicSharedFolderContent(
     });
 }
 
+export function getPublicSharedFileDownloadAccess(
+  { sharingId, code, accessToken }: PublicShareAccess,
+  fileUuid: string,
+): Promise<PublicSharedFileDownloadAccess> {
+  const shareClient = SdkFactory.getNewApiInstance().createShareClient();
+  return shareClient.getPublicSharedFileDownloadAccess(sharingId, fileUuid, code, accessToken).catch((error) => {
+    throw errorService.castError(error);
+  });
+}
+
 export function getPublicSharedThumbnailDownloadAccess(
   { sharingId, code, accessToken }: PublicShareAccess,
   fileUuid: string,
@@ -116,6 +126,27 @@ export function getPublicSharedThumbnailDownloadAccess(
   const shareClient = SdkFactory.getNewApiInstance().createShareClient();
   return shareClient.getPublicSharedThumbnailDownloadAccess(sharingId, fileUuid, code, accessToken).catch((error) => {
     throw errorService.castError(error);
+  });
+}
+
+/**
+ * Streams one file of a public folder share with a per-file, short-lived network token issued by
+ * Drive Server. Network credentials are never involved.
+ */
+export async function downloadPublicSharedFolderFile(
+  access: PublicShareAccess,
+  file: { uuid: string; size: string | number },
+  options?: IDownloadParams['options'],
+): Promise<ReadableStream<Uint8Array>> {
+  const { bucket, fileId, encryptionKey, token } = await getPublicSharedFileDownloadAccess(access, file.uuid);
+
+  return downloadFileBySize({
+    bucketId: bucket,
+    fileId,
+    encryptionKey: Buffer.from(encryptionKey, 'hex'),
+    token,
+    fileSize: Number(file.size),
+    options,
   });
 }
 
