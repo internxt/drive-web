@@ -28,7 +28,11 @@ vi.mock('app/store/slices/storage/storage.thunks/renameItemsThunk', () => ({
 }));
 vi.mock('services/referral.service', () => ({ default: { trackFileUpload: vi.fn(), trackFolderUpload: vi.fn() } }));
 vi.mock('app/network/networkInformation', () => ({ logNetworkInfoForUpload: vi.fn() }));
-vi.mock('i18next', () => ({ t: (key: string) => key }));
+vi.mock('i18next', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  keyFromSelector: vi.fn(),
+  t: (key: string) => key,
+}));
 
 const DESTINATION_UUID = 'destination-uuid';
 
