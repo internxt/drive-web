@@ -12,12 +12,14 @@ import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/ser
 import { downloadFile, multipartDownloadFile } from 'app/network/download';
 import { MIN_DOWNLOAD_MULTIPART_SIZE } from 'app/network/networkConstants';
 import { FlatFolderZip } from 'services/zip.service';
-import { AdvancedSharedItem } from '../types';
+import { SdkFactory } from '../../core/factory/sdk';
+import { AdvancedSharedItem, PublicShareAccess } from '../types';
 import shareService, {
   derivePublicSharingKey,
   downloadPublicSharedFile,
   downloadPublicSharedFolder,
   downloadPublicSharedItems,
+  downloadPublicSharedThumbnail,
   getPublicShareLink,
   PublicSharedFile,
 } from './share.service';
@@ -565,6 +567,34 @@ describe('decryptPublicSharingCodeWithOwner', () => {
   });
 });
 
+const PUBLIC_ACCESS: PublicShareAccess = { sharingId: 'sharing-id', code: 'plain-code', accessToken: 'access-token' };
+
+const publicShareClient = {
+  getPublicSharedThumbnailDownloadAccess: vi.fn(),
+};
+
+const stubPublicShareClient = () => {
+  vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({
+    createShareClient: () => publicShareClient,
+  } as unknown as ReturnType<typeof SdkFactory.getNewApiInstance>);
+  publicShareClient.getPublicSharedThumbnailDownloadAccess.mockImplementation(
+    async (_sharingId: string, fileUuid: string) => ({
+      bucket: 'bucket-id',
+      fileId: `${fileUuid}-thumbnail-network-id`,
+      encryptionKey: 'abcd',
+      token: `${fileUuid}-thumbnail-token`,
+    }),
+  );
+};
+
+const createStream = (content: Uint8Array) =>
+  new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(content);
+      controller.close();
+    },
+  });
+
 describe('derivePublicSharingKey', () => {
   const code = 'plain-code';
 
@@ -597,14 +627,6 @@ describe('Download public shared items', () => {
   const CREDENTIALS = { user: 'network-user', pass: 'network-pass' };
   const KEY = { mnemonic: 'test mnemonic' };
   const CODE = 'plain-code';
-
-  const createStream = (content: Uint8Array) =>
-    new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(content);
-        controller.close();
-      },
-    });
 
   const createPublicFile = (plainName: string, fileId: string): AdvancedSharedItem =>
     ({
@@ -883,6 +905,34 @@ describe('Download public shared items', () => {
         undefined,
       );
     });
+  });
+});
+
+describe('Download public shared thumbnail', () => {
+  beforeEach(() => {
+    stubPublicShareClient();
+  });
+
+  test('when a thumbnail of a public folder file is loaded, then it is fetched with the thumbnail access token and key issued for that file', async () => {
+    const thumbnailContent = new Uint8Array([1, 2, 3]);
+    vi.mocked(downloadFile).mockResolvedValueOnce(createStream(thumbnailContent));
+
+    const thumbnailBlob = await downloadPublicSharedThumbnail(PUBLIC_ACCESS, 'photo-uuid');
+
+    expect(publicShareClient.getPublicSharedThumbnailDownloadAccess).toHaveBeenCalledWith(
+      'sharing-id',
+      'photo-uuid',
+      'plain-code',
+      'access-token',
+    );
+    expect(downloadFile).toHaveBeenCalledWith({
+      bucketId: 'bucket-id',
+      fileId: 'photo-uuid-thumbnail-network-id',
+      encryptionKey: Buffer.from('abcd', 'hex'),
+      token: 'photo-uuid-thumbnail-token',
+      options: undefined,
+    });
+    expect(new Uint8Array(await thumbnailBlob.arrayBuffer())).toStrictEqual(thumbnailContent);
   });
 });
 

@@ -5,7 +5,7 @@ import FileViewer from 'app/drive/components/FileViewer/FileViewer';
 import iconService from 'app/drive/services/icon.service';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import { derivePublicSharingKey } from 'app/share/services/share.service';
-import { AdvancedSharedItem } from 'app/share/types';
+import { AdvancedSharedItem, PublicShareAccess } from 'app/share/types';
 import { useAppDispatch, useAppSelector } from 'app/store/hooks';
 import { useMemo, useState } from 'react';
 import { useDrop } from 'react-dnd';
@@ -20,6 +20,7 @@ import PublicSharedItemList from './PublicSharedItemList';
 interface PublicSharedFolderContentProps {
   rootFolderUuid: string;
   rootFolderName: string;
+  access: PublicShareAccess;
   code: string;
   accessToken?: string;
   encryptionKey: string;
@@ -32,6 +33,7 @@ const SHARED_ROOT_BREADCRUMB_ID = 'ROOT_FOLDER_ID';
 const PublicSharedFolderContent = ({
   rootFolderUuid,
   rootFolderName,
+  access,
   code,
   accessToken,
   encryptionKey,
@@ -202,7 +204,7 @@ const PublicSharedFolderContent = ({
       <div className="public-shared-list flex min-h-0 w-full flex-1 flex-col overflow-y-auto">
         <PublicSharedItemList
           shareItems={reorderedShareItems}
-          publicShareKey={publicShareKey}
+          access={access}
           isLoading={isLoading}
           hasError={hasError}
           hasMoreItems={hasMoreItems}

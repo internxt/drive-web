@@ -5,6 +5,7 @@ import {
   CreateSharingPayload,
   ListAllSharedFoldersResponse,
   ListSharedItemsResponse,
+  PublicSharedFileDownloadAccess,
   PublicSharedItemInfo,
   Role,
   ShareDomainsResponse,
@@ -27,13 +28,15 @@ import errorService from 'services/error.service';
 import workspacesService from 'services/workspace.service';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import { DownloadManager } from '../../network/DownloadManager';
+import { downloadFile } from 'app/network/download';
 import { downloadFileBySize } from 'app/network/download/downloadFileBySize';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
+import { binaryStreamToBlob } from 'services/stream.service';
 import { FlatFolderZip } from 'services/zip.service';
 import notificationsService, { ToastType } from '../../notifications/services/notifications.service';
-import { AdvancedSharedItem } from '../types';
+import { AdvancedSharedItem, PublicShareAccess } from '../types';
 import { domainManager } from './DomainManager';
 import { generateCaptchaToken } from 'utils';
 import { copyTextToClipboard } from 'utils/copyToClipboard.utils';
@@ -104,6 +107,37 @@ export function getPublicSharedFolderContent(
     .catch((error) => {
       throw error;
     });
+}
+
+export function getPublicSharedThumbnailDownloadAccess(
+  { sharingId, code, accessToken }: PublicShareAccess,
+  fileUuid: string,
+): Promise<PublicSharedFileDownloadAccess> {
+  const shareClient = SdkFactory.getNewApiInstance().createShareClient();
+  return shareClient.getPublicSharedThumbnailDownloadAccess(sharingId, fileUuid, code, accessToken).catch((error) => {
+    throw errorService.castError(error);
+  });
+}
+
+/**
+ * Downloads a thumbnail of a public folder file using its own thumbnail access token, without network credentials.
+ */
+export async function downloadPublicSharedThumbnail(
+  access: PublicShareAccess,
+  fileUuid: string,
+  abortController?: AbortController,
+): Promise<Blob> {
+  const { bucket, fileId, encryptionKey, token } = await getPublicSharedThumbnailDownloadAccess(access, fileUuid);
+
+  const thumbnailStream = await downloadFile({
+    bucketId: bucket,
+    fileId,
+    encryptionKey: Buffer.from(encryptionKey, 'hex'),
+    token,
+    options: abortController && { notifyProgress: () => undefined, abortController },
+  });
+
+  return binaryStreamToBlob(thumbnailStream);
 }
 
 export function deleteShareLink(shareId: string): Promise<{ deleted: boolean; shareId: string }> {
