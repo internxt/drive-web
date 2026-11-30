@@ -43,12 +43,7 @@ const PublicSharedFolderContent = ({
     onNextPage,
     navigateToFolder,
     navigateToFolderAtIndex,
-  } = usePublicSharedFolderContent({
-    rootFolderUuid,
-    rootFolderName,
-    code: access.code,
-    accessToken: access.accessToken,
-  });
+  } = usePublicSharedFolderContent({ rootFolderUuid, rootFolderName, access });
   const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
   const [selectedItems, setSelectedItems] = useState<AdvancedSharedItem[]>([]);
   const [orderBy, setOrderBy] = useState<{ field: OrderField; direction: OrderDirection }>();
