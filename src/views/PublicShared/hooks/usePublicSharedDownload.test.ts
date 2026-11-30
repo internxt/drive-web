@@ -48,8 +48,7 @@ const mockedBinaryStreamToBlob = vi.mocked(binaryStreamToBlob);
 
 const CREDENTIALS = { user: 'network-user', pass: 'network-pass' };
 const PUBLIC_SHARE_KEY = { mnemonic: 'mnemonic' };
-const CODE = 'plain-code';
-const ACCESS: PublicShareAccess = { sharingId: 'sharing-id', code: CODE, accessToken: 'access-token' };
+const ACCESS: PublicShareAccess = { sharingId: 'sharing-id', code: 'plain-code', accessToken: 'access-token' };
 
 const createFileItem = (overrides: Partial<AdvancedSharedItem> = {}): AdvancedSharedItem =>
   ({
@@ -73,17 +72,12 @@ const createDeferred = <T>() => {
   return { promise, resolve, reject };
 };
 
-const renderDownloadHook = ({
-  withCredentials = true,
-  accessToken,
-}: { withCredentials?: boolean; accessToken?: string } = {}) =>
+const renderDownloadHook = ({ withCredentials = true }: { withCredentials?: boolean } = {}) =>
   renderHook(() =>
     usePublicSharedDownload({
       access: ACCESS,
       credentials: withCredentials ? CREDENTIALS : undefined,
       publicShareKey: PUBLIC_SHARE_KEY,
-      code: CODE,
-      accessToken,
       resourcesToken: 'resources-token',
     }),
   );
@@ -235,26 +229,7 @@ describe('usePublicSharedDownload', () => {
       expect(result.current.isDownloading).toBe(false);
     });
 
-    test('When the link is password protected, then the download is started with the code and the access token', () => {
-      mockedDownloadPublicSharedItems.mockResolvedValue();
-      const items = [createFileItem()];
-
-      const { result } = renderDownloadHook({ accessToken: 'access-token' });
-      act(() => {
-        result.current.downloadItems(items);
-      });
-
-      expect(mockedDownloadPublicSharedItems).toHaveBeenCalledWith({
-        items,
-        credentials: CREDENTIALS,
-        key: PUBLIC_SHARE_KEY,
-        code: CODE,
-        accessToken: 'access-token',
-        resourcesToken: 'resources-token',
-      });
-    });
-
-    test('When the link is not password protected, then the download is started with the code and no access token', () => {
+    test('when a download starts, then the link access is handed to the download', () => {
       mockedDownloadPublicSharedItems.mockResolvedValue();
       const items = [createFileItem()];
 
@@ -267,8 +242,7 @@ describe('usePublicSharedDownload', () => {
         items,
         credentials: CREDENTIALS,
         key: PUBLIC_SHARE_KEY,
-        code: CODE,
-        accessToken: undefined,
+        access: ACCESS,
         resourcesToken: 'resources-token',
       });
     });

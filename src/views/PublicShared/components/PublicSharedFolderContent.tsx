@@ -69,8 +69,6 @@ const PublicSharedFolderContent = ({
       access,
       credentials: shareCredentials,
       publicShareKey,
-      code,
-      accessToken,
       resourcesToken: nextLevelToken,
     });
 

@@ -13,8 +13,6 @@ interface UsePublicSharedDownloadProps {
   access: PublicShareAccess;
   credentials?: NetworkCredentials;
   publicShareKey: FileKey;
-  code: string;
-  accessToken?: string;
   resourcesToken?: string;
 }
 
@@ -25,8 +23,6 @@ const usePublicSharedDownload = ({
   access,
   credentials,
   publicShareKey,
-  code,
-  accessToken,
   resourcesToken,
 }: UsePublicSharedDownloadProps) => {
   const [isDownloading, setIsDownloading] = useState(false);
@@ -44,8 +40,7 @@ const usePublicSharedDownload = ({
       items: itemsToDownload,
       credentials,
       key: publicShareKey,
-      code,
-      accessToken,
+      access,
       resourcesToken,
     })
       .catch((err) => {

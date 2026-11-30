@@ -508,23 +508,25 @@ class DirectorySharedFilesIterator implements Iterator<SharedFiles> {
   }
 }
 
+interface PublicIteratorQuery {
+  directoryId: string;
+  resourcesToken?: string;
+  access: PublicShareAccess;
+}
+
 class DirectoryPublicSharedFolderIterator implements Iterator<SharedFolders> {
   private page: number;
   private itemsPerPage: number;
-  private readonly queryValues: { directoryId: string; resourcesToken?: string; code?: string; accessToken?: string };
+  private readonly queryValues: PublicIteratorQuery;
 
-  constructor(
-    queryValues: { directoryId: string; resourcesToken?: string; code?: string; accessToken?: string },
-    page?: number,
-    itemsPerPage?: number,
-  ) {
+  constructor(queryValues: PublicIteratorQuery, page?: number, itemsPerPage?: number) {
     this.page = page ?? 0;
     this.itemsPerPage = itemsPerPage ?? 5;
     this.queryValues = queryValues;
   }
 
   async next() {
-    const { directoryId, resourcesToken, accessToken } = this.queryValues;
+    const { directoryId, resourcesToken, access } = this.queryValues;
     const items = await getPublicSharedFolderContent(
       directoryId,
       'folders',
@@ -533,7 +535,7 @@ class DirectoryPublicSharedFolderIterator implements Iterator<SharedFolders> {
       this.itemsPerPage,
       undefined,
       undefined,
-      accessToken,
+      access.accessToken,
     );
     const folders = items.items.map((folder) => ({ ...folder, name: folder?.plainName ?? folder.name }));
     this.page += 1;
@@ -547,20 +549,16 @@ class DirectoryPublicSharedFolderIterator implements Iterator<SharedFolders> {
 class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
   private page: number;
   private itemsPerPage: number;
-  private readonly queryValues: { directoryId: string; resourcesToken?: string; code?: string; accessToken?: string };
+  private readonly queryValues: PublicIteratorQuery;
 
-  constructor(
-    queryValues: { directoryId: string; resourcesToken?: string; code?: string; accessToken?: string },
-    page?: number,
-    itemsPerPage?: number,
-  ) {
+  constructor(queryValues: PublicIteratorQuery, page?: number, itemsPerPage?: number) {
     this.page = page ?? 0;
     this.itemsPerPage = itemsPerPage ?? 15;
     this.queryValues = queryValues;
   }
 
   async next() {
-    const { directoryId, resourcesToken, code, accessToken } = this.queryValues;
+    const { directoryId, resourcesToken, access } = this.queryValues;
 
     const items = await getPublicSharedFolderContent(
       directoryId,
@@ -568,9 +566,9 @@ class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
       resourcesToken ?? '',
       this.page,
       this.itemsPerPage,
-      code,
+      access.code,
       undefined,
-      accessToken,
+      access.accessToken,
     );
     const files = items.items.map((file) => ({ ...file, name: file?.plainName ?? file.name }));
     this.page += 1;
@@ -711,23 +709,20 @@ const saveToDownloads = async ({
   return downloadToFs({ filename, source: getSource(), support, abortController, size });
 };
 
-const hasNetworkContent = (item: AdvancedSharedItem): item is AdvancedSharedItem & { fileId: string } =>
-  Number(item.size) !== 0 && !!item.fileId;
+const hasNetworkContent = (item: AdvancedSharedItem): boolean => Number(item.size) !== 0;
 
 export async function downloadPublicSharedItems({
   items,
   credentials,
   key,
-  code,
-  accessToken,
+  access,
   resourcesToken,
   updateNumItems,
 }: {
   items: AdvancedSharedItem[];
   credentials: NetworkCredentials;
   key: FileKey;
-  code: string;
-  accessToken?: string;
+  access: PublicShareAccess;
   resourcesToken?: string;
   updateNumItems?: () => void;
 }): Promise<void> {
@@ -736,7 +731,7 @@ export async function downloadPublicSharedItems({
 
   const createFoldersIterator = (directoryUuid: string, token?: string) => {
     return new DirectoryPublicSharedFolderIterator(
-      { directoryId: directoryUuid, resourcesToken: token ?? resourcesToken, code, accessToken },
+      { directoryId: directoryUuid, resourcesToken: token ?? resourcesToken, access },
       initPage,
       itemsPerPage,
     );
@@ -744,7 +739,7 @@ export async function downloadPublicSharedItems({
 
   const createFilesIterator = (directoryUuid: string, token?: string) => {
     return new DirectoryPublicSharedFilesIterator(
-      { directoryId: directoryUuid, resourcesToken: token ?? resourcesToken, code, accessToken },
+      { directoryId: directoryUuid, resourcesToken: token ?? resourcesToken, access },
       initPage,
       itemsPerPage,
     );
@@ -755,17 +750,7 @@ export async function downloadPublicSharedItems({
       return new Blob([]).stream();
     }
 
-    if (!file.bucket) {
-      throw new Error(`Missing network data to download shared file '${getPublicItemDownloadName(file)}'`);
-    }
-
-    return downloadFileBySize({
-      bucketId: file.bucket,
-      fileId: file.fileId,
-      creds: credentials,
-      key,
-      fileSize: Number(file.size),
-    });
+    return downloadPublicSharedFolderFile(access, file);
   };
 
   if (items.length === 1 && !items[0].isFolder) {
@@ -817,20 +802,18 @@ export async function downloadPublicSharedFolder({
   encryptionKey,
   item,
   token,
-  code,
-  accessToken,
+  access,
   incrementItemCount,
   sharingVersion,
 }: {
   encryptionKey: string;
   item;
   token?: string;
-  code: string;
-  accessToken?: string;
+  access: PublicShareAccess;
   incrementItemCount: () => void;
   sharingVersion: string;
 }): Promise<void> {
-  const key = derivePublicSharingKey({ encryptionKey, code, sharingVersion });
+  const key = derivePublicSharingKey({ encryptionKey, code: access.code, sharingVersion });
 
   const { credentials } = await shareService.getPublicSharedFolderContent(
     // folderUUID
@@ -839,9 +822,9 @@ export async function downloadPublicSharedFolder({
     '',
     0,
     15,
-    code,
+    access.code,
     undefined,
-    accessToken,
+    access.accessToken,
   );
 
   if (!credentials) {
@@ -855,8 +838,7 @@ export async function downloadPublicSharedFolder({
       pass: credentials.networkPass,
     },
     key,
-    code,
-    accessToken,
+    access,
     resourcesToken: token,
     updateNumItems: incrementItemCount,
   });
