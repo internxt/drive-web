@@ -742,10 +742,16 @@ export async function downloadPublicSharedItems({
     return;
   }
 
-  const getSharedFileStream = (file: SharedFiles) => downloadPublicSharedFolderFile(access, file);
+  let firstFileError: unknown;
 
-  const downloadFolderToZip = (folder: AdvancedSharedItem, destination?: FlatFolderZip) =>
-    downloadFolderAsZip({
+  const getSharedFileStream = (file: SharedFiles) =>
+    downloadPublicSharedFolderFile(access, file).catch((error) => {
+      firstFileError ??= error;
+      throw error;
+    });
+
+  const downloadFolderToZip = async (folder: AdvancedSharedItem, destination?: FlatFolderZip) => {
+    const { allItemsFailed } = await downloadFolderAsZip({
       folder,
       isSharedFolder: true,
       foldersIterator: createFoldersIterator,
@@ -754,6 +760,8 @@ export async function downloadPublicSharedItems({
       updateNumItems: updateNumItems ?? (() => {}),
       options: destination ? { getSharedFileStream, destination, closeWhenFinished: false } : { getSharedFileStream },
     });
+    if (allItemsFailed && firstFileError) throw firstFileError;
+  };
 
   if (items.length === 1) {
     await downloadFolderToZip(items[0]);
@@ -762,14 +770,19 @@ export async function downloadPublicSharedItems({
 
   const zip = new FlatFolderZip('Internxt', {});
 
-  for (const item of items) {
-    if (item.isFolder) {
-      await downloadFolderToZip(item, zip);
-    } else {
-      const fileStream = await downloadFileStream(item);
-      zip.addFile(getPublicItemDownloadName(item), fileStream);
-      updateNumItems?.();
+  try {
+    for (const item of items) {
+      if (item.isFolder) {
+        await downloadFolderToZip(item, zip);
+      } else {
+        const fileStream = await downloadFileStream(item);
+        zip.addFile(getPublicItemDownloadName(item), fileStream);
+        updateNumItems?.();
+      }
     }
+  } catch (error) {
+    zip.abort();
+    throw error;
   }
 
   await zip.close();

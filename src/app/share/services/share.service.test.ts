@@ -72,6 +72,7 @@ vi.mock('services/zip.service', () => ({
   FlatFolderZip: vi.fn().mockImplementation(function () {
     return {
       addFile: vi.fn(),
+      abort: vi.fn(),
       close: vi.fn().mockResolvedValue(undefined),
     };
   }),
@@ -595,6 +596,17 @@ const stubPublicShareClient = () => {
   vi.mocked(downloadFolderAsZip).mockResolvedValue({ totalItems: [], failedItems: [], allItemsFailed: false });
 };
 
+const failEveryFileOfTheZip = async (accessError: Error) => {
+  vi.mocked(downloadFolderAsZip).mockImplementationOnce(async () => {
+    const { getSharedFileStream } = vi.mocked(downloadFolderAsZip).mock.calls[0][0].options as {
+      getSharedFileStream: (file: SharedFiles) => Promise<ReadableStream<Uint8Array>>;
+    };
+    await getSharedFileStream({ uuid: 'file-uuid', size: '3' } as SharedFiles).catch(() => undefined);
+    return { totalItems: [], failedItems: [], allItemsFailed: true };
+  });
+  publicShareClient.getPublicSharedFileDownloadAccess.mockRejectedValue(accessError);
+};
+
 const createStream = (content: Uint8Array) =>
   new ReadableStream<Uint8Array>({
     start(controller) {
@@ -748,6 +760,28 @@ describe('Download public shared items', () => {
 
     expect(downloadFile).not.toHaveBeenCalled();
     expect(multipartDownloadFile).not.toHaveBeenCalled();
+  });
+
+  test('when download access is denied for every file of a public folder zip, then the download fails with the access error', async () => {
+    const accessError = new Error('This link is no longer available');
+    await failEveryFileOfTheZip(accessError);
+
+    await expect(downloadItems([createPublicFolder('Documents')])).rejects.toMatchObject({
+      message: accessError.message,
+    });
+  });
+
+  test('when download access is denied for every file of a folder in a multiple selection, then the zip is aborted and the download fails with the access error', async () => {
+    const accessError = new Error('This link is no longer available');
+    await failEveryFileOfTheZip(accessError);
+
+    await expect(downloadItems([createPublicFolder('Documents'), createPublicFile('photo')])).rejects.toMatchObject({
+      message: accessError.message,
+    });
+
+    const zipInstance = vi.mocked(FlatFolderZip).mock.results[0].value;
+    expect(zipInstance.abort).toHaveBeenCalledTimes(1);
+    expect(zipInstance.close).not.toHaveBeenCalled();
   });
 
   describe('Choosing how each file is fetched', () => {

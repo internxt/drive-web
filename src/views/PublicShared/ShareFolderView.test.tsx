@@ -1,9 +1,9 @@
 import { stringUtils } from '@internxt/lib';
 import { AppError } from '@internxt/sdk';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { match } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { getPublicSharingMeta } from 'app/share/services/share.service';
+import { downloadPublicSharedFolder, getPublicSharingMeta } from 'app/share/services/share.service';
 import { PublicShareAccess } from 'app/share/types';
 import ShareFolderView from './ShareFolderView';
 
@@ -80,5 +80,17 @@ describe('Public shared folder view', () => {
       code: 'plain-code',
       accessToken: 'access-token',
     });
+  });
+
+  test('when download access is denied for the whole folder, then the main download button ends in the error state instead of the success banner', async () => {
+    vi.mocked(downloadPublicSharedFolder).mockRejectedValue(new Error('This link is no longer available'));
+    const { findByText, getByText, queryByText } = renderView();
+
+    fireEvent.click(await findByText('actions.download'));
+
+    expect(await findByText('This link is no longer available')).toBeInTheDocument();
+    expect(getByText('Shared files no longer available')).toBeInTheDocument();
+    expect(queryByText('actions.downloaded')).not.toBeInTheDocument();
+    await waitFor(() => expect(downloadPublicSharedFolder).toHaveBeenCalledTimes(1));
   });
 });
