@@ -124,6 +124,7 @@ function ShareGuestSingUpView(): JSX.Element {
       formData,
       event,
       invitationId: invitationId ?? '',
+      invitationEmailToken: qs.token as string | undefined,
       doRegisterPreCreatedUser,
       dispatch,
       setIsLoading,
