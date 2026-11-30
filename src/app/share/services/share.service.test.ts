@@ -777,7 +777,7 @@ describe('Download public shared items', () => {
       const fileWithoutBucket = createLargeFile({ bucket: undefined });
 
       await expect(downloadItems([fileWithoutBucket])).rejects.toThrow(
-        "Missing network data to download shared file 'video.png'",
+        'Missing network data to download shared file \'video.png\'',
       );
       expect(downloadFile).not.toHaveBeenCalled();
       expect(multipartDownloadFile).not.toHaveBeenCalled();
