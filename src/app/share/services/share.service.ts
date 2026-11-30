@@ -30,10 +30,9 @@ import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import { DownloadManager } from '../../network/DownloadManager';
 import { downloadFile, IDownloadParams } from 'app/network/download';
 import { downloadFileBySize } from 'app/network/download/downloadFileBySize';
-import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
+import { binaryStreamToBlob } from 'services/stream.service';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
-import { binaryStreamToBlob } from 'services/stream.service';
 import { FlatFolderZip } from 'services/zip.service';
 import notificationsService, { ToastType } from '../../notifications/services/notifications.service';
 import { AdvancedSharedItem, PublicShareAccess } from '../types';
@@ -658,24 +657,6 @@ export async function downloadSharedFiles({
   }
 }
 
-export function derivePublicSharingKey({
-  encryptionKey,
-  code,
-  sharingVersion,
-}: {
-  encryptionKey: string;
-  code: string;
-  sharingVersion: string;
-}): FileKey {
-  const decrypted = aes.decrypt(encryptionKey, code);
-
-  if (sharingVersion === NEW_SHARING_VERSION) {
-    return { bucketKey: Buffer.from(decrypted, 'hex') };
-  }
-
-  return { mnemonic: decrypted };
-}
-
 const getPublicItemDownloadName = (item: AdvancedSharedItem): string => {
   const extension = item.type ? `.${item.type}` : '';
   return `${item.plainName ?? item.name}${extension}`;
@@ -713,15 +694,11 @@ const hasNetworkContent = (item: AdvancedSharedItem): boolean => Number(item.siz
 
 export async function downloadPublicSharedItems({
   items,
-  credentials,
-  key,
   access,
   resourcesToken,
   updateNumItems,
 }: {
   items: AdvancedSharedItem[];
-  credentials: NetworkCredentials;
-  key: FileKey;
   access: PublicShareAccess;
   resourcesToken?: string;
   updateNumItems?: () => void;
@@ -765,6 +742,8 @@ export async function downloadPublicSharedItems({
     return;
   }
 
+  const getSharedFileStream = (file: SharedFiles) => downloadPublicSharedFolderFile(access, file);
+
   const downloadFolderToZip = (folder: AdvancedSharedItem, destination?: FlatFolderZip) =>
     downloadFolderAsZip({
       folder,
@@ -773,9 +752,7 @@ export async function downloadPublicSharedItems({
       filesIterator: createFilesIterator,
       updateProgress: () => {},
       updateNumItems: updateNumItems ?? (() => {}),
-      options: destination
-        ? { credentials, key, isPublicShare: true, destination, closeWhenFinished: false }
-        : { credentials, key, isPublicShare: true },
+      options: destination ? { getSharedFileStream, destination, closeWhenFinished: false } : { getSharedFileStream },
     });
 
   if (items.length === 1) {
@@ -799,45 +776,18 @@ export async function downloadPublicSharedItems({
 }
 
 export async function downloadPublicSharedFolder({
-  encryptionKey,
+  access,
   item,
   token,
-  access,
   incrementItemCount,
-  sharingVersion,
 }: {
-  encryptionKey: string;
+  access: PublicShareAccess;
   item;
   token?: string;
-  access: PublicShareAccess;
   incrementItemCount: () => void;
-  sharingVersion: string;
 }): Promise<void> {
-  const key = derivePublicSharingKey({ encryptionKey, code: access.code, sharingVersion });
-
-  const { credentials } = await shareService.getPublicSharedFolderContent(
-    // folderUUID
-    item.uuid,
-    'files',
-    '',
-    0,
-    15,
-    access.code,
-    undefined,
-    access.accessToken,
-  );
-
-  if (!credentials) {
-    throw Error('No Credentials!');
-  }
-
   await downloadPublicSharedItems({
     items: [{ ...item, isFolder: true } as AdvancedSharedItem],
-    credentials: {
-      user: credentials.networkUser,
-      pass: credentials.networkPass,
-    },
-    key,
     access,
     resourcesToken: token,
     updateNumItems: incrementItemCount,

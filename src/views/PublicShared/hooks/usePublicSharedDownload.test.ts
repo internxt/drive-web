@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { AppError } from '@internxt/sdk';
 import { describe, expect, test, vi } from 'vitest';
 import { AdvancedSharedItem, PublicShareAccess } from 'app/share/types';
 import usePublicSharedDownload from './usePublicSharedDownload';
@@ -46,8 +47,6 @@ const mockedDownloadFile = vi.mocked(downloadPublicSharedFolderFile);
 const mockedDownloadPublicSharedItems = vi.mocked(downloadPublicSharedItems);
 const mockedBinaryStreamToBlob = vi.mocked(binaryStreamToBlob);
 
-const CREDENTIALS = { user: 'network-user', pass: 'network-pass' };
-const PUBLIC_SHARE_KEY = { mnemonic: 'mnemonic' };
 const ACCESS: PublicShareAccess = { sharingId: 'sharing-id', code: 'plain-code', accessToken: 'access-token' };
 
 const createFileItem = (overrides: Partial<AdvancedSharedItem> = {}): AdvancedSharedItem =>
@@ -72,15 +71,8 @@ const createDeferred = <T>() => {
   return { promise, resolve, reject };
 };
 
-const renderDownloadHook = ({ withCredentials = true }: { withCredentials?: boolean } = {}) =>
-  renderHook(() =>
-    usePublicSharedDownload({
-      access: ACCESS,
-      credentials: withCredentials ? CREDENTIALS : undefined,
-      publicShareKey: PUBLIC_SHARE_KEY,
-      resourcesToken: 'resources-token',
-    }),
-  );
+const renderDownloadHook = () =>
+  renderHook(() => usePublicSharedDownload({ access: ACCESS, resourcesToken: 'resources-token' }));
 
 describe('usePublicSharedDownload', () => {
   describe('openPreview', () => {
@@ -229,26 +221,9 @@ describe('usePublicSharedDownload', () => {
       expect(result.current.isDownloading).toBe(false);
     });
 
-    test('when a download starts, then the link access is handed to the download', () => {
-      mockedDownloadPublicSharedItems.mockResolvedValue();
-      const items = [createFileItem()];
-
-      const { result } = renderDownloadHook();
-      act(() => {
-        result.current.downloadItems(items);
-      });
-
-      expect(mockedDownloadPublicSharedItems).toHaveBeenCalledWith({
-        items,
-        credentials: CREDENTIALS,
-        key: PUBLIC_SHARE_KEY,
-        access: ACCESS,
-        resourcesToken: 'resources-token',
-      });
-    });
-
-    test('When the download fails, then an error notification is shown and isDownloading is reset', async () => {
-      mockedDownloadPublicSharedItems.mockRejectedValue(new Error('zip failed'));
+    test('when download access is denied, then an error notification is shown and the error is reported', async () => {
+      const accessError = new AppError('This link is no longer available', 403);
+      mockedDownloadPublicSharedItems.mockRejectedValue(accessError);
 
       const { result } = renderDownloadHook();
       act(() => {
@@ -258,7 +233,8 @@ describe('usePublicSharedDownload', () => {
       await waitFor(() => {
         expect(result.current.isDownloading).toBe(false);
       });
-      expect(notificationsService.show).toHaveBeenCalledWith({ text: 'zip failed', type: 'error' });
+      expect(errorService.reportError).toHaveBeenCalledWith(accessError);
+      expect(notificationsService.show).toHaveBeenCalledWith({ text: 'This link is no longer available', type: 'error' });
     });
 
     test('when the download is cancelled from the browser, then it ends without reporting or showing an error', async () => {
@@ -276,15 +252,10 @@ describe('usePublicSharedDownload', () => {
       expect(notificationsService.show).not.toHaveBeenCalled();
     });
 
-    test('When there are no items or no credentials, then no download is started', () => {
+    test('when there are no items, then no download is started', () => {
       const { result } = renderDownloadHook();
       act(() => {
         result.current.downloadItems([]);
-      });
-
-      const { result: withoutCredentials } = renderDownloadHook({ withCredentials: false });
-      act(() => {
-        withoutCredentials.current.downloadItems([createFileItem()]);
       });
 
       expect(mockedDownloadPublicSharedItems).not.toHaveBeenCalled();

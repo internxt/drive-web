@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { ErrorMessages } from 'app/core/constants';
 import { getIsTypeAllowedAndFileExtensionGroupValues } from 'app/drive/components/FileViewer/utils/fileViewerUtils';
-import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { downloadPublicSharedFolderFile, downloadPublicSharedItems } from 'app/share/services/share.service';
 import { AdvancedSharedItem, PublicShareAccess } from 'app/share/types';
@@ -11,20 +10,13 @@ import { binaryStreamToBlob } from 'services/stream.service';
 
 interface UsePublicSharedDownloadProps {
   access: PublicShareAccess;
-  credentials?: NetworkCredentials;
-  publicShareKey: FileKey;
   resourcesToken?: string;
 }
 
 const isTypeAllowed = (shareItem: AdvancedSharedItem) =>
   !!getIsTypeAllowedAndFileExtensionGroupValues(shareItem)?.isTypeAllowed;
 
-const usePublicSharedDownload = ({
-  access,
-  credentials,
-  publicShareKey,
-  resourcesToken,
-}: UsePublicSharedDownloadProps) => {
+const usePublicSharedDownload = ({ access, resourcesToken }: UsePublicSharedDownloadProps) => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [previewItem, setPreviewItem] = useState<AdvancedSharedItem | null>(null);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
@@ -32,14 +24,12 @@ const usePublicSharedDownload = ({
   const previewRequestIdRef = useRef(0);
 
   const downloadItems = (itemsToDownload: AdvancedSharedItem[]) => {
-    if (isDownloading || itemsToDownload.length === 0 || !credentials) return;
+    if (isDownloading || itemsToDownload.length === 0) return;
 
     setIsDownloading(true);
 
     downloadPublicSharedItems({
       items: itemsToDownload,
-      credentials,
-      key: publicShareKey,
       access,
       resourcesToken,
     })
