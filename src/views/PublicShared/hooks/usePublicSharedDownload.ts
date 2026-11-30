@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { ErrorMessages } from 'app/core/constants';
 import { getIsTypeAllowedAndFileExtensionGroupValues } from 'app/drive/components/FileViewer/utils/fileViewerUtils';
 import { downloadFile } from 'app/network/download';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
@@ -13,6 +14,7 @@ interface UsePublicSharedDownloadProps {
   credentials?: NetworkCredentials;
   publicShareKey: FileKey;
   code: string;
+  accessToken?: string;
   resourcesToken?: string;
 }
 
@@ -23,6 +25,7 @@ const usePublicSharedDownload = ({
   credentials,
   publicShareKey,
   code,
+  accessToken,
   resourcesToken,
 }: UsePublicSharedDownloadProps) => {
   const [isDownloading, setIsDownloading] = useState(false);
@@ -41,11 +44,16 @@ const usePublicSharedDownload = ({
       credentials,
       key: publicShareKey,
       code,
+      accessToken,
       resourcesToken,
     })
       .catch((err) => {
+        const { message } = errorService.castError(err);
+        const isCancelledFromBrowser = message === ErrorMessages.DownloadCancelledFromBrowser;
+        if (isCancelledFromBrowser) return;
+
         errorService.reportError(err);
-        notificationsService.show({ text: errorService.castError(err).message, type: ToastType.Error });
+        notificationsService.show({ text: message, type: ToastType.Error });
       })
       .finally(() => {
         setIsDownloading(false);
