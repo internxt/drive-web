@@ -1951,10 +1951,10 @@
   dependencies:
     axios "^1.20.0"
 
-"@internxt/ui@=0.1.30":
-  version "0.1.30"
-  resolved "https://registry.yarnpkg.com/@internxt/ui/-/ui-0.1.30.tgz#0bcf99ebdc251cc0256799ce4d13ccfc40eee394"
-  integrity sha512-D2rA69/UTZpByt4kTmjjkXAFUa9pKRSA7YYoX1aGCKUIgr9xc8eu43OVFbw29IZ/8OgNuYFvC7O032j9pnkh9w==
+"@internxt/ui@=0.1.31":
+  version "0.1.31"
+  resolved "https://registry.yarnpkg.com/@internxt/ui/-/ui-0.1.31.tgz#9e24653024a7326d8fa8ea6e88254feaccacd4ca"
+  integrity sha512-h8ViXOa+kEcuGa88xrHa85FXTHZMQd3GSx4qt+j6ABCdlo8DwmscCphxASQ5sfrX/z7byJKPMQhhxXj3bYat6Q==
   dependencies:
     "@internxt/css-config" "1.1.0"
     "@phosphor-icons/react" "^2.1.10"
