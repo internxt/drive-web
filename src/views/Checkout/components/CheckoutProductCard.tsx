@@ -13,6 +13,7 @@ import { bytesToString } from 'app/drive/services/size.service';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import TextInput from 'components/TextInput';
 import { useThemeContext } from 'app/theme/ThemeProvider';
+import { HIDDEN_COUPON_CODES } from '../constants';
 import { Currency } from '../types';
 
 interface CheckoutProductCardProps {
@@ -60,25 +61,6 @@ export const CheckoutProductCard = ({
   const derivedTax = Math.max(0, Number(totalAmountFormatted) - Number(planAmountWithoutTaxes));
   const derivedTaxFormatted = formatPrice(derivedTax);
 
-  const HIDDEN_COUPON_CODES = [
-    'SPECIAL',
-    'ANTIV',
-    'SAVE',
-    'OFFER',
-    'CIPIAIDISCOUNT',
-    'THEFELLASADSOFFER',
-    'GOTZHAOFFER',
-    'TFA',
-    'REOFFER',
-    'WEWE',
-    'AMIOFFER',
-    'VIPOFFER',
-    'VAOFFER',
-    'VEOFFER',
-    'AFFIOFFER',
-    'MAXOFFER',
-    'IDSOFFER',
-  ];
   const isHiddenCoupon = HIDDEN_COUPON_CODES.includes(couponCodeData?.codeName ?? '');
 
   const discountPercentage =
