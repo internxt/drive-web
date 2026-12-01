@@ -17,6 +17,8 @@ env:
 jobs:
   version-bump:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -33,17 +35,17 @@ jobs:
           git fetch --depth=1 origin "$BASE_REF"
           base=$(git show "origin/$BASE_REF:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")
           head=$(node -p "require('./package.json').version")
-          echo "base: $base, head: $head"
 
-          semver='^v?[0-9]+\.[0-9]+\.[0-9]+$'
+          semver='^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
           if ! [[ "$base" =~ $semver ]]; then
-            echo "::error::$BASE_REF has no valid version in package.json (found '$base')"
+            echo "::error::$BASE_REF has no valid version in package.json"
             exit 1
           fi
           if ! [[ "$head" =~ $semver ]]; then
-            echo "::error file=package.json::package.json has no valid version (found '$head')"
+            echo "::error file=package.json::package.json has no valid version"
             exit 1
           fi
+          echo "base: $base, head: $head"
 
           highest=$(printf '%s\n%s\n' "${base#v}" "${head#v}" | sort -V | tail -n1)
           if [ "${head#v}" != "${base#v}" ] && [ "$highest" = "${head#v}" ]; then
