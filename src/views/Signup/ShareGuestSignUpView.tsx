@@ -124,6 +124,7 @@ function ShareGuestSingUpView(): JSX.Element {
       formData,
       event,
       invitationId: invitationId ?? '',
+      invitationEmailToken: new URLSearchParams(navigationService.history.location.search).get('token') || undefined,
       doRegisterPreCreatedUser,
       dispatch,
       setIsLoading,
