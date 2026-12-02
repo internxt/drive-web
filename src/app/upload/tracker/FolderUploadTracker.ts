@@ -1,13 +1,13 @@
 import newStorageService from 'app/drive/services/new-storage.service';
 import { DriveFolderData } from 'app/drive/types';
 import { logNetworkInfoForUpload } from 'app/network/networkInformation';
-import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import tasksService from 'app/tasks/services/tasks.service';
 import { TaskStatus, TaskType, UploadFolderTask } from 'app/tasks/types';
 import { folderRemovalFailedMerge } from 'app/tasks/upload/uploadTaskErrors';
 import errorService from 'services/error.service';
 import referralService from 'services/referral.service';
 import { UploadedItem, UploadFolderItem, UploadItem } from '../types';
+import { notifyUploadFailed } from '../notifications';
 import { countItemsIn } from '../uploadItemTree';
 import { UploadTracker, UploadTrackerProps } from './UploadTracker';
 
@@ -63,17 +63,8 @@ export class FolderUploadTracker extends UploadTracker<UploadFolderItem> {
       return;
     }
 
-    this.reportingErrors(() => this.notifyFirstFailure());
-  }
-
-  /**
-   * The folder task still succeeds with what could be uploaded, so the reason its files failed is told apart.
-   */
-  private notifyFirstFailure(): void {
-    const error = this.failures.getFirstError();
-    if (!error?.message) return;
-
-    notificationsService.show({ text: error.message, type: ToastType.Error, requestId: error.requestId });
+    // The folder task succeeds with what could be uploaded, so the user is told why the rest failed
+    this.reportingErrors(() => notifyUploadFailed(this.failures.getLatestError()));
   }
 
   /**

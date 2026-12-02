@@ -214,6 +214,30 @@ describe('Uploading what the user picked', () => {
     );
   });
 
+  test('When a retried file inside a folder fails again, then the user is told why it failed this time', async () => {
+    const showNotification = vi.mocked(notificationsService.show);
+    (uploadFile as Mock).mockImplementation(async (file: { name: string }) => {
+      if (file.name === 'over-plan-limit') throw new AppError('Plan limit reached', HTTP_STATUS_CODES.PAYMENT_REQUIRED);
+      if (file.name === 'broken') throw new Error('Server error');
+      return { uuid: `${file.name}-uuid` };
+    });
+    await createUpload(
+      [
+        getFolderToUpload('Photos', {
+          childrenFiles: [getFileToUpload('over-plan-limit.png'), getFileToUpload('broken.png')],
+        }),
+      ],
+      [],
+    ).run();
+    failUploadsOf(['broken'], new Error('Network Error'));
+    showNotification.mockClear();
+
+    await tasksOf(TaskType.UploadFolder)[0].retry?.();
+
+    expect(showNotification).toHaveBeenCalledOnce();
+    expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ text: 'Network Error' }));
+  });
+
   test('When everything inside a folder is uploaded, then no error is shown', async () => {
     const showNotification = vi.mocked(notificationsService.show);
 

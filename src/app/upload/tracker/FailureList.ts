@@ -9,6 +9,7 @@ export class FailureList {
 
   add(item: UploadItem, failure: UploadFailure, retry: () => Promise<void>): void {
     this.failedItems.set(item, toFailedUploadItem(item, failure, retry));
+    this.errors.delete(item);
     this.errors.set(item, failure.error);
   }
 
@@ -17,8 +18,8 @@ export class FailureList {
     return this.failedItems.delete(item);
   }
 
-  getFirstError(): UploadFailure['error'] | undefined {
-    return this.errors.values().next().value;
+  getLatestError(): UploadFailure['error'] | undefined {
+    return [...this.errors.values()].at(-1);
   }
 
   isEmpty(): boolean {
