@@ -1,10 +1,11 @@
+import { AppError } from '@internxt/sdk';
 import { ErrorMessages, HTTP_CODE_ERRORS, HTTP_STATUS_CODES } from 'app/core/constants';
 import errorService from 'services/error.service';
 import { ConnectionLostError } from 'app/network/requests';
 import { UploadFailureReason } from './types';
 
 export interface UploadFailure {
-  error: Error;
+  error: AppError;
   reason: UploadFailureReason;
   isRetryable: boolean;
 }

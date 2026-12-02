@@ -6,6 +6,7 @@ import { IRoot } from 'app/store/slices/storage/types';
 import tasksService from 'app/tasks/services/tasks.service';
 import { TaskStatus, TaskType } from 'app/tasks/types';
 import errorService from 'services/error.service';
+import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import referralService from 'services/referral.service';
 import { AppError } from '@internxt/sdk';
 import { HTTP_STATUS_CODES } from 'app/core/constants';
@@ -29,6 +30,10 @@ vi.mock('app/drive/services/new-storage.service', () => ({ default: { deleteFold
 vi.mock('services/referral.service', () => ({ default: { trackFileUpload: vi.fn(), trackFolderUpload: vi.fn() } }));
 vi.mock('app/network/networkInformation', () => ({ logNetworkInfoForUpload: vi.fn() }));
 vi.mock('i18next', () => ({ t: (key: string) => key }));
+vi.mock('app/notifications/services/notifications.service', () => ({
+  default: { show: vi.fn() },
+  ToastType: { Error: 'error' },
+}));
 
 const DESTINATION_UUID = 'destination-uuid';
 
@@ -192,6 +197,29 @@ describe('Uploading what the user picked', () => {
         failedItems: [expect.objectContaining({ name: 'broken' })],
       }),
     );
+  });
+
+  test('When a file inside a folder fails, then the user is told why once the folder finishes', async () => {
+    const showNotification = vi.mocked(notificationsService.show);
+    failUploadsOf(['broken'], new Error('Network Error'));
+
+    await createUpload(
+      [getFolderToUpload('Photos', { childrenFiles: [getFileToUpload('broken.png'), getFileToUpload('beach.png')] })],
+      [],
+    ).run();
+
+    expect(showNotification).toHaveBeenCalledOnce();
+    expect(showNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'Network Error', type: ToastType.Error }),
+    );
+  });
+
+  test('When everything inside a folder is uploaded, then no error is shown', async () => {
+    const showNotification = vi.mocked(notificationsService.show);
+
+    await createUpload([getFolderToUpload('Photos', { childrenFiles: [getFileToUpload('beach.png')] })], []).run();
+
+    expect(showNotification).not.toHaveBeenCalled();
   });
 
   test('When a folder cannot be created, then its task shows the error', async () => {

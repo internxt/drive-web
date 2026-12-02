@@ -5,13 +5,20 @@ import { canBeRetried, toFailedUploadItem } from '../failedUploadItem';
 
 export class FailureList {
   private readonly failedItems = new Map<UploadItem, FailedUploadItem>();
+  private readonly errors = new Map<UploadItem, UploadFailure['error']>();
 
   add(item: UploadItem, failure: UploadFailure, retry: () => Promise<void>): void {
     this.failedItems.set(item, toFailedUploadItem(item, failure, retry));
+    this.errors.set(item, failure.error);
   }
 
   remove(item: UploadItem): boolean {
+    this.errors.delete(item);
     return this.failedItems.delete(item);
+  }
+
+  getFirstError(): UploadFailure['error'] | undefined {
+    return this.errors.values().next().value;
   }
 
   isEmpty(): boolean {

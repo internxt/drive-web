@@ -1,6 +1,7 @@
 import newStorageService from 'app/drive/services/new-storage.service';
 import { DriveFolderData } from 'app/drive/types';
 import { logNetworkInfoForUpload } from 'app/network/networkInformation';
+import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import tasksService from 'app/tasks/services/tasks.service';
 import { TaskStatus, TaskType, UploadFolderTask } from 'app/tasks/types';
 import { folderRemovalFailedMerge } from 'app/tasks/upload/uploadTaskErrors';
@@ -59,7 +60,20 @@ export class FolderUploadTracker extends UploadTracker<UploadFolderItem> {
         referralService.trackFolderUpload();
         logNetworkInfoForUpload({ folderName: this.item.folder.name });
       });
+      return;
     }
+
+    this.reportingErrors(() => this.notifyFirstFailure());
+  }
+
+  /**
+   * The folder task still succeeds with what could be uploaded, so the reason its files failed is told apart.
+   */
+  private notifyFirstFailure(): void {
+    const error = this.failures.getFirstError();
+    if (!error?.message) return;
+
+    notificationsService.show({ text: error.message, type: ToastType.Error, requestId: error.requestId });
   }
 
   /**
