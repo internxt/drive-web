@@ -49,6 +49,7 @@ const PlansSection = ({ changeSection, onClosePreferences }: PlansSectionProps) 
     amount: 0,
     bytes: FreeStoragePlan.storageLimit,
     id: 'free',
+    planName: 'free',
     currency: translate('preferences.account.plans.freeForever'),
     interval: 'month',
   } as DisplayPrice;

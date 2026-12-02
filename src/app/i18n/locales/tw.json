@@ -1940,8 +1940,7 @@
         },
         "planFeaturesList": {
           "title": "方案詳情",
-          "comingSoon": "即將推出",
-          "1TB": {
+          "essential": {
             "title": "Essential (基本版)",
             "features": [
               "1TB 加密雲端儲存空間",
@@ -1955,7 +1954,7 @@
               "防毒軟體"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium (進階版)",
             "features": [
               "2TB 加密雲端儲存空間",
@@ -1973,7 +1972,7 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (旗艦版)",
             "features": [
               "5TB 加密雲端儲存空間",
@@ -1990,9 +1989,10 @@
               "加密 VPN",
               "防毒軟體",
               "清理工具 (Cleaner)",
-              "會議 (Meet)"
-            ],
-            "comingSoonFeatures": ["郵件 (Mail)", "照片(Photos)"]
+              "會議 (Meet)",
+              "郵件 (Mail)",
+              "照片(Photos)"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

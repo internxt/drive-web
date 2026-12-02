@@ -5,11 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { getUrgentCheckoutPlanSummary } from './getUrgentCheckoutPlanSummary';
 
 const BYTES_IN_5TB = 5497558138880;
-const ONE_TERABYTE_IN_BYTES = 1099511627776;
 
 const translateMock = ((key: string, props?: Record<string, unknown>) => {
   const translations: Record<string, string> = {
-    'preferences.account.plans.planFeaturesList.5TB.title': 'Ultimate',
+    'preferences.account.plans.planFeaturesList.ultimate.title': 'Ultimate',
     'checkout.productCard.renewalTitle.month': 'annual',
     'checkout.productCard.billed.month': 'Billed monthly',
   };
@@ -17,10 +16,15 @@ const translateMock = ((key: string, props?: Record<string, unknown>) => {
   return translations[key] ?? `${key}${props ? JSON.stringify(props) : ''}`;
 }) as unknown as Translate;
 
-const getPlan = (decimalAmount: number, decimalAmountWithTax: number): PriceWithTax =>
+const getPlan = (
+  decimalAmount: number,
+  decimalAmountWithTax: number,
+  planName: string | null = 'ultimate',
+): PriceWithTax =>
   ({
     price: {
       id: 'price_id',
+      planName,
       bytes: BYTES_IN_5TB,
       currency: 'usd',
       decimalAmount,
@@ -91,15 +95,6 @@ describe('Building the urgent checkout summary', () => {
     expect(summary.discountPercent).toBe(50);
   });
 
-  it('When the plan name has no specific translation, then the storage is used as the plan name', () => {
-    const plan = getPlan(9.99, 9.99);
-    plan.price.bytes = ONE_TERABYTE_IN_BYTES;
-
-    const summary = getUrgentCheckoutPlanSummary(plan, translateMock);
-
-    expect(summary.planLabel).toContain('preferences.account.plans.planFeaturesList.default.bytesTitle');
-  });
-
   it('When the currency has no symbol mapped, then the summary exposes an empty symbol', () => {
     const plan = getPlan(29.99, 2.18);
     const planInUnknownCurrency = { ...plan, price: { ...plan.price, currency: 'xyz' } };
@@ -114,5 +109,21 @@ describe('Building the urgent checkout summary', () => {
 
     expect(summary.discountPercent).toBeUndefined();
     expect(summary.savingsAmount).toBe('0');
+  });
+
+  it('When the price does not grant any plan, then the plan is named after its storage', () => {
+    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 36.29, null), translateMock);
+
+    expect(summary.planLabel).toBe(
+      'preferences.account.plans.planFeaturesList.default.bytesTitle{"bytes":"5TB"} — annual',
+    );
+  });
+
+  it('When the plan name has no translation, then the plan is named after its storage', () => {
+    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 36.29, 'business-standard'), translateMock);
+
+    expect(summary.planLabel).toBe(
+      'preferences.account.plans.planFeaturesList.default.bytesTitle{"bytes":"5TB"} — annual',
+    );
   });
 });

@@ -1917,8 +1917,7 @@
         },
         "planFeaturesList": {
           "title": "Detalles del plan",
-          "comingSoon": "Muy pronto",
-          "1TB": {
+          "essential": {
             "title": "Esencial",
             "features": [
               "1TB de almacenamiento en la nube cifrado",
@@ -1932,7 +1931,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB de almacenamiento en la nube cifrado",
@@ -1950,7 +1949,7 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate",
             "features": [
               "5TB de almacenamiento en la nube cifrado",
@@ -1967,9 +1966,10 @@
               "VPN Cifrada",
               "Antivirus",
               "Cleaner",
-              "Meet"
-            ],
-            "comingSoonFeatures": ["Mail", "Fotos"]
+              "Meet",
+              "Mail",
+              "Fotos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",
