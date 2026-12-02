@@ -45,6 +45,7 @@ export const PlanSelectionComponent = ({
               key={plan.id}
               onClick={() => onPriceSelected(plan)}
               isSelected={priceSelected?.id === plan.id}
+              planName={plan.planName}
               capacity={bytesToString(plan.bytes)}
               currency={currencyService.getCurrencySymbol(plan.currency.toUpperCase())}
               amount={displayAmount(plan.amount).replace(/\.00$/, '')}
@@ -57,6 +58,7 @@ export const PlanSelectionComponent = ({
               key={freePlanData.id}
               onClick={() => onPriceSelected(freePlanData)}
               isSelected={priceSelected?.id === freePlanData.id}
+              planName={freePlanData.planName}
               capacity={bytesToString(freePlanData.bytes)}
               currency={freePlanData.currency}
               amount={''}

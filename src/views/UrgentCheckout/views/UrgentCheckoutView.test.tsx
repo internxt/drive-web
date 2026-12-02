@@ -40,6 +40,7 @@ interface RenderOptions {
 const selectedPlan = {
   price: {
     id: 'price_id',
+    planName: 'ultimate',
     bytes: 5497558138880,
     currency: 'usd',
     decimalAmount: 29.99,
@@ -52,6 +53,7 @@ const selectedPlan = {
 const lifetimePlan = {
   price: {
     id: 'price_id',
+    planName: 'ultimate',
     bytes: 5497558138880,
     currency: 'usd',
     decimalAmount: 299.99,
@@ -64,6 +66,7 @@ const lifetimePlan = {
 const yearlyPlan = {
   price: {
     id: 'price_id',
+    planName: 'ultimate',
     bytes: 5497558138880,
     currency: 'usd',
     decimalAmount: 119.99,

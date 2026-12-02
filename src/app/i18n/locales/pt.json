@@ -1947,8 +1947,7 @@
         },
         "planFeaturesList": {
           "title": "Detalhes do plano",
-          "comingSoon": "Em breve",
-          "1TB": {
+          "essential": {
             "title": "Essential",
             "features": [
               "1TB de armazenamento em nuvem criptografado",
@@ -1962,7 +1961,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB de armazenamento em nuvem criptografado",
@@ -1980,7 +1979,7 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate",
             "features": [
               "5TB de armazenamento em nuvem criptografado",
@@ -1997,9 +1996,10 @@
               "VPN criptografada",
               "Antivirus",
               "Cleaner",
-              "Meet"
-            ],
-            "comingSoonFeatures": ["Mail", "Photos"]
+              "Meet",
+              "Mail",
+              "Photos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",
