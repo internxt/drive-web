@@ -21,7 +21,10 @@ vi.mock('react-redux', async (importOriginal) => ({
   useStore: () => store,
 }));
 vi.mock('app/store/hooks', () => ({ useAppDispatch: () => dispatch }));
-vi.mock('./uploadItems', () => ({ uploadItems: vi.fn(() => Promise.resolve()) }));
+vi.mock('./uploadItems', () => ({
+  uploadItems: vi.fn(() => Promise.resolve()),
+  startUpload: vi.fn(() => Promise.resolve()),
+}));
 vi.mock('app/repositories/DatabaseUploadRepository', () => ({
   default: { getInstance: () => uploadRepository },
 }));
