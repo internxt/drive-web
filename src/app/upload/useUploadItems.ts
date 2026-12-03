@@ -34,7 +34,7 @@ const createUploadContext = (dispatch: AppDispatch, state: RootState): UploadCon
   onItemRemoved: (removedItem, parentFolderUuid) =>
     dispatch(storageActions.popItems({ folderIds: [parentFolderUuid], items: [removedItem] })),
   onUploadFinished: (destinationFolderUuid) => {
-    dispatch(fetchSortedFolderContentThunk(destinationFolderUuid));
+    void dispatch(fetchSortedFolderContentThunk(destinationFolderUuid));
     void dispatch(planThunks.fetchUsageThunk());
     const isWorkspaceMember = !!workspacesSelectors.getSelectedWorkspace(state)?.workspaceUser?.memberId;
     if (isWorkspaceMember) void dispatch(planThunks.fetchBusinessLimitUsageThunk());
