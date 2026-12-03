@@ -170,4 +170,25 @@ describe('useSignUp', () => {
     expect(bip39.generateMnemonic).toHaveBeenCalledWith(256);
     expect(SdkFactory.getNewApiInstance).toHaveBeenCalled();
   });
+
+  it('When the invitation link has an email token, then it is sent to register the pre-created user', async () => {
+    const { result } = renderHook(() => useSignUp('activate'));
+    const { doRegisterPreCreatedUser } = result.current;
+    const { registerPreCreatedUser } = SdkFactory.getNewApiInstance().createAuthClient();
+
+    await doRegisterPreCreatedUser(
+      'test@example.com',
+      'mockPassword',
+      'mockInvitationId',
+      'mockCaptcha',
+      'invitation-email-token',
+    );
+
+    expect(registerPreCreatedUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        invitationId: 'mockInvitationId',
+        token: 'invitation-email-token',
+      }),
+    );
+  });
 });
