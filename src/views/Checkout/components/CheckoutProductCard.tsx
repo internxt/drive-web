@@ -7,6 +7,7 @@ import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { Button } from '@internxt/ui';
 import { formatPrice } from '../utils/formatPrice';
 import { getProductAmount } from '../utils/getProductAmount';
+import { getPlanTitle } from '../utils/getPlanTitle';
 import GuaranteeDarkDays from 'assets/icons/checkout/guarantee-dark.svg?react';
 import GuaranteeWhiteDays from 'assets/icons/checkout/guarantee-white.svg?react';
 import { bytesToString } from 'app/drive/services/size.service';
@@ -68,14 +69,7 @@ export const CheckoutProductCard = ({
       ? ((couponCodeData?.amountOff / taxesData.amountWithTax) * 100).toFixed(2)
       : undefined;
 
-  const planType = 'planFeaturesList';
-
-  const specificTitleKey = `preferences.account.plans.${planType}.${bytes}.title`;
-  const specificTransalatedKey = translate(specificTitleKey);
-  const productLabel =
-    specificTransalatedKey === specificTitleKey
-      ? translate('preferences.account.plans.planFeaturesList.default.bytesTitle', { bytes })
-      : specificTransalatedKey;
+  const productLabel = getPlanTitle(priceData.planName, bytes, translate);
 
   return (
     <div className="flex w-full flex-col space-y-4 overflow-y-auto">

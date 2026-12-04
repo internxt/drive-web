@@ -1937,8 +1937,7 @@
         },
         "planFeaturesList": {
           "title": "Plan Details",
-          "comingSoon": "Coming Soon",
-          "1TB": {
+          "essential": {
             "title": "Essential",
             "features": [
               "1TB of encrypted cloud storage",
@@ -1952,7 +1951,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB of encrypted cloud storage",
@@ -1970,7 +1969,7 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate",
             "features": [
               "5TB of encrypted cloud storage",
@@ -1987,9 +1986,10 @@
               "Encrypted VPN",
               "Antivirus",
               "Cleaner",
-              "Meet"
-            ],
-            "comingSoonFeatures": ["Mail", "Photos"]
+              "Meet",
+              "Mail",
+              "Photos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

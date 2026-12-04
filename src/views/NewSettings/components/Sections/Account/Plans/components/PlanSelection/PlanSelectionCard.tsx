@@ -3,6 +3,7 @@ import RoleBadge from '../../../../Workspace/Members/components/RoleBadge';
 import { getPlan } from '../PlanCard';
 
 interface PlanSelectionCardProps {
+  planName?: string | null;
   capacity: string;
   currency: string;
   amount: string;
@@ -13,6 +14,7 @@ interface PlanSelectionCardProps {
 }
 
 const PlanSelectionCard = ({
+  planName,
   capacity,
   currency,
   amount,
@@ -41,7 +43,7 @@ const PlanSelectionCard = ({
       >
         <div className="flex w-full flex-col justify-between space-y-2">
           <div className="flex flex-row justify-between">
-            <RoleBadge roleText={getPlan(capacity)} role={'planType'} size={'small'} />
+            <RoleBadge roleText={getPlan(planName, capacity)} role={'planType'} size={'small'} />
             {isCurrentPlan && (
               <RoleBadge roleText={t('preferences.account.plans.current')} role={'current'} size={'small'} />
             )}
