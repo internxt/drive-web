@@ -17,12 +17,13 @@ vi.mock('services/error.service', () => ({
 }));
 
 import shareService from 'app/share/services/share.service';
+import { PublicShareAccess } from 'app/share/types';
 
 const mockedGetPublicSharedFolderContent = vi.mocked(shareService.getPublicSharedFolderContent);
 
 const ROOT_UUID = 'root-folder-uuid';
-const CODE = 'plain-code';
-const CREDENTIALS = { networkUser: 'network-user', networkPass: 'network-pass' };
+const ACCESS: PublicShareAccess = { sharingId: 'sharing-id', code: 'plain-code', accessToken: 'access-token' };
+const LEAKED_CREDENTIALS = { networkUser: 'network-user', networkPass: 'network-pass' };
 
 const createFolder = (uuid: string, plainName: string) => ({ id: 1, uuid, plainName, name: 'encrypted-name' });
 const createFile = (uuid: string, plainName: string, size = 100) => ({
@@ -34,21 +35,21 @@ const createFile = (uuid: string, plainName: string, size = 100) => ({
   type: 'png',
 });
 
-const buildResponse = (items: unknown[], token: string): ListSharedItemsResponse =>
+const buildResponse = (items: unknown[], token: string, extra: object = {}): ListSharedItemsResponse =>
   ({
     items,
     token,
-    credentials: CREDENTIALS,
     role: 'reader',
+    ...extra,
   }) as ListSharedItemsResponse;
 
-const renderContentHook = (accessToken?: string) =>
+const renderContentHook = () =>
   renderHook(() =>
-    usePublicSharedFolderContent({ rootFolderUuid: ROOT_UUID, rootFolderName: 'Root folder', code: CODE, accessToken }),
+    usePublicSharedFolderContent({ rootFolderUuid: ROOT_UUID, rootFolderName: 'Root folder', access: ACCESS }),
   );
 
 describe('usePublicSharedFolderContent', () => {
-  test('When the hook mounts, then it fetches the root folders and then the files of the public shared folder', async () => {
+  test('when a public folder is opened, then folders and files are listed with the access token and the link code only for files', async () => {
     mockedGetPublicSharedFolderContent.mockImplementation((_, type) =>
       type === 'folders'
         ? Promise.resolve(buildResponse([createFolder('folder-uuid', 'Documents')], 'folders-token'))
@@ -67,7 +68,7 @@ describe('usePublicSharedFolderContent', () => {
       30,
       undefined,
       undefined,
-      undefined,
+      'access-token',
     );
     expect(mockedGetPublicSharedFolderContent).toHaveBeenCalledWith(
       ROOT_UUID,
@@ -75,9 +76,9 @@ describe('usePublicSharedFolderContent', () => {
       '',
       0,
       30,
-      CODE,
+      'plain-code',
       undefined,
-      undefined,
+      'access-token',
     );
 
     const [folder, file] = result.current.shareItems;
@@ -85,42 +86,21 @@ describe('usePublicSharedFolderContent', () => {
     expect(folder.name).toBe('Documents');
     expect(file.isFolder).toBe(false);
     expect(file.name).toBe('photo');
-    expect(file.credentials).toEqual(CREDENTIALS);
     expect(result.current.hasMoreItems).toBe(false);
     expect(result.current.folderPath).toEqual([{ uuid: ROOT_UUID, name: 'Root folder', token: '' }]);
   });
 
-  test('When the link is password protected, then folders are listed with the access token and files with the code and the access token', async () => {
+  test('when the listing response still contains network credentials, then they are not exposed to the page', async () => {
+    const leaked = { credentials: LEAKED_CREDENTIALS };
     mockedGetPublicSharedFolderContent.mockImplementation((_, type) =>
-      type === 'folders'
-        ? Promise.resolve(buildResponse([createFolder('folder-uuid', 'Documents')], 'folders-token'))
-        : Promise.resolve(buildResponse([createFile('file-uuid', 'photo')], 'files-token')),
+      Promise.resolve(buildResponse(type === 'folders' ? [] : [createFile('file-uuid', 'photo')], 'token', leaked)),
     );
 
-    const { result } = renderContentHook('access-token');
+    const { result } = renderContentHook();
 
-    await waitFor(() => expect(result.current.shareItems).toHaveLength(2));
-
-    expect(mockedGetPublicSharedFolderContent).toHaveBeenCalledWith(
-      ROOT_UUID,
-      'folders',
-      '',
-      0,
-      30,
-      undefined,
-      undefined,
-      'access-token',
-    );
-    expect(mockedGetPublicSharedFolderContent).toHaveBeenCalledWith(
-      ROOT_UUID,
-      'files',
-      '',
-      0,
-      30,
-      CODE,
-      undefined,
-      'access-token',
-    );
+    await waitFor(() => expect(result.current.shareItems).toHaveLength(1));
+    expect(result.current.shareItems[0]).not.toHaveProperty('credentials');
+    expect(result.current).not.toHaveProperty('credentials');
   });
 
   test('When navigating into a subfolder, then it uses the parent level resources token and can navigate back through the path', async () => {
@@ -152,7 +132,7 @@ describe('usePublicSharedFolderContent', () => {
       30,
       undefined,
       undefined,
-      undefined,
+      'access-token',
     );
     expect(result.current.folderPath).toEqual([
       { uuid: ROOT_UUID, name: 'Root folder', token: '' },
@@ -165,48 +145,6 @@ describe('usePublicSharedFolderContent', () => {
 
     await waitFor(() => expect(result.current.folderPath).toHaveLength(1));
     await waitFor(() => expect(result.current.shareItems[0]?.name).toBe('Documents'));
-  });
-
-  test('When the link is password protected and navigating into a subfolder, then the subfolder is listed with the access token', async () => {
-    mockedGetPublicSharedFolderContent.mockImplementation((folderUuid, type) => {
-      if (folderUuid === ROOT_UUID) {
-        return type === 'folders'
-          ? Promise.resolve(buildResponse([createFolder('subfolder-uuid', 'Documents')], 'root-folders-token'))
-          : Promise.resolve(buildResponse([], 'root-files-token'));
-      }
-      return type === 'folders'
-        ? Promise.resolve(buildResponse([], 'sub-folders-token'))
-        : Promise.resolve(buildResponse([createFile('deep-file-uuid', 'notes')], 'sub-files-token'));
-    });
-
-    const { result } = renderContentHook('access-token');
-    await waitFor(() => expect(result.current.hasMoreItems).toBe(false));
-
-    act(() => {
-      result.current.navigateToFolder(result.current.shareItems[0]);
-    });
-
-    await waitFor(() => expect(result.current.shareItems[0]?.name).toBe('notes'));
-    expect(mockedGetPublicSharedFolderContent).toHaveBeenCalledWith(
-      'subfolder-uuid',
-      'folders',
-      'root-files-token',
-      0,
-      30,
-      undefined,
-      undefined,
-      'access-token',
-    );
-    expect(mockedGetPublicSharedFolderContent).toHaveBeenCalledWith(
-      'subfolder-uuid',
-      'files',
-      'root-files-token',
-      0,
-      30,
-      CODE,
-      undefined,
-      'access-token',
-    );
   });
 
   test('When clicking a file or the current breadcrumb level, then it does not navigate', async () => {
@@ -260,12 +198,12 @@ describe('usePublicSharedFolderContent', () => {
       30,
       undefined,
       undefined,
-      undefined,
+      'access-token',
     );
     await waitFor(() => expect(result.current.hasMoreItems).toBe(false));
   });
 
-  test('When fetching the level content fails, then it stops loading and exposes the error', async () => {
+  test('when the first listing request is denied, then the folder shows its error state', async () => {
     mockedGetPublicSharedFolderContent.mockRejectedValueOnce(new Error('Server error'));
 
     const { result } = renderContentHook();

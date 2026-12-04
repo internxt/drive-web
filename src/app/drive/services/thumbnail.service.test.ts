@@ -7,7 +7,6 @@ import fetchFileBlob from './download.service/fetchFileBlob';
 import { ErrorLoadingVideoFileError } from './errors/thumbnail.service.errors';
 import { FileToUpload } from './file.service/types';
 import {
-  downloadPublicThumbnail,
   downloadThumbnail,
   getCachedThumbnail,
   getImageThumbnail,
@@ -413,55 +412,6 @@ describe('Thumbnail Service', () => {
           isWorkspace: false,
         }),
       );
-    });
-  });
-
-  describe('Download Public Thumbnail', () => {
-    test('When downloading a public thumbnail, then it downloads the thumbnail file with the share credentials and key', async () => {
-      const thumbnail = { bucket_id: 'thumbnail-bucket-id', bucket_file: 'thumbnail-file-id' } as Thumbnail;
-      const creds = { user: 'network-user', pass: 'network-pass' };
-      const key = { mnemonic: 'test mnemonic' };
-      const thumbnailContent = new Uint8Array([1, 2, 3]);
-
-      vi.mocked(downloadFile).mockResolvedValueOnce(
-        new ReadableStream<Uint8Array>({
-          start(controller) {
-            controller.enqueue(thumbnailContent);
-            controller.close();
-          },
-        }),
-      );
-
-      const thumbnailBlob = await downloadPublicThumbnail(thumbnail, creds, key);
-
-      expect(downloadFile).toHaveBeenCalledWith({
-        bucketId: thumbnail.bucket_id,
-        fileId: thumbnail.bucket_file,
-        creds,
-        key,
-      });
-      expect(new Uint8Array(await thumbnailBlob.arrayBuffer())).toEqual(thumbnailContent);
-    });
-
-    test('When downloading a public thumbnail with an abort controller, then it is forwarded to the download options', async () => {
-      const thumbnail = { bucket_id: 'thumbnail-bucket-id', bucket_file: 'thumbnail-file-id' } as Thumbnail;
-      const creds = { user: 'network-user', pass: 'network-pass' };
-      const key = { mnemonic: 'test mnemonic' };
-      const abortController = new AbortController();
-
-      vi.mocked(downloadFile).mockResolvedValueOnce(
-        new ReadableStream<Uint8Array>({
-          start(controller) {
-            controller.close();
-          },
-        }),
-      );
-
-      await downloadPublicThumbnail(thumbnail, creds, key, abortController);
-
-      const params = vi.mocked(downloadFile).mock.lastCall?.[0];
-      expect(params?.options?.abortController).toBe(abortController);
-      expect(params?.options?.notifyProgress(100, 50)).toBeUndefined();
     });
   });
 
