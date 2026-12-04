@@ -6,12 +6,14 @@ import { IRoot } from 'app/store/slices/storage/types';
 import tasksService from 'app/tasks/services/tasks.service';
 import { TaskStatus, TaskType } from 'app/tasks/types';
 import errorService from 'services/error.service';
+import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import referralService from 'services/referral.service';
 import { AppError } from '@internxt/sdk';
 import { HTTP_STATUS_CODES } from 'app/core/constants';
 import { MAX_CONCURRENT_UPLOADS, MAX_UPLOAD_ATTEMPTS } from 'app/network/networkConstants';
 import {
   getCreatedFolder,
+  getFolderCreationRequest,
   getFileToUpload,
   getFolderToUpload,
   getFolderWithFiles,
@@ -28,6 +30,10 @@ vi.mock('app/drive/services/new-storage.service', () => ({ default: { deleteFold
 vi.mock('services/referral.service', () => ({ default: { trackFileUpload: vi.fn(), trackFolderUpload: vi.fn() } }));
 vi.mock('app/network/networkInformation', () => ({ logNetworkInfoForUpload: vi.fn() }));
 vi.mock('i18next', () => ({ t: (key: string) => key }));
+vi.mock('app/notifications/services/notifications.service', () => ({
+  default: { show: vi.fn() },
+  ToastType: { Error: 'error' },
+}));
 
 const DESTINATION_UUID = 'destination-uuid';
 
@@ -193,9 +199,56 @@ describe('Uploading what the user picked', () => {
     );
   });
 
+  test('When a file inside a folder fails, then the user is told why once the folder finishes', async () => {
+    const showNotification = vi.mocked(notificationsService.show);
+    failUploadsOf(['broken'], new Error('Network Error'));
+
+    await createUpload(
+      [getFolderToUpload('Photos', { childrenFiles: [getFileToUpload('broken.png'), getFileToUpload('beach.png')] })],
+      [],
+    ).run();
+
+    expect(showNotification).toHaveBeenCalledOnce();
+    expect(showNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'Network Error', type: ToastType.Error }),
+    );
+  });
+
+  test('When a retried file inside a folder fails again, then the user is told why it failed this time', async () => {
+    const showNotification = vi.mocked(notificationsService.show);
+    (uploadFile as Mock).mockImplementation(async (file: { name: string }) => {
+      if (file.name === 'over-plan-limit') throw new AppError('Plan limit reached', HTTP_STATUS_CODES.PAYMENT_REQUIRED);
+      if (file.name === 'broken') throw new Error('Server error');
+      return { uuid: `${file.name}-uuid` };
+    });
+    await createUpload(
+      [
+        getFolderToUpload('Photos', {
+          childrenFiles: [getFileToUpload('over-plan-limit.png'), getFileToUpload('broken.png')],
+        }),
+      ],
+      [],
+    ).run();
+    failUploadsOf(['broken'], new Error('Network Error'));
+    showNotification.mockClear();
+
+    await tasksOf(TaskType.UploadFolder)[0].retry?.();
+
+    expect(showNotification).toHaveBeenCalledOnce();
+    expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ text: 'Network Error' }));
+  });
+
+  test('When everything inside a folder is uploaded, then no error is shown', async () => {
+    const showNotification = vi.mocked(notificationsService.show);
+
+    await createUpload([getFolderToUpload('Photos', { childrenFiles: [getFileToUpload('beach.png')] })], []).run();
+
+    expect(showNotification).not.toHaveBeenCalled();
+  });
+
   test('When a folder cannot be created, then its task shows the error', async () => {
-    vi.mocked(folderService.createFolderByUuid).mockImplementation(
-      () => [Promise.reject(new Error('Server error')), { cancel: vi.fn() }] as never,
+    vi.mocked(folderService.createFolderByUuid).mockImplementation(() =>
+      getFolderCreationRequest(Promise.reject(new Error('Server error'))),
     );
 
     await createUpload([getFolderToUpload('Photos')], []).run();
@@ -528,8 +581,8 @@ describe('Retrying what failed', () => {
   });
 
   test('When a folder that could not be created is retried, then it is created with all its content', async () => {
-    vi.mocked(folderService.createFolderByUuid).mockImplementation(
-      () => [Promise.reject(new Error('Server error')), { cancel: vi.fn() }] as never,
+    vi.mocked(folderService.createFolderByUuid).mockImplementation(() =>
+      getFolderCreationRequest(Promise.reject(new Error('Server error'))),
     );
     await createUpload([getFolderToUpload('Photos', { childrenFiles: [getFileToUpload('beach.png')] })], []).run();
     fakeFolderCreationTaking();
@@ -657,7 +710,7 @@ describe('Retrying what failed', () => {
       const shouldFail = name === 'Photos' && failedPhotosCreations < MAX_UPLOAD_ATTEMPTS;
       if (shouldFail) failedPhotosCreations++;
       const creation = shouldFail ? Promise.reject(new Error('Server error')) : Promise.resolve(getCreatedFolder(name));
-      return [creation, { cancel: vi.fn() }] as never;
+      return getFolderCreationRequest(creation);
     });
     (uploadFile as Mock).mockImplementation(async (file: { name: string }) => {
       const uploadTimeMs = file.name === 'movie' ? 300 : 600;
