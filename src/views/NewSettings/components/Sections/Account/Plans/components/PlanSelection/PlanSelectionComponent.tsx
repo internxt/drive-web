@@ -27,30 +27,31 @@ export const PlanSelectionComponent = ({
   translate,
   onPriceSelected,
 }: PlanSelectionComponentProps) => {
-  const TOTAL_SKELETON_ITEMS = {
-    INDIVIDUAL: 5,
-    BUSINESS: 2,
-  };
-
-  const skeletonItems = TOTAL_SKELETON_ITEMS.INDIVIDUAL;
-
+  const skeletonItems = 3;
   const skeletonKeys = Array.from({ length: skeletonItems }, (_, i) => `plan-skeleton-${i}`);
+
+  const getPriceText = (plan: DisplayPrice) => {
+    const amount = displayAmount(plan.amount).replace(/\.00$/, '');
+    const currency = currencyService.getCurrencySymbol(plan.currency.toUpperCase());
+    const monthlyLabel =
+      plan.interval === 'lifetime' ? '' : translate('preferences.account.plans.month')?.toLowerCase();
+
+    return `${amount} ${currency} ${monthlyLabel}`;
+  };
 
   return (
     <div className="flex flex-1 flex-col items-stretch space-y-2.5">
       {pricesToRender.length > 0 ? (
         <>
-          {pricesToRender.map((plan) => (
+          {pricesToRender.map((price) => (
             <PlanSelectionCard
-              key={plan.id}
-              onClick={() => onPriceSelected(plan)}
-              isSelected={priceSelected?.id === plan.id}
-              planName={plan.planName}
-              capacity={bytesToString(plan.bytes)}
-              priceText={`${displayAmount(plan.amount).replace(/\.00$/, '')} ${currencyService.getCurrencySymbol(
-                plan.currency.toUpperCase(),
-              )} ${plan.interval === 'lifetime' ? '' : translate('preferences.account.plans.month')?.toLowerCase()}`}
-              isCurrentPlan={isCurrentSubscriptionPlan(plan)}
+              key={price.id}
+              onClick={() => onPriceSelected(price)}
+              isSelected={priceSelected?.id === price.id}
+              planName={price.planName}
+              capacity={bytesToString(price.bytes)}
+              priceText={getPriceText(price)}
+              isCurrentPlan={isCurrentSubscriptionPlan(price)}
             />
           ))}
           {showFreePriceCard && (
