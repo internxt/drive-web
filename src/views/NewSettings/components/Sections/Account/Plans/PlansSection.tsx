@@ -32,6 +32,7 @@ import {
   getPlanInfo,
   getPlanName,
   getRenewalPeriod,
+  isSamePlan,
 } from '../../../../utils/planUtils';
 import { getNextBillingDate } from '../../../../utils';
 import { PlanSelectionComponent } from './components/PlanSelection/PlanSelectionComponent';
@@ -49,6 +50,7 @@ const PlansSection = ({ changeSection, onClosePreferences }: PlansSectionProps) 
     amount: 0,
     bytes: FreeStoragePlan.storageLimit,
     id: 'free',
+    planName: 'free',
     currency: translate('preferences.account.plans.freeForever'),
     interval: 'month',
   } as DisplayPrice;
@@ -89,6 +91,7 @@ const PlansSection = ({ changeSection, onClosePreferences }: PlansSectionProps) 
     planLimit: isIndividualSubscriptionSelected ? plan.planLimit : (plan.businessPlan?.storageLimit ?? 0),
     isFreePriceSelected: priceSelected?.id === 'free',
     currentPlanRenewalInterval: getRenewalPeriod(currentRenewalInterval),
+    prices: individualPrices,
   });
 
   const pricesFilteredAndSorted = () =>
@@ -291,25 +294,7 @@ const PlansSection = ({ changeSection, onClosePreferences }: PlansSectionProps) 
     return firstPrice;
   };
 
-  const handleIndividualUserCurrentSubscription = (plan: DisplayPrice) => {
-    switch (individualSubscription?.type) {
-      case 'free':
-        return false;
-      case 'subscription':
-        return (
-          individualSubscription?.productId === plan.productId && individualSubscription.interval === plan.interval
-        );
-      case 'lifetime':
-        return individualSubscription.productId === plan.productId && plan.interval === 'lifetime';
-
-      default:
-        return false;
-    }
-  };
-
-  const isCurrentSubscriptionPlan = (plan: DisplayPrice) => {
-    return handleIndividualUserCurrentSubscription(plan);
-  };
+  const isCurrentSubscriptionPlan = (plan: DisplayPrice) => isSamePlan(plan, individualSubscription);
 
   return (
     <Section title="Plans" onClosePreferences={onClosePreferences}>

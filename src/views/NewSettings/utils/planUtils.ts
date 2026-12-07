@@ -15,18 +15,56 @@ function displayAmount(value: number, decimalPoints = 2) {
   return (value / 100).toFixed(decimalPoints);
 }
 
+const PLAN_RANKS: Record<string, number> = {
+  essential: 1,
+  premium: 2,
+  ultimate: 3,
+};
+
+/**
+ * A price with `tierId: null` grants no plan, so it ranks below every plan. Any other price without a
+ * known plan name has no rank, so it is compared by storage.
+ */
+const getPriceRank = (price: DisplayPrice): number | undefined => {
+  if (price.tierId === null) return 0;
+  return price.planName ? PLAN_RANKS[price.planName] : undefined;
+};
+
+/**
+ * A subscription without `tierId` comes from a backend that does not send it yet,
+ * so it is matched by product and interval only.
+ */
+const isSamePlan = (price: DisplayPrice, subscription: UserSubscription | null): boolean => {
+  if (subscription?.type !== 'subscription' && subscription?.type !== 'lifetime') return false;
+
+  const subscriptionInterval = subscription.type === 'lifetime' ? 'lifetime' : subscription.interval;
+  const isSameTier = subscription.tierId === undefined || (price.tierId ?? null) === subscription.tierId;
+
+  return price.productId === subscription.productId && price.interval === subscriptionInterval && isSameTier;
+};
+
+const getCurrentPlanRank = (subscription: UserSubscription | null, prices: DisplayPrice[]): number | undefined => {
+  if (subscription?.type === 'free' || subscription?.tierId === null) return 0;
+  if (!subscription?.tierId) return undefined;
+
+  const currentPlanName = prices.find((price) => price.tierId === subscription.tierId)?.planName;
+  return currentPlanName ? PLAN_RANKS[currentPlanName] : undefined;
+};
+
 const determineSubscriptionChangeType = ({
   priceSelected,
   currentUserSubscription,
   planLimit,
   isFreePriceSelected,
   currentPlanRenewalInterval,
+  prices,
 }: {
   priceSelected: DisplayPrice;
   currentUserSubscription: UserSubscription | null;
   planLimit: number | null;
   isFreePriceSelected: boolean;
   currentPlanRenewalInterval: DisplayPrice['interval'] | null;
+  prices: DisplayPrice[];
 }): ChangePlanType => {
   const isIntervalSelected =
     priceSelected?.interval === 'month' || priceSelected?.interval === 'year' || priceSelected?.interval === 'lifetime';
@@ -41,6 +79,12 @@ const determineSubscriptionChangeType = ({
   if (isIntervalSelected) {
     if (currentUserSubscription?.type === 'lifetime' && priceSelected.interval === 'lifetime') {
       return 'upgrade';
+    }
+
+    const currentPlanRank = getCurrentPlanRank(currentUserSubscription, prices);
+    const selectedPlanRank = getPriceRank(priceSelected);
+    if (currentPlanRank !== undefined && selectedPlanRank !== undefined && currentPlanRank !== selectedPlanRank) {
+      return currentPlanRank < selectedPlanRank ? 'upgrade' : 'downgrade';
     }
 
     if (currentStorage < selectedPlanStorage) {
@@ -125,4 +169,12 @@ const getPlanInfo = (storagePlan: StoragePlan | null) => {
   }
 };
 
-export { determineSubscriptionChangeType, displayAmount, getCurrentUsage, getPlanInfo, getPlanName, getRenewalPeriod };
+export {
+  determineSubscriptionChangeType,
+  displayAmount,
+  getCurrentUsage,
+  getPlanInfo,
+  getPlanName,
+  getRenewalPeriod,
+  isSamePlan,
+};
