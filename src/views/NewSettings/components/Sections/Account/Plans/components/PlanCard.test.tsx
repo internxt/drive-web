@@ -6,7 +6,7 @@ const translations: Record<string, string | string[]> = {
   'preferences.account.plans.types.premium': 'Premium',
   'preferences.account.plans.types.ultimate': 'Ultimate',
   'preferences.account.plans.planFeaturesList.premium.features': ['2TB of encrypted cloud storage', 'Meet'],
-  'preferences.account.plans.planFeaturesList.ultimate.features': ['5TB of encrypted cloud storage', 'Mail'],
+  'preferences.account.plans.planFeaturesList.ultimate.features': ['3TB of encrypted cloud storage', 'Mail'],
   'preferences.account.plans.planFeaturesList.default.features': ['Generic storage feature', 'Encrypted VPN'],
 };
 
@@ -60,7 +60,7 @@ describe('Plan details card', () => {
   });
 
   test('When the plan is Ultimate, then no upcoming features section is shown', () => {
-    renderPlanCard('ultimate', '5TB');
+    renderPlanCard('ultimate', '3TB');
 
     expect(screen.getByText('Mail')).toBeInTheDocument();
     expect(screen.queryByText('preferences.account.plans.planFeaturesList.comingSoon')).not.toBeInTheDocument();
