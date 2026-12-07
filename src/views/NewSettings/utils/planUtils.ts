@@ -21,7 +21,14 @@ const PLAN_RANKS: Record<string, number> = {
   ultimate: 3,
 };
 
-const getPlanRank = (planName?: string | null) => PLAN_RANKS[planName ?? ''] ?? 0;
+/**
+ * A price with `tierId: null` grants no plan, so it ranks below every plan. Any other price without a
+ * known plan name has no rank, so it is compared by storage.
+ */
+const getPriceRank = (price: DisplayPrice): number | undefined => {
+  if (price.tierId === null) return 0;
+  return price.planName ? PLAN_RANKS[price.planName] : undefined;
+};
 
 /**
  * A subscription without `tierId` comes from a backend that does not send it yet,
@@ -75,8 +82,8 @@ const determineSubscriptionChangeType = ({
     }
 
     const currentPlanRank = getCurrentPlanRank(currentUserSubscription, prices);
-    const selectedPlanRank = getPlanRank(priceSelected.planName);
-    if (currentPlanRank !== undefined && currentPlanRank !== selectedPlanRank) {
+    const selectedPlanRank = getPriceRank(priceSelected);
+    if (currentPlanRank !== undefined && selectedPlanRank !== undefined && currentPlanRank !== selectedPlanRank) {
       return currentPlanRank < selectedPlanRank ? 'upgrade' : 'downgrade';
     }
 

@@ -277,5 +277,41 @@ describe('planUtils', () => {
 
       expect(result).toBe('downgrade');
     });
+
+    test('When a Premium user looks at a plan with an unknown name and more storage, then it is an upgrade', () => {
+      const unknownPlan = {
+        id: 'unknown',
+        tierId: 'unknown-tier',
+        planName: 'unknown',
+        bytes: 5 * TB,
+        interval: 'year',
+      };
+
+      const result = determineSubscriptionChangeType({
+        priceSelected: unknownPlan as DisplayPrice,
+        currentUserSubscription: yearlyWithTier('premium-tier'),
+        planLimit: 2 * TB,
+        isFreePriceSelected: false,
+        currentPlanRenewalInterval: 'year',
+        prices: [premium, unknownPlan] as DisplayPrice[],
+      });
+
+      expect(result).toBe('upgrade');
+    });
+
+    test('When a Premium user looks at a price without a plan and more storage, then it is a downgrade', () => {
+      const storageOnly = { id: 'storage-only', tierId: null, planName: null, bytes: 5 * TB, interval: 'year' };
+
+      const result = determineSubscriptionChangeType({
+        priceSelected: storageOnly as DisplayPrice,
+        currentUserSubscription: yearlyWithTier('premium-tier'),
+        planLimit: 2 * TB,
+        isFreePriceSelected: false,
+        currentPlanRenewalInterval: 'year',
+        prices: [premium, storageOnly] as DisplayPrice[],
+      });
+
+      expect(result).toBe('downgrade');
+    });
   });
 });
