@@ -5,9 +5,7 @@ import { getPlan } from '../PlanCard';
 interface PlanSelectionCardProps {
   planName?: string | null;
   capacity: string;
-  currency: string;
-  amount: string;
-  billing: string;
+  priceText: string;
   isSelected: boolean;
   onClick: () => void;
   isCurrentPlan?: boolean;
@@ -16,9 +14,7 @@ interface PlanSelectionCardProps {
 const PlanSelectionCard = ({
   planName,
   capacity,
-  currency,
-  amount,
-  billing,
+  priceText,
   isSelected,
   onClick,
   isCurrentPlan,
@@ -28,8 +24,6 @@ const PlanSelectionCard = ({
   const isSelectedInsideBorderStyle = selectedValidation
     ? '!border-primary ring ring-primary/10 bg-primary/3 dark:bg-primary/10 dark:ring-primary/30'
     : '';
-
-  const displayText = `${amount} ${currency} ${billing}`;
 
   return (
     <div
@@ -50,7 +44,7 @@ const PlanSelectionCard = ({
           </div>
           <span className="text-2xl font-medium leading-7 text-start text-gray-100">{capacity}</span>
         </div>
-        <span className=" text-base font-normal leading-5 text-start text-gray-60">{displayText}</span>
+        <span className=" text-base font-normal leading-5 text-start text-gray-60">{priceText}</span>
       </button>
     </div>
   );

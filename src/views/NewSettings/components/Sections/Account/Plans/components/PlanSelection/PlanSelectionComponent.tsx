@@ -47,9 +47,9 @@ export const PlanSelectionComponent = ({
               isSelected={priceSelected?.id === plan.id}
               planName={plan.planName}
               capacity={bytesToString(plan.bytes)}
-              currency={currencyService.getCurrencySymbol(plan.currency.toUpperCase())}
-              amount={displayAmount(plan.amount).replace(/\.00$/, '')}
-              billing={plan.interval === 'lifetime' ? '' : translate('preferences.account.plans.month')?.toLowerCase()}
+              priceText={`${displayAmount(plan.amount).replace(/\.00$/, '')} ${currencyService.getCurrencySymbol(
+                plan.currency.toUpperCase(),
+              )} ${plan.interval === 'lifetime' ? '' : translate('preferences.account.plans.month')?.toLowerCase()}`}
               isCurrentPlan={isCurrentSubscriptionPlan(plan)}
             />
           ))}
@@ -60,9 +60,7 @@ export const PlanSelectionComponent = ({
               isSelected={priceSelected?.id === freePlanData.id}
               planName={freePlanData.planName}
               capacity={bytesToString(freePlanData.bytes)}
-              currency={freePlanData.currency}
-              amount={''}
-              billing={''}
+              priceText={freePlanData.currency}
               isCurrentPlan={isFreePlan}
             />
           )}
