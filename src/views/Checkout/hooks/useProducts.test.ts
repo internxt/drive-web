@@ -2,6 +2,7 @@ import { describe, test, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useProducts } from './useProducts';
 import { checkoutService } from '../services';
+import errorService from 'services/error.service';
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 
@@ -206,6 +207,92 @@ describe('Products custom hook', () => {
       expect(result.current).toHaveProperty('selectedPlan');
       expect(result.current).toHaveProperty('fetchSelectedPlan');
       expect(typeof result.current.fetchSelectedPlan).toBe('function');
+    });
+  });
+
+  describe('Changing the billing term', () => {
+    test('When the plan changes, then the new plan is fetched', async () => {
+      const priceByIdSpy = vi.spyOn(checkoutService, 'getPriceById').mockResolvedValue(mockPriceWithTax);
+      const props = {
+        planId: 'price_123' as string | null,
+        currency: 'eur',
+        userAddress: '1.1.1.1',
+        translate: mockTranslate,
+      };
+
+      const { rerender } = renderHook((hookProps) => useProducts(hookProps), { initialProps: props });
+      await waitFor(() => expect(priceByIdSpy).toHaveBeenCalledWith(expect.objectContaining({ priceId: 'price_123' })));
+
+      rerender({ ...props, planId: 'price_456' });
+
+      await waitFor(() => expect(priceByIdSpy).toHaveBeenCalledWith(expect.objectContaining({ priceId: 'price_456' })));
+    });
+    test('When the plan changes before the previous one arrives, then the latest plan is the one shown', async () => {
+      let resolveFirstPlan: (plan: PriceWithTax) => void = () => undefined;
+      const latestPlan = { ...mockPriceWithTax, price: { ...mockPriceWithTax.price, id: 'price_456' } };
+      vi.spyOn(checkoutService, 'getPriceById').mockImplementation(({ priceId }) =>
+        priceId === 'price_123'
+          ? new Promise<PriceWithTax>((resolve) => {
+              resolveFirstPlan = resolve;
+            })
+          : Promise.resolve(latestPlan),
+      );
+      const props = {
+        planId: 'price_123' as string | null,
+        currency: 'eur',
+        userAddress: '1.1.1.1',
+        translate: mockTranslate,
+      };
+
+      const { result, rerender } = renderHook((hookProps) => useProducts(hookProps), { initialProps: props });
+      rerender({ ...props, planId: 'price_456' });
+      await waitFor(() => expect(result.current.selectedPlan?.price.id).toBe('price_456'));
+
+      await act(async () => resolveFirstPlan(mockPriceWithTax));
+
+      expect(result.current.selectedPlan?.price.id).toBe('price_456');
+    });
+  });
+
+  describe('Plan that cannot be loaded', () => {
+    test('When the plan cannot be loaded, then it is marked as unavailable and the error is reported', async () => {
+      vi.spyOn(checkoutService, 'getPriceById').mockRejectedValue(new Error('No such price'));
+      const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
+      const props = {
+        planId: 'price_unknown',
+        currency: 'eur',
+        userAddress: '1.1.1.1',
+        translate: mockTranslate,
+      };
+
+      const { result } = renderHook(() => useProducts(props));
+
+      await waitFor(() => expect(result.current.isPlanUnavailable).toBe(true));
+      expect(reportErrorSpy).toHaveBeenCalled();
+      expect(result.current.selectedPlan).toBeUndefined();
+    });
+
+    test('When the plan is already shown and refreshing it fails, then the checkout keeps the plan and reports the error', async () => {
+      vi.spyOn(checkoutService, 'getPriceById')
+        .mockResolvedValueOnce(mockPriceWithTax)
+        .mockRejectedValueOnce(new Error('Network error'));
+      const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
+      const props = {
+        planId: 'price_123',
+        currency: 'eur',
+        userAddress: '1.1.1.1',
+        country: 'ES',
+        translate: mockTranslate,
+      };
+
+      const { result, rerender } = renderHook((hookProps) => useProducts(hookProps), { initialProps: props });
+      await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
+
+      rerender({ ...props, country: 'FR' });
+
+      await waitFor(() => expect(reportErrorSpy).toHaveBeenCalled());
+      expect(result.current.isPlanUnavailable).toBe(false);
+      expect(result.current.selectedPlan?.price.id).toBe('price_123');
     });
   });
 });

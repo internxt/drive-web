@@ -1,6 +1,7 @@
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { checkoutService } from '../services';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import errorService from 'services/error.service';
 import currencyService from '../services/currency.service';
 import { Translate } from 'app/i18n/types';
 
@@ -36,6 +37,10 @@ export const useProducts = ({
   isPromoCodeResolved,
 }: UseProductsProps) => {
   const [selectedPlan, setSelectedPlan] = useState<PriceWithTax>();
+  const [isPlanUnavailable, setIsPlanUnavailable] = useState(false);
+  const latestPlanIdRef = useRef(planId);
+  latestPlanIdRef.current = planId;
+  const hasShownPlanRef = useRef(false);
 
   useEffect(() => {
     if (!planId || !userAddress) return;
@@ -43,8 +48,14 @@ export const useProducts = ({
 
     const currencyPlan = currencyService.getCurrencyForLocation(userLocation, currency);
 
-    fetchSelectedPlan({ priceId: planId, currency: currencyPlan, userAddress, promotionCode, country });
-  }, [userLocation, userAddress, promotionCode, country, isPromoCodeResolved]);
+    fetchSelectedPlan({ priceId: planId, currency: currencyPlan, userAddress, promotionCode, country }).catch(
+      (error) => {
+        if (planId !== latestPlanIdRef.current) return;
+        errorService.reportError(errorService.castError(error));
+        if (!hasShownPlanRef.current) setIsPlanUnavailable(true);
+      },
+    );
+  }, [planId, userLocation, userAddress, promotionCode, country, isPromoCodeResolved]);
 
   const fetchSelectedPlan = async ({
     priceId,
@@ -64,14 +75,19 @@ export const useProducts = ({
       country,
     });
 
+    const isOutdatedPlan = !!latestPlanIdRef.current && priceId !== latestPlanIdRef.current;
+    if (isOutdatedPlan) return plan;
+
     const amount = mobileToken ? { amount: 0, decimalAmount: 0 } : {};
     setSelectedPlan({ ...plan, ...amount });
+    hasShownPlanRef.current = true;
 
     return plan;
   };
 
   return {
     selectedPlan,
+    isPlanUnavailable,
     fetchSelectedPlan,
   };
 };

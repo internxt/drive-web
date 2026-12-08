@@ -87,7 +87,7 @@ const CheckoutViewWrapper = () => {
     promoCodeName: promotionCode,
   });
 
-  const { selectedPlan, fetchSelectedPlan } = useProducts({
+  const { selectedPlan, isPlanUnavailable, fetchSelectedPlan } = useProducts({
     currency: currency ?? 'eur',
     translate,
     planId,
@@ -97,6 +97,13 @@ const CheckoutViewWrapper = () => {
     country: userLocationData?.location,
     isPromoCodeResolved: isInitialPromoCodeResolved,
   });
+
+  useEffect(() => {
+    if (!isPlanUnavailable) return;
+
+    notificationsService.show({ text: translate('checkout.error.invalidPlan'), type: ToastType.Warning });
+    navigationService.push(user ? AppView.Drive : AppView.Signup);
+  }, [isPlanUnavailable]);
 
   const { isCheckoutReady, stripeElementsOptions, stripeSdk } = useInitializeCheckout({
     user,
