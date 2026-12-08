@@ -232,6 +232,7 @@
         "password": "Sua senha"
       },
       "emailMustNotBeEmpty": "O e-mail não pode ficar vazio",
+      "passwordMustNotBeEmpty": "A senha não pode ficar vazia",
       "authError": {
         "invalidCredentials": "O e-mail ou a senha estão incorretos. Tente novamente.",
         "twoFactorEnabled": "Esta conta usa autenticação de dois fatores. Entre pela página de login e volte para concluir sua compra.",
@@ -340,11 +341,9 @@
     "form": {
       "emailLabel": "Seu endereço de e-mail",
       "emailPlaceholder": "voce@email.com",
-      "createPasswordLabel": "Crie uma senha",
       "passwordLabel": "Sua senha",
       "passwordPlaceholder": "Senha",
       "togglePasswordVisibility": "Mostrar ou ocultar a senha",
-      "incompleteDetails": "Informe seu e-mail e sua senha para continuar.",
       "encryptedTitle": "Seus arquivos são criptografados e privados.",
       "encryptedDescription": "A Internxt não pode acessar seu conteúdo."
     },
@@ -1948,8 +1947,7 @@
         },
         "planFeaturesList": {
           "title": "Detalhes do plano",
-          "comingSoon": "Em breve",
-          "1TB": {
+          "essential": {
             "title": "Essential",
             "features": [
               "1TB de armazenamento em nuvem criptografado",
@@ -1963,7 +1961,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB de armazenamento em nuvem criptografado",
@@ -1981,10 +1979,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate",
             "features": [
-              "5TB de armazenamento em nuvem criptografado",
+              "3TB de armazenamento em nuvem criptografado",
               "Experimente sem riscos por 30 dias",
               "Criptografia pós-quântica",
               "Criptografia de conhecimento zero",
@@ -1998,9 +1996,10 @@
               "VPN criptografada",
               "Antivirus",
               "Cleaner",
-              "Meet"
-            ],
-            "comingSoonFeatures": ["Mail", "Photos"]
+              "Meet",
+              "Mail",
+              "Photos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

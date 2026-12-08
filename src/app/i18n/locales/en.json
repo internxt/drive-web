@@ -232,6 +232,7 @@
         "password": "Your password"
       },
       "emailMustNotBeEmpty": "Email must not be empty",
+      "passwordMustNotBeEmpty": "Password must not be empty",
       "authError": {
         "invalidCredentials": "The email or password is incorrect. Please try again.",
         "twoFactorEnabled": "This account uses two-factor authentication. Log in from the login page and come back to complete your purchase.",
@@ -340,11 +341,9 @@
     "form": {
       "emailLabel": "Your email address",
       "emailPlaceholder": "you@email.com",
-      "createPasswordLabel": "Create a password",
       "passwordLabel": "Your password",
       "passwordPlaceholder": "Password",
       "togglePasswordVisibility": "Show or hide password",
-      "incompleteDetails": "Please enter your email and password to continue.",
       "encryptedTitle": "Your files are encrypted and private.",
       "encryptedDescription": "Internxt cannot access your content."
     },
@@ -1938,8 +1937,7 @@
         },
         "planFeaturesList": {
           "title": "Plan Details",
-          "comingSoon": "Coming Soon",
-          "1TB": {
+          "essential": {
             "title": "Essential",
             "features": [
               "1TB of encrypted cloud storage",
@@ -1953,7 +1951,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB of encrypted cloud storage",
@@ -1971,10 +1969,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate",
             "features": [
-              "5TB of encrypted cloud storage",
+              "3TB of encrypted cloud storage",
               "Try risk-free for 30 days",
               "Post-Quantum Encryption",
               "Zero-Knowledge Encryption",
@@ -1988,9 +1986,10 @@
               "Encrypted VPN",
               "Antivirus",
               "Cleaner",
-              "Meet"
-            ],
-            "comingSoonFeatures": ["Mail", "Photos"]
+              "Meet",
+              "Mail",
+              "Photos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

@@ -232,6 +232,7 @@
         "password": "La tua password"
       },
       "emailMustNotBeEmpty": "L'email non deve essere vuota",
+      "passwordMustNotBeEmpty": "La password non deve essere vuota",
       "authError": {
         "invalidCredentials": "L'email o la password non sono corretti. Riprova.",
         "twoFactorEnabled": "Questo account utilizza l'autenticazione a due fattori. Accedi dalla pagina di accesso e torna qui per completare l'acquisto.",
@@ -340,11 +341,9 @@
     "form": {
       "emailLabel": "Il tuo indirizzo email",
       "emailPlaceholder": "tu@email.com",
-      "createPasswordLabel": "Crea una password",
       "passwordLabel": "La tua password",
       "passwordPlaceholder": "Password",
       "togglePasswordVisibility": "Mostra o nascondi la password",
-      "incompleteDetails": "Inserisci la tua email e la tua password per continuare.",
       "encryptedTitle": "I tuoi file sono crittografati e privati.",
       "encryptedDescription": "Internxt non può accedere ai tuoi contenuti."
     },
@@ -1938,8 +1937,7 @@
         },
         "planFeaturesList": {
           "title": "Dettagli del Piano",
-          "comingSoon": "Prossimamente",
-          "1TB": {
+          "essential": {
             "title": "Essential (Essenziale)",
             "features": [
               "1TB di spazio di archiviazione cloud crittografato",
@@ -1953,7 +1951,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB di spazio di archiviazione cloud crittografato",
@@ -1971,10 +1969,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (Definitivo)",
             "features": [
-              "5TB di spazio di archiviazione cloud crittografato",
+              "3TB di spazio di archiviazione cloud crittografato",
               "Provalo senza rischi per 30 giorni",
               "Crittografia Post-Quantistica",
               "Crittografia Zero-Knowledge",
@@ -1988,9 +1986,10 @@
               "VPN Crittografata",
               "Antivirus",
               "Cleaner (Pulitore)",
-              "Meet (Videoconferenza)"
-            ],
-            "comingSoonFeatures": ["Mail", "Foto"]
+              "Meet (Videoconferenza)",
+              "Mail",
+              "Foto"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

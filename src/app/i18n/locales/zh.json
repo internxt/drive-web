@@ -232,6 +232,7 @@
         "password": "您的密码"
       },
       "emailMustNotBeEmpty": "电子邮件不能为空",
+      "passwordMustNotBeEmpty": "密码不能为空",
       "authError": {
         "invalidCredentials": "电子邮件或密码不正确，请重试。",
         "twoFactorEnabled": "此账户已启用双重验证。请先前往登录页面登录，再返回此处完成购买。",
@@ -340,11 +341,9 @@
     "form": {
       "emailLabel": "您的电子邮件地址",
       "emailPlaceholder": "name@email.com",
-      "createPasswordLabel": "创建密码",
       "passwordLabel": "您的密码",
       "passwordPlaceholder": "密码",
       "togglePasswordVisibility": "显示或隐藏密码",
-      "incompleteDetails": "请输入您的电子邮件地址和密码以继续。",
       "encryptedTitle": "您的文件已加密且完全私密。",
       "encryptedDescription": "Internxt 无法访问您的内容。"
     },
@@ -1938,8 +1937,7 @@
         },
         "planFeaturesList": {
           "title": "套餐详情",
-          "comingSoon": "即将推出",
-          "1TB": {
+          "essential": {
             "title": "Essential (基础版)",
             "features": [
               "1TB 加密云存储空间",
@@ -1953,7 +1951,7 @@
               "杀毒软件"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium (高级版)",
             "features": [
               "2TB 加密云存储空间",
@@ -1971,10 +1969,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (旗舰版)",
             "features": [
-              "5TB 加密云存储空间",
+              "3TB 加密云存储空间",
               "30 天无风险试用",
               "后量子密码学",
               "零知识加密",
@@ -1988,9 +1986,10 @@
               "加密 VPN",
               "杀毒软件",
               "清理工具 (Cleaner)",
-              "会议 (Meet)"
-            ],
-            "comingSoonFeatures": ["邮件 (Mail)", "照片 (Photos)"]
+              "会议 (Meet)",
+              "邮件 (Mail)",
+              "照片 (Photos)"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

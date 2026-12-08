@@ -2,8 +2,9 @@ import { CouponCodeData } from '@internxt/sdk/dist/drive/payments/types/types';
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { bytesToString } from 'app/drive/services/size.service';
 import { Translate } from 'app/i18n/types';
+import { HIDDEN_COUPON_CODES } from 'views/Checkout/constants';
 import { Currency } from 'views/Checkout/types';
-import { formatPrice, getProductAmount } from 'views/Checkout/utils';
+import { formatPrice, getPlanTitle, getProductAmount } from 'views/Checkout/utils';
 
 export interface UrgentCheckoutPlanSummary {
   storage: string;
@@ -16,6 +17,7 @@ export interface UrgentCheckoutPlanSummary {
   totalAmount: string;
   savingsAmount: string;
   discountPercent?: number;
+  hasIntroPrice: boolean;
   interval: string;
   isRecurring: boolean;
 }
@@ -53,13 +55,9 @@ export const getUrgentCheckoutPlanSummary = (
   const totalAmount = Number(formatPrice(taxes.decimalAmountWithTax));
   const taxAmount = Math.max(0, totalAmount - discountedAmount);
   const savingsAmount = Math.max(0, normalAmount - discountedAmount);
+  const isHiddenCoupon = HIDDEN_COUPON_CODES.includes(couponCodeData?.codeName ?? '');
 
-  const planTitleKey = `preferences.account.plans.planFeaturesList.${storage}.title`;
-  const translatedPlanTitle = translate(planTitleKey);
-  const planName =
-    translatedPlanTitle === planTitleKey
-      ? translate('preferences.account.plans.planFeaturesList.default.bytesTitle', { bytes: storage })
-      : translatedPlanTitle;
+  const planName = getPlanTitle(price.planName, storage, translate);
 
   const renewalTitle = translate(`checkout.productCard.renewalTitle.${price.interval}`);
 
@@ -73,7 +71,8 @@ export const getUrgentCheckoutPlanSummary = (
     taxAmount: formatPrice(taxAmount),
     totalAmount: formatPrice(totalAmount),
     savingsAmount: formatPrice(savingsAmount),
-    discountPercent: getDiscountPercent(normalAmount, discountedAmount, couponCodeData),
+    discountPercent: isHiddenCoupon ? undefined : getDiscountPercent(normalAmount, discountedAmount, couponCodeData),
+    hasIntroPrice: savingsAmount > 0,
     interval: price.interval,
     isRecurring: price.interval !== 'lifetime',
   };
