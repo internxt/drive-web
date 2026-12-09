@@ -64,6 +64,7 @@ const lifetimePrice = (productId: string, planName: string, bytes: number, amoun
   planName,
   type: 'one_time' as const,
   bytes,
+  interval: 'lifetime' as const,
   commitmentPlan: false,
   amount,
 });
