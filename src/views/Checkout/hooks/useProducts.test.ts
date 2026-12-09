@@ -210,50 +210,6 @@ describe('Products custom hook', () => {
     });
   });
 
-  describe('Changing the billing term', () => {
-    test('When the plan changes, then the new plan is fetched', async () => {
-      const priceByIdSpy = vi.spyOn(checkoutService, 'getPriceById').mockResolvedValue(mockPriceWithTax);
-      const props = {
-        planId: 'price_123' as string | null,
-        currency: 'eur',
-        userAddress: '1.1.1.1',
-        translate: mockTranslate,
-      };
-
-      const { rerender } = renderHook((hookProps) => useProducts(hookProps), { initialProps: props });
-      await waitFor(() => expect(priceByIdSpy).toHaveBeenCalledWith(expect.objectContaining({ priceId: 'price_123' })));
-
-      rerender({ ...props, planId: 'price_456' });
-
-      await waitFor(() => expect(priceByIdSpy).toHaveBeenCalledWith(expect.objectContaining({ priceId: 'price_456' })));
-    });
-    test('When the plan changes before the previous one arrives, then the latest plan is the one shown', async () => {
-      let resolveFirstPlan: (plan: PriceWithTax) => void = () => undefined;
-      const latestPlan = { ...mockPriceWithTax, price: { ...mockPriceWithTax.price, id: 'price_456' } };
-      vi.spyOn(checkoutService, 'getPriceById').mockImplementation(({ priceId }) =>
-        priceId === 'price_123'
-          ? new Promise<PriceWithTax>((resolve) => {
-              resolveFirstPlan = resolve;
-            })
-          : Promise.resolve(latestPlan),
-      );
-      const props = {
-        planId: 'price_123' as string | null,
-        currency: 'eur',
-        userAddress: '1.1.1.1',
-        translate: mockTranslate,
-      };
-
-      const { result, rerender } = renderHook((hookProps) => useProducts(hookProps), { initialProps: props });
-      rerender({ ...props, planId: 'price_456' });
-      await waitFor(() => expect(result.current.selectedPlan?.price.id).toBe('price_456'));
-
-      await act(async () => resolveFirstPlan(mockPriceWithTax));
-
-      expect(result.current.selectedPlan?.price.id).toBe('price_456');
-    });
-  });
-
   describe('Plan that cannot be loaded', () => {
     test('When the plan cannot be loaded, then it is marked as unavailable and the error is reported', async () => {
       vi.spyOn(checkoutService, 'getPriceById').mockRejectedValue(new Error('No such price'));

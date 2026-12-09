@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { checkoutService } from '../services';
@@ -16,23 +16,17 @@ export const usePromotionalCode = ({ priceId, promoCodeName }: UsePromotionalCod
   const [promoCodeData, setPromoCodeData] = useState<CouponCodeData | undefined>();
   const [couponError, setCouponError] = useState<string | null>(null);
   const [isInitialPromoCodeResolved, setIsInitialPromoCodeResolved] = useState(!promoCodeName);
-  const latestPriceIdRef = useRef(priceId);
-  latestPriceIdRef.current = priceId;
 
   useEffect(() => {
-    const codeToValidate = isInitialPromoCodeResolved ? promoCodeData?.codeName : promoCodeName;
-    if (!codeToValidate) {
+    if (!priceId || !promoCodeName) {
       setIsInitialPromoCodeResolved(true);
       return;
     }
-    if (!priceId) return;
 
-    fetchPromotionCode({ priceId, promotionCode: codeToValidate })
-      .catch((error) => {
-        if (priceId === latestPriceIdRef.current) onPromoCodeError(error);
-      })
+    fetchPromotionCode({ priceId, promotionCode: promoCodeName })
+      .catch(onPromoCodeError)
       .finally(() => setIsInitialPromoCodeResolved(true));
-  }, [promoCodeName, priceId]);
+  }, [promoCodeName]);
 
   const fetchPromotionCode = async ({
     priceId,
@@ -42,9 +36,6 @@ export const usePromotionalCode = ({ priceId, promoCodeName }: UsePromotionalCod
     promotionCode: string;
   }): Promise<void> => {
     const promoCodeData = await checkoutService.fetchPromotionCodeByName(priceId, promotionCode);
-    const isOutdatedPrice = !!latestPriceIdRef.current && priceId !== latestPriceIdRef.current;
-    if (isOutdatedPrice) return;
-
     const promoCode = {
       codeId: promoCodeData.codeId,
       codeName: promotionCode,

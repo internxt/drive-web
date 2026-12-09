@@ -38,8 +38,6 @@ export const useProducts = ({
 }: UseProductsProps) => {
   const [selectedPlan, setSelectedPlan] = useState<PriceWithTax>();
   const [isPlanUnavailable, setIsPlanUnavailable] = useState(false);
-  const latestPlanIdRef = useRef(planId);
-  latestPlanIdRef.current = planId;
   const hasShownPlanRef = useRef(false);
 
   useEffect(() => {
@@ -50,12 +48,11 @@ export const useProducts = ({
 
     fetchSelectedPlan({ priceId: planId, currency: currencyPlan, userAddress, promotionCode, country }).catch(
       (error) => {
-        if (planId !== latestPlanIdRef.current) return;
         errorService.reportError(errorService.castError(error));
         if (!hasShownPlanRef.current) setIsPlanUnavailable(true);
       },
     );
-  }, [planId, userLocation, userAddress, promotionCode, country, isPromoCodeResolved]);
+  }, [userLocation, userAddress, promotionCode, country, isPromoCodeResolved]);
 
   const fetchSelectedPlan = async ({
     priceId,
@@ -74,9 +71,6 @@ export const useProducts = ({
       postalCode,
       country,
     });
-
-    const isOutdatedPlan = !!latestPlanIdRef.current && priceId !== latestPlanIdRef.current;
-    if (isOutdatedPlan) return plan;
 
     const amount = mobileToken ? { amount: 0, decimalAmount: 0 } : {};
     setSelectedPlan({ ...plan, ...amount });
