@@ -3,6 +3,7 @@ export const useCheckoutQueryParams = () => {
 
   return {
     planId: params.get('planId'),
+    productId: params.get('productId'),
     promotionCode: params.get('couponCode'),
     currency: params.get('currency'),
     paramMobileToken: params.get('mobileToken'),

@@ -188,4 +188,37 @@ describe('Promotional Codes Custom Hook', () => {
       });
     });
   });
+
+  describe('Coupon of the link when the checkout opens with a product', () => {
+    test('When the prices of the product are not known yet, then the coupon waits for them before being checked', async () => {
+      const fetchPromotionCodeSpy = vi
+        .spyOn(checkoutService, 'fetchPromotionCodeByName')
+        .mockResolvedValue(mockPromoCodeData);
+      const { result, rerender } = renderHook((props) => usePromotionalCode(props), {
+        initialProps: { priceId: null as string | null, promoCodeName: 'DISCOUNT20' },
+      });
+      expect(result.current.isInitialPromoCodeResolved).toBe(false);
+
+      rerender({ priceId: 'price_3_years', promoCodeName: 'DISCOUNT20' });
+
+      await waitFor(() => expect(result.current.isInitialPromoCodeResolved).toBe(true));
+      expect(fetchPromotionCodeSpy).toHaveBeenCalledWith('price_3_years', 'DISCOUNT20');
+      expect(result.current.promoCodeData).toStrictEqual(mockPromoCodeData);
+    });
+
+    test('When the user changes the term after the coupon was checked, then the coupon is not checked again', async () => {
+      const fetchPromotionCodeSpy = vi
+        .spyOn(checkoutService, 'fetchPromotionCodeByName')
+        .mockResolvedValue(mockPromoCodeData);
+      const { result, rerender } = renderHook((props) => usePromotionalCode(props), {
+        initialProps: { priceId: 'price_3_years' as string | null, promoCodeName: 'DISCOUNT20' },
+      });
+      await waitFor(() => expect(result.current.promoCodeData).toBeDefined());
+
+      rerender({ priceId: 'price_monthly', promoCodeName: 'DISCOUNT20' });
+
+      expect(fetchPromotionCodeSpy).toHaveBeenCalledTimes(1);
+      expect(result.current.promoCodeData).toStrictEqual(mockPromoCodeData);
+    });
+  });
 });

@@ -59,3 +59,5 @@ export const HIDDEN_COUPON_CODES = [
   'MAXOFFER',
   'IDSOFFER',
 ];
+
+export const PRODUCT_CATALOG_ENABLED = false;
