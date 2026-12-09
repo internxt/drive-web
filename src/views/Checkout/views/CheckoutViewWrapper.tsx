@@ -112,6 +112,7 @@ const CheckoutViewWrapper = () => {
     promoCodeName: promoCodeData?.codeName,
     isPromoCodeResolved: isInitialPromoCodeResolved,
     selectedPriceId: selectedTermPriceId,
+    onlyPriceId: planIdParam ?? undefined,
   });
 
   useEffect(() => {

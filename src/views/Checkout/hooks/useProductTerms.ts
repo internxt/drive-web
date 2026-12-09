@@ -24,6 +24,7 @@ interface UseProductTermsProps {
   promoCodeName?: string;
   isPromoCodeResolved: boolean;
   selectedPriceId?: string;
+  onlyPriceId?: string;
 }
 
 /**
@@ -39,6 +40,7 @@ export const useProductTerms = ({
   promoCodeName,
   isPromoCodeResolved,
   selectedPriceId,
+  onlyPriceId,
 }: UseProductTermsProps) => {
   const [loadedPrices, setLoadedPrices] = useState<LoadedPrices>();
   const [hasFailedToLoad, setHasFailedToLoad] = useState(false);
@@ -74,11 +76,12 @@ export const useProductTerms = ({
       subscription?.type === 'subscription' && !!commitment?.enabled && !commitment.isElegibleForCancellation;
 
     return loadedPrices.prices
+      .filter((price) => !onlyPriceId || price.id === onlyPriceId)
       .filter((price) => !isLifetimeUser || isLifetimePrice(price))
       .map((price) => toCheckoutTerm(price, hasActiveCommitment))
       .filter((term): term is CheckoutTerm => term !== undefined)
       .sort((a, b) => getTermLengthInMonths(a) - getTermLengthInMonths(b));
-  }, [loadedPrices, subscription, commitment]);
+  }, [loadedPrices, subscription, commitment, onlyPriceId]);
 
   const purchasableTerms = productTerms?.filter((term) => !term.isDisabled) ?? [];
   const defaultTerm = getCheapestMonthlyTerm(purchasableTerms) ?? purchasableTerms[0];
