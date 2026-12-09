@@ -244,6 +244,20 @@
         "unknown": "我们无法验证您的信息。请确认您的电子邮件和密码，然后重试。"
       }
     },
+    "termSelector": {
+      "title": "选择计费周期",
+      "monthly": "按月",
+      "monthlyDescription": "每月计费",
+      "monthlyCommitmentDescription": "每月计费，承诺期 12 个月",
+      "years_one": "{{count}} 年",
+      "years_other": "{{count}} 年",
+      "yearsDescription_one": "每年计费",
+      "yearsDescription_other": "每 {{count}} 年计费",
+      "lifetime": "终身",
+      "lifetimeDescription": "一次性付款",
+      "perMonth": "每月 {{price}}",
+      "lifetimeBlocked": "当您可以取消订阅时（12 个月承诺期结束或支付提前取消费用后），即可购买终身方案。"
+    },
     "productCard": {
       "renewalTitle": {
         "month": "每年",

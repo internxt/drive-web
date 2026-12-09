@@ -8,6 +8,7 @@ import { Button } from '@internxt/ui';
 import { formatPrice } from '../utils/formatPrice';
 import { getProductAmount } from '../utils/getProductAmount';
 import { getPlanTitle } from '../utils/getPlanTitle';
+import { CheckoutTerm, getTermDescription, getTermLabel } from '../utils';
 import GuaranteeDarkDays from 'assets/icons/checkout/guarantee-dark.svg?react';
 import GuaranteeWhiteDays from 'assets/icons/checkout/guarantee-white.svg?react';
 import { bytesToString } from 'app/drive/services/size.service';
@@ -25,6 +26,7 @@ interface CheckoutProductCardProps {
   couponCodeData?: CouponCodeData;
   couponError?: string;
   isPaymentProcessing?: boolean;
+  selectedTerm?: CheckoutTerm;
 }
 
 const Separator = () => <div className="border border-gray-10" />;
@@ -35,6 +37,7 @@ export const CheckoutProductCard = ({
   showCouponCode,
   couponError,
   isPaymentProcessing,
+  selectedTerm,
   onRemoveAppliedCouponCode,
   onCouponInputChange,
 }: CheckoutProductCardProps) => {
@@ -70,16 +73,20 @@ export const CheckoutProductCard = ({
       : undefined;
 
   const productLabel = getPlanTitle(priceData.planName, bytes, translate);
+  const renewalTitle = selectedTerm
+    ? getTermLabel(selectedTerm, translate)
+    : translate(`checkout.productCard.renewalTitle.${priceData.interval}`);
+  const billedText = selectedTerm
+    ? getTermDescription(selectedTerm, translate)
+    : translate(`checkout.productCard.billed.${priceData.interval}`);
 
   return (
     <div className="flex w-full flex-col space-y-4 overflow-y-auto">
       <div className="flex w-full rounded-2xl border border-gray-10 bg-surface p-5">
         <div className="flex w-full flex-col space-y-5">
-          <p className="text-2xl font-bold text-gray-100">
-            {productLabel + ' ' + translate(`checkout.productCard.renewalTitle.${priceData.interval}`)}
-          </p>
+          <p className="text-2xl font-bold text-gray-100">{productLabel + ' ' + renewalTitle}</p>
           <div className="flex flex-row items-center justify-between text-gray-100">
-            <p className="font-medium">{translate(`checkout.productCard.billed.${priceData.interval}`)}</p>
+            <p className="font-medium">{billedText}</p>
             <p className="font-semibold">
               {currencySymbol}
               {planAmountWithoutTaxes}

@@ -244,6 +244,22 @@
         "unknown": "Não foi possível verificar seus dados. Confira seu e-mail e senha e tente novamente."
       }
     },
+    "termSelector": {
+      "title": "Escolha o período de faturação",
+      "monthly": "Mensal",
+      "monthlyDescription": "Cobrado todos os meses",
+      "monthlyCommitmentDescription": "Cobrado todos os meses, fidelização de 12 meses",
+      "years_one": "{{count}} ano",
+      "years_many": "{{count}} anos",
+      "years_other": "{{count}} anos",
+      "yearsDescription_one": "Cobrado todos os anos",
+      "yearsDescription_many": "Cobrado a cada {{count}} anos",
+      "yearsDescription_other": "Cobrado a cada {{count}} anos",
+      "lifetime": "Vitalício",
+      "lifetimeDescription": "Pagamento único",
+      "perMonth": "{{price}}/mês",
+      "lifetimeBlocked": "Os planos vitalícios ficam disponíveis quando puder cancelar a sua subscrição: no fim da fidelização de 12 meses ou depois de pagar a taxa de cancelamento antecipado."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "anual",

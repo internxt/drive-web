@@ -223,6 +223,24 @@
         "unknown": "Не удалось проверить ваши данные. Проверьте адрес электронной почты и пароль и попробуйте снова."
       }
     },
+    "termSelector": {
+      "title": "Выберите период оплаты",
+      "monthly": "Ежемесячно",
+      "monthlyDescription": "Оплата каждый месяц",
+      "monthlyCommitmentDescription": "Оплата каждый месяц, минимальный срок 12 месяцев",
+      "years_one": "{{count}} год",
+      "years_few": "{{count}} года",
+      "years_many": "{{count}} лет",
+      "years_other": "{{count}} года",
+      "yearsDescription_one": "Оплата каждый год",
+      "yearsDescription_few": "Оплата каждые {{count}} года",
+      "yearsDescription_many": "Оплата каждые {{count}} лет",
+      "yearsDescription_other": "Оплата каждые {{count}} года",
+      "lifetime": "Навсегда",
+      "lifetimeDescription": "Единоразовый платёж",
+      "perMonth": "{{price}}/мес.",
+      "lifetimeBlocked": "Пожизненные планы станут доступны, когда вы сможете отменить подписку: по окончании 12-месячного срока или после оплаты досрочной отмены."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "ежегодный",
