@@ -625,7 +625,9 @@
               "titleCurrent": "Aktuell",
               "titleNew": "Neu",
               "year": "Jahr",
+              "years": "{{count}} Jahre",
               "month": "Monat",
+              "commitment": "12 Monate Mindestlaufzeit",
               "free": "Kostenlos"
             },
             "options": {

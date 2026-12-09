@@ -646,7 +646,9 @@
               "titleCurrent": "当前的",
               "titleNew": "新建",
               "year": "年度",
+              "years": "{{count}}年",
               "month": "/月",
+              "commitment": "12个月承诺期",
               "free": "免费的"
             },
             "options": {

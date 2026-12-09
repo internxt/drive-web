@@ -15,12 +15,6 @@ vi.mock('i18next', () => ({
   t: vi.fn((key: string) => key),
 }));
 
-vi.mock('views/Checkout/services', () => ({
-  currencyService: {
-    getCurrencySymbol: vi.fn((currency: string) => (currency === 'eur' ? '€' : '$')),
-  },
-}));
-
 vi.mock('app/drive/services/size.service', () => ({
   bytesToString: vi.fn((bytes: number) => `${bytes}B`),
 }));
@@ -59,10 +53,10 @@ describe('planUtils', () => {
 
   describe('getPlanInfo', () => {
     it('should format plan info for different intervals', () => {
-      const annualPlan = { price: 49.99, currency: 'eur', paymentInterval: RenewalPeriod.Annually } as any;
+      const annualPlan = { price: 49.99, currency: 'eur', renewalPeriod: RenewalPeriod.Annually } as any;
       expect(getPlanInfo(annualPlan)).toContain('49.99');
 
-      const monthlyPlan = { monthlyPrice: 9.99, currency: 'usd', paymentInterval: RenewalPeriod.Monthly } as any;
+      const monthlyPlan = { monthlyPrice: 9.99, currency: 'usd', renewalPeriod: RenewalPeriod.Monthly } as any;
       expect(getPlanInfo(monthlyPlan)).toContain('9.99');
 
       expect(getPlanInfo(null)).toBe('views.account.tabs.billing.cancelSubscriptionModal.infoBox.free');
