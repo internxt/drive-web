@@ -11,8 +11,10 @@ import {
   CreateSubscriptionPayload,
   GetAvailableProductsPayload,
   GetPriceByIdPayload,
+  GetProductPricesPayload,
   PaymentIntent,
   PriceWithTax,
+  ProductPriceWithTaxes,
 } from '@internxt/sdk/dist/payments/types';
 import { StripeElementLocale, StripeElementsOptionsMode } from '@stripe/stripe-js';
 import envService from 'services/env.service';
@@ -139,6 +141,11 @@ const getPriceById = async ({
 const getAvailableProducts = async (payload: GetAvailableProductsPayload): Promise<AvailableProduct[]> => {
   const checkoutClient = await SdkFactory.getNewApiInstance().createCheckoutClient();
   return checkoutClient.getAvailableProducts(payload);
+};
+
+const getProductPrices = async (payload: GetProductPricesPayload): Promise<ProductPriceWithTaxes[]> => {
+  const checkoutClient = await SdkFactory.getNewApiInstance().createCheckoutClient();
+  return checkoutClient.getProductPrices(payload);
 };
 
 export interface CheckoutClientOptions {
@@ -323,6 +330,7 @@ const checkoutService = {
   createPaymentIntent,
   getPriceById,
   getAvailableProducts,
+  getProductPrices,
   createSubscription,
   loadStripeElements,
   checkoutSetupIntent,
