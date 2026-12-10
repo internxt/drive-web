@@ -258,6 +258,7 @@
       "lifetime": "A vita",
       "lifetimeDescription": "Pagamento unico",
       "perMonth": "{{price}}/mese",
+      "currentPlan": "Piano attuale",
       "lifetimeBlocked": "I piani a vita saranno disponibili quando potrai annullare l'abbonamento: alla fine del vincolo di 12 mesi o dopo aver pagato la penale di recesso anticipato."
     },
     "productCard": {
@@ -1948,6 +1949,20 @@
         "fromPerMonth": "Da {{price}}/mese",
         "oneTimePayment": "{{price}} pagamento unico",
         "loadError": "Non è stato possibile caricare i piani. Riprova più tardi.",
+        "changePlanDialog": {
+          "title": "Passa a {{plan}}",
+          "scheduledCancellation": "Per il tuo abbonamento è programmata una cancellazione. Se cambi piano, resterà attivo.",
+          "commitment": "Questo piano prevede un impegno di 12 mesi. Dopo i primi 30 giorni, non potrai cambiarlo né annullarlo fino alla fine dei 12 mesi, a meno che non paghi la penale per la cancellazione anticipata.",
+          "lifetime": "Se acquisti il piano a vita, il tuo abbonamento verrà annullato subito e il tempo rimanente non sarà rimborsato.",
+          "storageExceeded": "Stai usando {{usage}}, più dei {{capacity}} inclusi in questo piano.",
+          "unavailable": "Non siamo riusciti a caricare i prezzi di questo piano. Riprova più tardi.",
+          "cancel": "Annulla",
+          "changePlan": "Cambia piano",
+          "payToday": "Paga {{price}} oggi",
+          "continueToCheckout": "Continua al pagamento",
+          "success": "Il tuo piano è stato aggiornato",
+          "error": "Non siamo riusciti a cambiare il tuo piano. Riprova più tardi."
+        },
         "freeForever": "Gratis per sempre",
         "billedAnnually": "/mese fatturato annualmente",
         "month": "Mese",

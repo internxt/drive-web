@@ -7,12 +7,14 @@ import { formatPrice } from '../utils/formatPrice';
 interface CheckoutBillingTermSelectorProps {
   terms: BillingTerm[];
   selectedPriceId?: string;
+  currentPriceId?: string;
   onBillingTermSelected: (priceId: string) => void;
 }
 
 export const CheckoutBillingTermSelector = ({
   terms,
   selectedPriceId,
+  currentPriceId,
   onBillingTermSelected,
 }: CheckoutBillingTermSelectorProps) => {
   const { translate } = useTranslationContext();
@@ -28,6 +30,7 @@ export const CheckoutBillingTermSelector = ({
         {terms.map((term) => {
           const currencySymbol = Currency[term.currency];
           const isSelected = term.priceId === selectedPriceId;
+          const isCurrentPlan = term.priceId === currentPriceId;
           const showMonthlyAmount = term.monthlyAmount !== undefined && term.interval !== 'month';
 
           return (
@@ -36,14 +39,21 @@ export const CheckoutBillingTermSelector = ({
               type="button"
               role="radio"
               aria-checked={isSelected}
-              disabled={term.isDisabled}
+              disabled={term.isDisabled || isCurrentPlan}
               onClick={() => onBillingTermSelected(term.priceId)}
               className={`flex w-full flex-row items-center justify-between rounded-xl border-2 p-4 text-left ${
                 isSelected ? 'border-primary bg-primary/3 dark:bg-primary/10' : 'border-gray-10 hover:bg-highlight/5'
               } disabled:cursor-not-allowed disabled:opacity-50`}
             >
               <div className="flex flex-col">
-                <span className="font-medium text-gray-100">{getBillingTermLabel(term, translate)}</span>
+                <span className="font-medium text-gray-100">
+                  {getBillingTermLabel(term, translate)}
+                  {isCurrentPlan && (
+                    <span className="ml-2 rounded-md bg-gray-5 px-1.5 py-0.5 text-xs font-medium text-gray-60">
+                      {translate('checkout.billingTermSelector.currentPlan')}
+                    </span>
+                  )}
+                </span>
                 <span className="text-sm text-gray-60">{getBillingTermDescription(term, translate)}</span>
               </div>
               <div className="flex flex-col items-end">
