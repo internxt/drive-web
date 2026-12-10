@@ -1911,6 +1911,16 @@
   dependencies:
     "@swc/helpers" "^0.5.0"
 
+"@internxt/analytics@0.0.2":
+  version "0.0.2"
+  resolved "https://registry.yarnpkg.com/@internxt/analytics/-/analytics-0.0.2.tgz#9b43e21928991d94a36fe3bd93ac2a6261e28751"
+  integrity sha512-xYStfFJzx1ubxobnWfIixZ/obluuPQ/kZQPsgLmu39KNGXdHzFAFVoItB4dDTKHTC3200TdYEtedS8AjAjSPYQ==
+  dependencies:
+    axios "^1.20.0"
+    dayjs "^1.11.7"
+    prettysize "^2.0.0"
+    uuid "^14.0.0"
+
 "@internxt/css-config@1.1.0":
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/@internxt/css-config/-/css-config-1.1.0.tgz#5435c123b185c3c507ac087a13562f76124fa98d"
@@ -1951,10 +1961,10 @@
   dependencies:
     axios "^1.20.0"
 
-"@internxt/ui@=0.1.30":
-  version "0.1.30"
-  resolved "https://registry.yarnpkg.com/@internxt/ui/-/ui-0.1.30.tgz#0bcf99ebdc251cc0256799ce4d13ccfc40eee394"
-  integrity sha512-D2rA69/UTZpByt4kTmjjkXAFUa9pKRSA7YYoX1aGCKUIgr9xc8eu43OVFbw29IZ/8OgNuYFvC7O032j9pnkh9w==
+"@internxt/ui@=0.1.31":
+  version "0.1.31"
+  resolved "https://registry.yarnpkg.com/@internxt/ui/-/ui-0.1.31.tgz#9e24653024a7326d8fa8ea6e88254feaccacd4ca"
+  integrity sha512-h8ViXOa+kEcuGa88xrHa85FXTHZMQd3GSx4qt+j6ABCdlo8DwmscCphxASQ5sfrX/z7byJKPMQhhxXj3bYat6Q==
   dependencies:
     "@internxt/css-config" "1.1.0"
     "@phosphor-icons/react" "^2.1.10"
