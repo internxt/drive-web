@@ -70,6 +70,7 @@ interface TermsProps {
   promoCodeName?: string;
   isPromoCodeResolved: boolean;
   selectedPriceId?: string;
+  onlyPriceId?: string;
 }
 
 const DEFAULT_PROPS: TermsProps = {
@@ -163,6 +164,31 @@ describe('Billing terms of a product in the checkout', () => {
 
     expect(getProductPricesSpy).not.toHaveBeenCalled();
     expect(result.current.productTerms).toBeUndefined();
+  });
+
+  describe('Checkout opened for one price of the product', () => {
+    test('When the checkout is opened for the lifetime of the product, then only lifetime is offered and it is selected', async () => {
+      mockPlanState.individualSubscription = {
+        type: 'subscription',
+        productId: 'prod_essential',
+      } as UserSubscription;
+      vi.spyOn(checkoutService, 'getProductPrices').mockResolvedValue(ESSENTIAL_PRICES);
+
+      const { result } = renderTerms({ onlyPriceId: 'price_lifetime' });
+
+      await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
+      expect(result.current.productTerms?.map((term) => term.priceId)).toStrictEqual(['price_lifetime']);
+      expect(result.current.selectedPlan?.price.id).toBe('price_lifetime');
+    });
+
+    test('When the checkout is opened for a price that the product does not have, then the product is unavailable', async () => {
+      vi.spyOn(checkoutService, 'getProductPrices').mockResolvedValue(ESSENTIAL_PRICES);
+
+      const { result } = renderTerms({ onlyPriceId: 'price_of_another_product' });
+
+      await waitFor(() => expect(result.current.isProductUnavailable).toBe(true));
+      expect(result.current.selectedPlan).toBeUndefined();
+    });
   });
 
   describe('Plan being bought', () => {
