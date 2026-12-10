@@ -18,15 +18,16 @@ export const usePromotionalCode = ({ priceId, promoCodeName }: UsePromotionalCod
   const [isInitialPromoCodeResolved, setIsInitialPromoCodeResolved] = useState(!promoCodeName);
 
   useEffect(() => {
-    if (!priceId || !promoCodeName) {
+    if (!promoCodeName) {
       setIsInitialPromoCodeResolved(true);
       return;
     }
+    if (!priceId || isInitialPromoCodeResolved) return;
 
     fetchPromotionCode({ priceId, promotionCode: promoCodeName })
       .catch(onPromoCodeError)
       .finally(() => setIsInitialPromoCodeResolved(true));
-  }, [promoCodeName]);
+  }, [promoCodeName, priceId]);
 
   const fetchPromotionCode = async ({
     priceId,
