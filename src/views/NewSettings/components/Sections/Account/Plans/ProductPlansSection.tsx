@@ -125,7 +125,7 @@ const ProductPlansSection = ({ onClosePreferences }: ProductPlansSectionProps) =
 
   return (
     <Section title="Plans" onClosePreferences={onClosePreferences}>
-      {availablePlans?.length === 0 ? (
+      {catalogPlans?.length === 0 ? (
         <p className="text-base text-gray-60">{translate('preferences.account.plans.loadError')}</p>
       ) : (
         <div className="flex flex-row space-x-6">

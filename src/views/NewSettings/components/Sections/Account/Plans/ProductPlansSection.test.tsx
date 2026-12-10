@@ -267,6 +267,20 @@ describe('Plans in Preferences, one card per plan', () => {
     renderSection();
 
     await screen.findByText('€99 one-time payment');
+    expect(screen.getAllByText('Premium').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Ultimate')).not.toBeInTheDocument();
+  });
+
+  test('When the user has a lifetime plan and no plan can be bought as a lifetime, then only the free plan is shown', async () => {
+    mockCatalog({
+      products: [{ id: 'prod_ultimate', name: 'Ultimate' }],
+      pricesByProduct: { prod_ultimate: PRICES_BY_PRODUCT.prod_ultimate },
+    });
+    setCurrentPlan({ type: 'lifetime', productId: 'prod_premium' }, 2 * TB);
+    renderSection();
+
+    expect((await screen.findAllByText('Free forever')).length).toBeGreaterThan(0);
+    expect(screen.queryByText(enJson.preferences.account.plans.loadError)).not.toBeInTheDocument();
     expect(screen.queryByText('Ultimate')).not.toBeInTheDocument();
   });
 
