@@ -223,6 +223,22 @@
         "unknown": "No hemos podido verificar tus datos. Comprueba tu correo electrónico y tu contraseña e inténtalo de nuevo."
       }
     },
+    "termSelector": {
+      "title": "Elige el periodo de facturación",
+      "monthly": "Mensual",
+      "monthlyDescription": "Se factura cada mes",
+      "monthlyCommitmentDescription": "Se factura cada mes, permanencia de 12 meses",
+      "years_one": "{{count}} año",
+      "years_many": "{{count}} años",
+      "years_other": "{{count}} años",
+      "yearsDescription_one": "Se factura cada año",
+      "yearsDescription_many": "Se factura cada {{count}} años",
+      "yearsDescription_other": "Se factura cada {{count}} años",
+      "lifetime": "De por vida",
+      "lifetimeDescription": "Pago único",
+      "perMonth": "{{price}}/mes",
+      "lifetimeBlocked": "Los planes de pago único estarán disponibles cuando puedas cancelar tu suscripción: al terminar la permanencia de 12 meses o tras pagar la cancelación anticipada."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "anual",

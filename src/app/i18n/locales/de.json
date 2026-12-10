@@ -223,6 +223,20 @@
         "unknown": "Wir konnten deine Daten nicht überprüfen. Bitte überprüfe deine E-Mail-Adresse und dein Passwort und versuche es erneut."
       }
     },
+    "termSelector": {
+      "title": "Wähle deinen Abrechnungszeitraum",
+      "monthly": "Monatlich",
+      "monthlyDescription": "Monatliche Abrechnung",
+      "monthlyCommitmentDescription": "Monatliche Abrechnung, 12 Monate Mindestlaufzeit",
+      "years_one": "{{count}} Jahr",
+      "years_other": "{{count}} Jahre",
+      "yearsDescription_one": "Jährliche Abrechnung",
+      "yearsDescription_other": "Abrechnung alle {{count}} Jahre",
+      "lifetime": "Lebenslang",
+      "lifetimeDescription": "Einmalzahlung",
+      "perMonth": "{{price}}/Monat",
+      "lifetimeBlocked": "Lebenslange Pläne sind verfügbar, sobald du dein Abo kündigen kannst: nach Ablauf der 12-monatigen Mindestlaufzeit oder nach Zahlung der Gebühr für die vorzeitige Kündigung."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "jährlich",

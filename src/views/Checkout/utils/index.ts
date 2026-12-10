@@ -3,6 +3,8 @@ export { formatPrice } from './formatPrice';
 export { getPlanTitle } from './getPlanTitle';
 export {
   getCheapestMonthlyTerm,
+  getTermDescription,
+  getTermLabel,
   getTermLengthInMonths,
   isLifetimePrice,
   toCheckoutTerm,

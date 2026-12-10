@@ -1,5 +1,6 @@
 import { PriceWithTax, ProductPrice, ProductPriceWithTaxes } from '@internxt/sdk/dist/payments/types';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
+import { Translate } from 'app/i18n/types';
 
 export interface CheckoutTerm {
   priceId: string;
@@ -80,4 +81,22 @@ export const toPriceWithTax = (price: ProductPriceWithTaxes, term: CheckoutTerm)
       decimalAmountWithTax: amountWithTax,
     },
   };
+};
+
+export const getTermLabel = (term: CheckoutTerm, translate: Translate) => {
+  if (term.interval === 'lifetime') return translate('checkout.termSelector.lifetime');
+  if (term.interval === 'month') return translate('checkout.termSelector.monthly');
+  return translate('checkout.termSelector.years', { count: term.intervalCount });
+};
+
+export const getTermDescription = (term: CheckoutTerm, translate: Translate) => {
+  if (term.interval === 'lifetime') return translate('checkout.termSelector.lifetimeDescription');
+  if (term.interval === 'month') {
+    return translate(
+      term.hasCommitment
+        ? 'checkout.termSelector.monthlyCommitmentDescription'
+        : 'checkout.termSelector.monthlyDescription',
+    );
+  }
+  return translate('checkout.termSelector.yearsDescription', { count: term.intervalCount });
 };
