@@ -125,6 +125,25 @@ function getPlanChangeType(currentPlanRenewalInterval, selectedInterval) {
   }
 }
 
+const getProductPlanAction = ({
+  currentSubscription,
+  currentPlanBytes,
+  productId,
+  productBytes,
+}: {
+  currentSubscription: UserSubscription | null;
+  currentPlanBytes: number;
+  productId: string;
+  productBytes: number;
+}): ChangePlanType => {
+  if (!currentSubscription || currentSubscription.type === 'free') return 'upgrade';
+  if (currentSubscription.type === 'lifetime') return 'expandStorage';
+  if (currentSubscription.productId === productId) return 'changeTerm';
+  if (productBytes > currentPlanBytes) return 'upgrade';
+  if (productBytes < currentPlanBytes) return 'downgrade';
+  return 'changePlan';
+};
+
 const getPlanName = (storagePlan: StoragePlan | null, limit?: number) => {
   if (storagePlan?.simpleName) return storagePlan?.simpleName;
   if (limit) return bytesToString(limit, false);
@@ -175,6 +194,7 @@ export {
   getCurrentUsage,
   getPlanInfo,
   getPlanName,
+  getProductPlanAction,
   getRenewalPeriod,
   isSamePlan,
 };

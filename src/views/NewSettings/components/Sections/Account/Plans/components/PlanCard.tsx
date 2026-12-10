@@ -4,7 +4,14 @@ import { Button } from '@internxt/ui';
 import RoleBadge from '../../../Workspace/Members/components/RoleBadge';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 
-export type ChangePlanType = 'upgrade' | 'downgrade' | 'free' | 'manageBilling';
+export type ChangePlanType =
+  | 'upgrade'
+  | 'downgrade'
+  | 'free'
+  | 'manageBilling'
+  | 'changeTerm'
+  | 'changePlan'
+  | 'expandStorage';
 
 interface PlanCardProps {
   planName?: string | null;
@@ -113,6 +120,11 @@ const ChangePlanButton = ({ type, onClick, isLoading, disabled }) => {
         {t('preferences.account.plans.upgrade')}
       </Button>
     ),
+    expandStorage: (
+      <Button onClick={onClick} variant="primary" loading={isLoading} disabled={disabled}>
+        {t('preferences.account.plans.expandStorage')}
+      </Button>
+    ),
     downgrade: (
       <Button onClick={onClick} variant="secondary" loading={isLoading} disabled={disabled}>
         {t('preferences.account.plans.downgrade')}
@@ -121,6 +133,16 @@ const ChangePlanButton = ({ type, onClick, isLoading, disabled }) => {
     manageBilling: (
       <Button onClick={onClick} variant="secondary" disabled={disabled}>
         {t('preferences.account.plans.manageBilling')}
+      </Button>
+    ),
+    changeTerm: (
+      <Button onClick={onClick} variant="secondary" loading={isLoading} disabled={disabled}>
+        {t('preferences.account.plans.changeTerm')}
+      </Button>
+    ),
+    changePlan: (
+      <Button onClick={onClick} variant="secondary" loading={isLoading} disabled={disabled}>
+        {t('preferences.account.plans.changePlan')}
       </Button>
     ),
   };

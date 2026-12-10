@@ -3,11 +3,13 @@ import { Checkout } from '@internxt/sdk/dist/payments';
 import axios from 'axios';
 import { SdkFactory } from 'app/core/factory/sdk';
 import {
+  AvailableProduct,
   CreateCustomerPayload,
   CreateCustomerWithoutAccountPayload,
   CreatedCustomer,
   CreatePaymentIntentPayload,
   CreateSubscriptionPayload,
+  GetAvailableProductsPayload,
   GetPriceByIdPayload,
   PaymentIntent,
   PriceWithTax,
@@ -132,6 +134,11 @@ const getPriceById = async ({
     postalCode,
     country,
   });
+};
+
+const getAvailableProducts = async (payload: GetAvailableProductsPayload): Promise<AvailableProduct[]> => {
+  const checkoutClient = await SdkFactory.getNewApiInstance().createCheckoutClient();
+  return checkoutClient.getAvailableProducts(payload);
 };
 
 export interface CheckoutClientOptions {
@@ -315,6 +322,7 @@ const checkoutService = {
   createCustomerWithoutAccount,
   createPaymentIntent,
   getPriceById,
+  getAvailableProducts,
   createSubscription,
   loadStripeElements,
   checkoutSetupIntent,
