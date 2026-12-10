@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, test, vi } from 'vitest';
 import {
   determineSubscriptionChangeType,
   displayAmount,
@@ -6,6 +6,7 @@ import {
   getPlanInfo,
   getPlanName,
   getRenewalPeriod,
+  isSamePlan,
 } from './planUtils';
 import { DisplayPrice, RenewalPeriod, UserSubscription } from '@internxt/sdk/dist/drive/payments/types/types';
 import { UsageResponseV2 } from '@internxt/sdk/dist/drive/storage/types';
@@ -76,6 +77,7 @@ describe('planUtils', () => {
         planLimit: 0,
         isFreePriceSelected: true,
         currentPlanRenewalInterval: null,
+        prices: [],
       });
       expect(result).toBe('free');
     });
@@ -87,6 +89,7 @@ describe('planUtils', () => {
         planLimit: 100 * 1024 ** 3,
         isFreePriceSelected: false,
         currentPlanRenewalInterval: 'month',
+        prices: [],
       });
       expect(result).toBe('upgrade');
     });
@@ -98,6 +101,7 @@ describe('planUtils', () => {
         planLimit: 200 * 1024 ** 3,
         isFreePriceSelected: false,
         currentPlanRenewalInterval: 'month',
+        prices: [],
       });
       expect(result).toBe('downgrade');
     });
@@ -109,6 +113,7 @@ describe('planUtils', () => {
         planLimit: 100 * 1024 ** 3,
         isFreePriceSelected: false,
         currentPlanRenewalInterval: 'month',
+        prices: [],
       });
       expect(result).toBe('upgrade');
     });
@@ -120,6 +125,7 @@ describe('planUtils', () => {
         planLimit: 100 * 1024 ** 3,
         isFreePriceSelected: false,
         currentPlanRenewalInterval: 'month',
+        prices: [],
       });
       expect(result).toBe('manageBilling');
     });
@@ -131,8 +137,181 @@ describe('planUtils', () => {
         planLimit: 200 * 1024 ** 3,
         isFreePriceSelected: false,
         currentPlanRenewalInterval: 'lifetime',
+        prices: [],
       });
       expect(result).toBe('upgrade');
+    });
+  });
+
+  describe('Current plan', () => {
+    const premiumYearly = {
+      id: 'premium-yearly',
+      productId: 'premium-product',
+      tierId: 'premium-tier',
+      planName: 'premium',
+      interval: 'year',
+    } as DisplayPrice;
+    const untieredYearly = {
+      id: 'untiered-yearly',
+      productId: 'premium-product',
+      tierId: null,
+      planName: null,
+      interval: 'year',
+    } as DisplayPrice;
+    const premiumLifetime = {
+      id: 'premium-lifetime',
+      productId: 'premium-lifetime-product',
+      tierId: 'premium-lifetime-tier',
+      planName: 'premium',
+      interval: 'lifetime',
+    } as DisplayPrice;
+
+    const yearlySubscription = (tierId?: string | null) =>
+      ({ type: 'subscription', productId: 'premium-product', interval: 'year', tierId }) as UserSubscription;
+
+    test('When the user subscribed to a product without a plan, then the price of that product that grants a plan is not their current plan', () => {
+      expect(isSamePlan(premiumYearly, yearlySubscription(null))).toBe(false);
+      expect(isSamePlan(untieredYearly, yearlySubscription(null))).toBe(true);
+    });
+
+    test('When the user has a plan, then only the price with the same product, plan and interval is their current plan', () => {
+      expect(isSamePlan(premiumYearly, yearlySubscription('premium-tier'))).toBe(true);
+      expect(isSamePlan(untieredYearly, yearlySubscription('premium-tier'))).toBe(false);
+      expect(isSamePlan({ ...premiumYearly, interval: 'month' }, yearlySubscription('premium-tier'))).toBe(false);
+    });
+
+    test('When the user has a lifetime plan, then the lifetime price of that product and plan is their current plan', () => {
+      const lifetime = {
+        type: 'lifetime',
+        productId: 'premium-lifetime-product',
+        tierId: 'premium-lifetime-tier',
+      } as UserSubscription;
+
+      expect(isSamePlan(premiumLifetime, lifetime)).toBe(true);
+      expect(isSamePlan({ ...premiumLifetime, tierId: null }, lifetime)).toBe(false);
+    });
+
+    test('When the subscription does not say which plan the user has, then the current plan is matched by product and interval', () => {
+      expect(isSamePlan(premiumYearly, yearlySubscription(undefined))).toBe(true);
+      expect(isSamePlan(untieredYearly, yearlySubscription(undefined))).toBe(true);
+    });
+
+    test('When the user is on the free plan, then no paid price is their current plan', () => {
+      expect(isSamePlan(premiumYearly, { type: 'free' })).toBe(false);
+    });
+  });
+
+  describe('Changing plan', () => {
+    const TB = 1024 ** 4;
+    const essential = { id: 'essential', tierId: 'essential-tier', planName: 'essential', bytes: TB, interval: 'year' };
+    const premium = { id: 'premium', tierId: 'premium-tier', planName: 'premium', bytes: 2 * TB, interval: 'year' };
+    const ultimate = { id: 'ultimate', tierId: 'ultimate-tier', planName: 'ultimate', bytes: 5 * TB, interval: 'year' };
+    const premiumLifetime = {
+      id: 'premium-lifetime',
+      tierId: 'premium-lifetime-tier',
+      planName: 'premium',
+      bytes: 2 * TB,
+      interval: 'lifetime',
+    };
+    const listedPrices = [essential, premium, ultimate, premiumLifetime] as DisplayPrice[];
+
+    const changeTo = (priceSelected: object, currentUserSubscription: UserSubscription, planLimit: number) =>
+      determineSubscriptionChangeType({
+        priceSelected: priceSelected as DisplayPrice,
+        currentUserSubscription,
+        planLimit,
+        isFreePriceSelected: false,
+        currentPlanRenewalInterval: 'year',
+        prices: listedPrices,
+      });
+
+    const yearlyWithTier = (tierId?: string | null) =>
+      ({ type: 'subscription', productId: 'any-product', interval: 'year', tierId }) as UserSubscription;
+
+    test('When a user without a plan has 2TB, then every plan is an upgrade, even one with less storage', () => {
+      expect(changeTo(essential, yearlyWithTier(null), 2 * TB)).toBe('upgrade');
+      expect(changeTo(premium, yearlyWithTier(null), 2 * TB)).toBe('upgrade');
+      expect(changeTo(ultimate, yearlyWithTier(null), 2 * TB)).toBe('upgrade');
+    });
+
+    test('When a Premium user looks at the other plans, then Essential is a downgrade and Ultimate an upgrade', () => {
+      expect(changeTo(essential, yearlyWithTier('premium-tier'), 2 * TB)).toBe('downgrade');
+      expect(changeTo(ultimate, yearlyWithTier('premium-tier'), 2 * TB)).toBe('upgrade');
+    });
+
+    test('When a Premium user looks at Premium with the same interval, then they can manage their billing', () => {
+      expect(changeTo(premium, yearlyWithTier('premium-tier'), 2 * TB)).toBe('manageBilling');
+    });
+
+    test('When a yearly Premium user looks at the lifetime Premium, then it is an upgrade', () => {
+      expect(changeTo(premiumLifetime, yearlyWithTier('premium-tier'), 2 * TB)).toBe('upgrade');
+    });
+
+    test('When a free user looks at a paid plan, then it is an upgrade', () => {
+      expect(changeTo(essential, { type: 'free' }, 1024 ** 3)).toBe('upgrade');
+    });
+
+    test('When a lifetime user looks at another lifetime, then it is an upgrade', () => {
+      const lifetime = { type: 'lifetime', tierId: 'premium-lifetime-tier' } as UserSubscription;
+
+      expect(changeTo({ ...essential, interval: 'lifetime' }, lifetime, 2 * TB)).toBe('upgrade');
+    });
+
+    test('When the current plan cannot be found among the prices, then plans are compared by storage', () => {
+      expect(changeTo(essential, yearlyWithTier('retired-tier'), 2 * TB)).toBe('downgrade');
+      expect(changeTo(essential, yearlyWithTier(undefined), 2 * TB)).toBe('downgrade');
+    });
+
+    test('When the current plan has no known name, then plans are compared by storage', () => {
+      const unnamedPlan = { id: 'unnamed', tierId: 'unnamed-tier', planName: null, bytes: 2 * TB, interval: 'year' };
+      const prices = [essential, unnamedPlan] as DisplayPrice[];
+
+      const result = determineSubscriptionChangeType({
+        priceSelected: essential as DisplayPrice,
+        currentUserSubscription: yearlyWithTier('unnamed-tier'),
+        planLimit: 2 * TB,
+        isFreePriceSelected: false,
+        currentPlanRenewalInterval: 'year',
+        prices,
+      });
+
+      expect(result).toBe('downgrade');
+    });
+
+    test('When a Premium user looks at a plan with an unknown name and more storage, then it is an upgrade', () => {
+      const unknownPlan = {
+        id: 'unknown',
+        tierId: 'unknown-tier',
+        planName: 'unknown',
+        bytes: 5 * TB,
+        interval: 'year',
+      };
+
+      const result = determineSubscriptionChangeType({
+        priceSelected: unknownPlan as DisplayPrice,
+        currentUserSubscription: yearlyWithTier('premium-tier'),
+        planLimit: 2 * TB,
+        isFreePriceSelected: false,
+        currentPlanRenewalInterval: 'year',
+        prices: [premium, unknownPlan] as DisplayPrice[],
+      });
+
+      expect(result).toBe('upgrade');
+    });
+
+    test('When a Premium user looks at a price without a plan and more storage, then it is a downgrade', () => {
+      const storageOnly = { id: 'storage-only', tierId: null, planName: null, bytes: 5 * TB, interval: 'year' };
+
+      const result = determineSubscriptionChangeType({
+        priceSelected: storageOnly as DisplayPrice,
+        currentUserSubscription: yearlyWithTier('premium-tier'),
+        planLimit: 2 * TB,
+        isFreePriceSelected: false,
+        currentPlanRenewalInterval: 'year',
+        prices: [premium, storageOnly] as DisplayPrice[],
+      });
+
+      expect(result).toBe('downgrade');
     });
   });
 });

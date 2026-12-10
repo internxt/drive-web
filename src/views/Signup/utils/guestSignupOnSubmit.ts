@@ -14,11 +14,13 @@ interface GuestSignupOnSubmitParams {
   formData: IFormValues;
   event?: React.BaseSyntheticEvent;
   invitationId: string;
+  invitationEmailToken?: string;
   doRegisterPreCreatedUser: (
     email: string,
     password: string,
     invitationId: string,
-    token: string,
+    captcha: string,
+    invitationEmailToken?: string,
   ) => Promise<{ xUser: UserSettings; xToken: string; xNewToken: string; mnemonic: string }>;
   dispatch: AppDispatch;
   setIsLoading: (loading: boolean) => void;
@@ -32,6 +34,7 @@ export const guestSignupOnSubmit = async ({
   formData,
   event,
   invitationId,
+  invitationEmailToken,
   doRegisterPreCreatedUser,
   dispatch,
   setIsLoading,
@@ -45,7 +48,13 @@ export const guestSignupOnSubmit = async ({
   const { email, password, token } = formData;
 
   try {
-    const { xUser, xNewToken } = await doRegisterPreCreatedUser(email, password, invitationId, token || '');
+    const { xUser, xNewToken } = await doRegisterPreCreatedUser(
+      email,
+      password,
+      invitationId,
+      token || '',
+      invitationEmailToken,
+    );
 
     localStorageService.clear();
 

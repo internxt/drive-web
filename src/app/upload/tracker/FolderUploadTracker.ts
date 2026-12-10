@@ -7,6 +7,7 @@ import { folderRemovalFailedMerge } from 'app/tasks/upload/uploadTaskErrors';
 import errorService from 'services/error.service';
 import referralService from 'services/referral.service';
 import { UploadedItem, UploadFolderItem, UploadItem } from '../types';
+import { notifyUploadFailed } from '../notifications';
 import { countItemsIn } from '../uploadItemTree';
 import { UploadTracker, UploadTrackerProps } from './UploadTracker';
 
@@ -59,7 +60,11 @@ export class FolderUploadTracker extends UploadTracker<UploadFolderItem> {
         referralService.trackFolderUpload();
         logNetworkInfoForUpload({ folderName: this.item.folder.name });
       });
+      return;
     }
+
+    // The folder task succeeds with what could be uploaded, so the user is told why the rest failed
+    this.reportingErrors(() => notifyUploadFailed(this.failures.getLatestError()));
   }
 
   /**
