@@ -31,7 +31,7 @@ interface ProductPlansSectionProps {
 const ProductPlansSection = ({ onClosePreferences }: ProductPlansSectionProps) => {
   const { translate } = useTranslationContext();
   const plan = useSelector<RootState, PlanState>((state) => state.plan);
-  const availablePlans = useAvailablePlans();
+  const catalogPlans = useAvailablePlans();
   const pollVersionLimitsUntilChanged = useVersionLimitsPolling();
 
   const [selectedPlanId, setSelectedPlanId] = useState<string>();
@@ -53,6 +53,9 @@ const ProductPlansSection = ({ onClosePreferences }: ProductPlansSectionProps) =
   const { individualSubscription, planLimit } = plan;
   const isFreePlan = individualSubscription?.type === 'free';
   const isLifetimeUser = individualSubscription?.type === 'lifetime';
+  const availablePlans = catalogPlans?.filter((catalogPlan) =>
+    isLifetimeUser ? catalogPlan.lifetimeAmount !== undefined : catalogPlan.lowestMonthlyAmount !== undefined,
+  );
   const currentProductId = individualSubscription?.type === 'free' ? undefined : individualSubscription?.productId;
   const currentPlan = availablePlans?.find((availablePlan) => availablePlan.productId === currentProductId);
   const defaultPlanId = currentPlan?.productId ?? (isFreePlan ? FREE_PLAN_ID : availablePlans?.[0]?.productId);

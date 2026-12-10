@@ -76,7 +76,10 @@ const PRICES_BY_PRODUCT: Record<string, Omit<ProductPrice, 'currency'>[]> = {
     subscriptionPrice('prod_essential', 'essential', TB, 199.99, 'year', 3),
     lifetimePrice('prod_essential', 'essential', TB, 99),
   ],
-  prod_premium: [subscriptionPrice('prod_premium', 'premium', 2 * TB, 12.99, 'month')],
+  prod_premium: [
+    subscriptionPrice('prod_premium', 'premium', 2 * TB, 12.99, 'month'),
+    lifetimePrice('prod_premium', 'premium', 2 * TB, 199),
+  ],
   prod_ultimate: [subscriptionPrice('prod_ultimate', 'ultimate', 3 * TB, 239.76, 'year', 2)],
 };
 
@@ -254,7 +257,34 @@ describe('Plans in Preferences, one card per plan', () => {
     renderSection();
 
     expect(await screen.findByText('€99 one-time payment')).toBeInTheDocument();
+    expect(screen.getAllByText('€199 one-time payment').length).toBeGreaterThan(0);
     expect(screen.queryByText(/^From /)).not.toBeInTheDocument();
+  });
+
+  test('When the user has a lifetime plan, then plans that cannot be bought as a lifetime are not offered', async () => {
+    mockCatalog();
+    setCurrentPlan({ type: 'lifetime', productId: 'prod_premium' }, 2 * TB);
+    renderSection();
+
+    await screen.findByText('€99 one-time payment');
+    expect(screen.queryByText('Ultimate')).not.toBeInTheDocument();
+  });
+
+  test('When a plan can only be bought as a lifetime, then it is not offered to users without a lifetime plan', async () => {
+    mockCatalog({
+      products: [
+        { id: 'prod_essential', name: 'Essential' },
+        { id: 'prod_lifetime_only', name: 'Lifetime only' },
+      ],
+      pricesByProduct: {
+        prod_essential: PRICES_BY_PRODUCT.prod_essential,
+        prod_lifetime_only: [lifetimePrice('prod_lifetime_only', 'lifetimeOnly', 5 * TB, 499)],
+      },
+    });
+    renderSection();
+
+    await screen.findByText('From €5.55/month');
+    expect(screen.queryByText('5TB')).not.toBeInTheDocument();
   });
 
   test('When the plans cannot be loaded, then a message says so, no plan can be chosen and the error is reported', async () => {
