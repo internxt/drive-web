@@ -2,9 +2,18 @@ import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { StripeElementsOptionsMode } from '@stripe/stripe-js';
 import { useEffect, useMemo, useState } from 'react';
 import { checkoutService } from 'views/Checkout/services';
-import { URGENT_CHECKOUT_THEME_STYLES } from '../constants';
 
 type StripeAppearance = StripeElementsOptionsMode['appearance'];
+
+export const URGENT_CHECKOUT_THEME_STYLES = {
+  stripeTheme: 'night',
+  backgroundColor: '#0D1422',
+  textColor: '#FFFFFF',
+  borderColor: '#202D45',
+  borderInputColor: '#2F3F5C',
+  labelTextColor: '#A7B4C8',
+  placeholderTextColor: '#5F6E86',
+} as const;
 
 export const useUrgentStripeAppearance = (
   stripeElementsOptions: StripeElementsOptionsMode | undefined,

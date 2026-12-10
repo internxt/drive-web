@@ -4,8 +4,7 @@ import { StripeElementsOptionsMode } from '@stripe/stripe-js';
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkoutService } from 'views/Checkout/services';
-import { URGENT_CHECKOUT_THEME_STYLES } from '../constants';
-import { useUrgentStripeAppearance } from './useUrgentStripeAppearance';
+import { URGENT_CHECKOUT_THEME_STYLES, useUrgentStripeAppearance } from './useUrgentStripeAppearance';
 
 describe('Urgent checkout Stripe appearance', () => {
   const mockAppearance = { theme: 'flat', variables: { colorPrimary: 'rgb(255 255 255)' } };

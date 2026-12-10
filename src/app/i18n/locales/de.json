@@ -265,6 +265,46 @@
     }
   },
   "urgentCheckout": {
+    "christmas": {
+      "giftBadge": "Weihnachtsgeschenk",
+      "imageBadge": "Ihre Weihnachtserinnerungen, nur für Sie",
+      "hero": {
+        "offerPill": "Weihnachtsangebot — {{percent}}% Rabatt für kurze Zeit",
+        "offerPillNoDiscount": "Weihnachtsangebot — nur für kurze Zeit",
+        "title": "Schenken Sie Privatsphäre zu Weihnachten: Ihre Dateien, Fotos und Videos",
+        "titleHighlight": "100% privat.",
+        "subtitle": {
+          "month": "Sichern Sie sich {{storage}} privaten Cloud-Speicher für nur {{price}} im ersten Monat. Das schönste Geschenk für Sie … oder für die Menschen, die Sie lieben.",
+          "year": "Sichern Sie sich {{storage}} privaten Cloud-Speicher für nur {{price}} im ersten Jahr. Das schönste Geschenk für Sie … oder für die Menschen, die Sie lieben.",
+          "lifetime": "Sichern Sie sich {{storage}} privaten Cloud-Speicher für immer mit einer einmaligen Zahlung von {{price}}. Das schönste Geschenk für Sie … oder für die Menschen, die Sie lieben."
+        },
+        "points": {
+          "storage": {
+            "title": "Ihre Weihnachtserinnerungen, geschützt",
+            "description": "Bewahren Sie die Fotos und Videos der Feiertage mit integriertem Datenschutz auf."
+          },
+          "offer": {
+            "title": "{{percent}}% Rabatt — unser Weihnachtsgeschenk für Sie",
+            "titleNoDiscount": "Ein Weihnachtsgeschenk — bevor die Feiertage vorbei sind",
+            "description": "Sichern Sie sich {{storage}} für nur {{price}}. Dieses Angebot endet mit den Feiertagen."
+          }
+        }
+      },
+      "countdown": {
+        "title": "Ihr Weihnachtsangebot mit {{percent}}% Rabatt endet in:",
+        "titleNoDiscount": "Ihr Weihnachtsangebot endet in:",
+        "footer": "Sichern Sie sich {{storage}} für {{price}}, bevor die Feiertage vorbei sind."
+      },
+      "cta": {
+        "button": {
+          "lifetime": "Weihnachtsgeschenk sichern",
+          "subscription": "Weihnachtsgeschenk sichern"
+        }
+      },
+      "guarantee": {
+        "description": "Risikofrei ausprobieren, auch als Geschenk."
+      }
+    },
     "header": {
       "tagline": "Ihre private Cloud",
       "europeanBased": "Europäischer Anbieter",

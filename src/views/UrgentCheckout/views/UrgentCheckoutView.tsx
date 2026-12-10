@@ -8,6 +8,10 @@ import { useForm } from 'react-hook-form';
 import { CheckoutLoader } from 'views/Checkout/components/CheckoutLoader';
 import { AuthMethodTypes } from 'views/Checkout/types';
 import { CheckoutViewManager, UserInfoProps } from 'views/Checkout/types/checkout.types';
+import { ChristmasGiftBadge } from '../components/ChristmasGiftBadge';
+import { ChristmasLights } from '../components/ChristmasLights';
+import { ChristmasSnowDrift } from '../components/ChristmasSnowDrift';
+import { ChristmasSnowfall } from '../components/ChristmasSnowfall';
 import { UrgentCheckoutAccountFields } from '../components/UrgentCheckoutAccountFields';
 import { UrgentCheckoutHeader } from '../components/UrgentCheckoutHeader';
 import { UrgentCheckoutHero } from '../components/UrgentCheckoutHero';
@@ -15,17 +19,12 @@ import { UrgentCheckoutLifetimeNotice } from '../components/UrgentCheckoutLifeti
 import { UrgentCheckoutOrderSummary } from '../components/UrgentCheckoutOrderSummary';
 import { UrgentCheckoutPaymentSection } from '../components/UrgentCheckoutPaymentSection';
 import { OfferCountdownCard } from '../components/OfferCountdownCard';
-import { URGENT_CHECKOUT_CARD_CLASSNAME, URGENT_CHECKOUT_VARIANT_IMAGE, UrgentCheckoutVariant } from '../constants';
+import { URGENT_CHECKOUT_VARIANT_IMAGE, UrgentCheckoutVariant } from '../constants';
+import { getUrgentCheckoutAppearance } from '../utils/getUrgentCheckoutAppearance';
 import { getUrgentCheckoutPlanSummary } from '../utils/getUrgentCheckoutPlanSummary';
 
 const AUTH_METHOD_VALUES = {
   IS_SIGNED_IN: 'userIsSignedIn',
-};
-
-const PAGE_BACKGROUND_STYLE = {
-  backgroundImage:
-    'radial-gradient(120% 80% at 80% 0%, rgba(20, 114, 255, 0.18) 0%, rgba(6, 11, 20, 0) 60%), ' +
-    'linear-gradient(180deg, #070D19 0%, #050910 100%)',
 };
 
 interface UrgentCheckoutViewProps {
@@ -77,6 +76,7 @@ const UrgentCheckoutView = ({
     return <CheckoutLoader />;
   }
 
+  const appearance = getUrgentCheckoutAppearance(variant);
   const planSummary = getUrgentCheckoutPlanSummary(currentSelectedPlan, translate, couponCodeData);
   const priceLabel = `${planSummary.currencySymbol}${planSummary.discountedAmount}`;
   const isPaymentProcessing = authMethod === AUTH_METHOD_VALUES.IS_SIGNED_IN ? isPaying : isPaying && isValid;
@@ -96,23 +96,35 @@ const UrgentCheckoutView = ({
 
   return (
     <form
-      className="h-full min-h-screen w-full overflow-y-auto"
-      style={PAGE_BACKGROUND_STYLE}
+      className={`h-full min-h-screen w-full overflow-y-auto ${appearance.pageBackgroundClassName}`}
       onSubmit={handleSubmit(handleFormSubmit)}
     >
-      <div className="mx-auto flex w-full max-w-screen-xl flex-col gap-10 px-5 py-8 sm:px-8">
-        <UrgentCheckoutHeader />
+      {appearance.hasChristmasDecorations && <ChristmasLights />}
+      <div className="relative isolate mx-auto flex w-full max-w-screen-xl flex-col gap-10 px-5 py-8 sm:px-8">
+        {appearance.hasChristmasDecorations && <ChristmasSnowfall />}
+        <UrgentCheckoutHeader appearance={appearance} />
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
           <div className="w-full lg:w-1/2">
-            <UrgentCheckoutHero planSummary={planSummary} creativeImage={URGENT_CHECKOUT_VARIANT_IMAGE[variant]} />
+            <UrgentCheckoutHero
+              planSummary={planSummary}
+              appearance={appearance}
+              creativeImage={URGENT_CHECKOUT_VARIANT_IMAGE[variant]}
+            />
           </div>
           <div className="flex w-full flex-col gap-5 pb-10 lg:sticky lg:top-8 lg:w-1/2" ref={userAuthComponentRef}>
             <OfferCountdownCard
               storage={planSummary.storage}
               priceLabel={priceLabel}
+              appearance={appearance}
               discountPercent={planSummary.discountPercent}
             />
-            <div className={`flex flex-col gap-5 p-5 ${URGENT_CHECKOUT_CARD_CLASSNAME}`}>
+            <div className="relative flex flex-col gap-5 rounded-2xl border border-navy-20 bg-navy-60 p-5">
+              {appearance.hasChristmasDecorations && (
+                <ChristmasGiftBadge
+                  label={translate('urgentCheckout.christmas.giftBadge')}
+                  className="absolute -top-3 right-5"
+                />
+              )}
               <UrgentCheckoutOrderSummary planSummary={planSummary} />
               {!planSummary.isRecurring && <UrgentCheckoutLifetimeNotice />}
               <UrgentCheckoutAccountFields
@@ -126,11 +138,16 @@ const UrgentCheckoutView = ({
                 onAuthMethodToggled={onAuthMethodToggled}
                 onLogOut={checkoutViewManager.onLogOut}
               />
-              <UrgentCheckoutPaymentSection planSummary={planSummary} isPaymentProcessing={isPaymentProcessing} />
+              <UrgentCheckoutPaymentSection
+                planSummary={planSummary}
+                appearance={appearance}
+                isPaymentProcessing={isPaymentProcessing}
+              />
             </div>
           </div>
         </div>
       </div>
+      {appearance.hasChristmasDecorations && <ChristmasSnowDrift />}
     </form>
   );
 };

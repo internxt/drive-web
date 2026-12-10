@@ -286,6 +286,46 @@
     }
   },
   "urgentCheckout": {
+    "christmas": {
+      "giftBadge": "圣诞礼物",
+      "imageBadge": "您的圣诞回忆，只属于您",
+      "hero": {
+        "offerPill": "圣诞优惠 — 限时立减 {{percent}}%",
+        "offerPillNoDiscount": "圣诞优惠 — 限时开放",
+        "title": "这个圣诞，把隐私当作礼物：让您的文件、照片和视频",
+        "titleHighlight": "100% 私密。",
+        "subtitle": {
+          "month": "首月仅需 {{price}}，即可获得 {{storage}} 私人云存储空间。送给自己，也送给您最在乎的人。",
+          "year": "首年仅需 {{price}}，即可获得 {{storage}} 私人云存储空间。送给自己，也送给您最在乎的人。",
+          "lifetime": "一次性付款 {{price}}，即可永久拥有 {{storage}} 私人云存储空间。送给自己，也送给您最在乎的人。"
+        },
+        "points": {
+          "storage": {
+            "title": "您的圣诞回忆，安全无忧",
+            "description": "存储这个节日的照片和视频，隐私保护内置其中。"
+          },
+          "offer": {
+            "title": "立减 {{percent}}% — 我们的圣诞礼物",
+            "titleNoDiscount": "圣诞礼物 — 节日结束前有效",
+            "description": "仅需 {{price}} 即可获得 {{storage}}。此优惠将随节日一同结束。"
+          }
+        }
+      },
+      "countdown": {
+        "title": "您的 {{percent}}% 圣诞优惠将在以下时间后结束：",
+        "titleNoDiscount": "您的圣诞优惠将在以下时间后结束：",
+        "footer": "在节日结束前，以 {{price}} 获得 {{storage}}。"
+      },
+      "cta": {
+        "button": {
+          "lifetime": "领取您的圣诞礼物",
+          "subscription": "领取您的圣诞礼物"
+        }
+      },
+      "guarantee": {
+        "description": "放心试用，零风险，送礼也一样。"
+      }
+    },
     "header": {
       "tagline": "您的私人云",
       "europeanBased": "欧洲运营",

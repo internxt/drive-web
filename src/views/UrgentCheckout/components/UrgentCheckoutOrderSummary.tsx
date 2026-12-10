@@ -8,7 +8,7 @@ interface UrgentCheckoutOrderSummaryProps {
 
 const SummaryRow = ({ label, value }: { label: string; value: string }) => (
   <div className="flex flex-row items-center justify-between">
-    <p className="text-base text-[#A7B4C8]">{label}</p>
+    <p className="text-base text-slate-20">{label}</p>
     <p className="text-base font-medium text-white">{value}</p>
   </div>
 );
@@ -33,9 +33,9 @@ export const UrgentCheckoutOrderSummary = ({ planSummary }: UrgentCheckoutOrderS
   return (
     <div className="flex flex-col gap-4">
       {hasDiscount && (
-        <div className="flex w-fit flex-row items-center gap-1.5 rounded-full border border-[#1E5B36] bg-[#0E2B1B] px-3 py-1.5">
-          <CheckIcon size={16} weight="bold" className="text-[#3BD16F]" />
-          <p className="text-sm font-semibold text-[#3BD16F]">
+        <div className="flex w-fit flex-row items-center gap-1.5 rounded-full border border-emerald-20 bg-emerald-30 px-3 py-1.5">
+          <CheckIcon size={16} weight="bold" className="text-emerald-10" />
+          <p className="text-sm font-semibold text-emerald-10">
             {translate('urgentCheckout.summary.discountApplied', { percent: discountPercent })}
           </p>
         </div>
@@ -44,7 +44,7 @@ export const UrgentCheckoutOrderSummary = ({ planSummary }: UrgentCheckoutOrderS
       <div className="flex flex-row items-start justify-between gap-4">
         <p className="text-2xl font-bold text-white">{planLabel}</p>
         {hasDiscount && (
-          <p className="pt-1 text-lg text-[#7D8CA3] line-through">
+          <p className="pt-1 text-lg text-slate-30 line-through">
             {currencySymbol}
             {normalAmount}
           </p>
@@ -61,10 +61,10 @@ export const UrgentCheckoutOrderSummary = ({ planSummary }: UrgentCheckoutOrderS
         )}
         {hasDiscount && (
           <div className="flex flex-row items-center justify-between">
-            <p className="text-base font-medium text-[#3BD16F]">
+            <p className="text-base font-medium text-emerald-10">
               {translate('checkout.productCard.saving', { percent: discountPercent })}
             </p>
-            <p className="text-base font-medium text-[#3BD16F]">
+            <p className="text-base font-medium text-emerald-10">
               -{currencySymbol}
               {savingsAmount}
             </p>
@@ -72,7 +72,7 @@ export const UrgentCheckoutOrderSummary = ({ planSummary }: UrgentCheckoutOrderS
         )}
       </div>
 
-      <div className="border-t border-[#202D45]" />
+      <div className="border-t border-navy-20" />
 
       <div className="flex flex-row items-center justify-between">
         <p className="text-3xl font-bold text-white">{translate('checkout.productCard.total')}</p>

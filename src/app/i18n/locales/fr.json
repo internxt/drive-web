@@ -265,6 +265,46 @@
     }
   },
   "urgentCheckout": {
+    "christmas": {
+      "giftBadge": "Cadeau de Noël",
+      "imageBadge": "Vos souvenirs de Noël, rien qu'à vous",
+      "hero": {
+        "offerPill": "Offre de Noël — {{percent}}% de réduction pour une durée limitée",
+        "offerPillNoDiscount": "Offre de Noël — pour une durée limitée",
+        "title": "Offrez la confidentialité à Noël : vos fichiers, photos et vidéos",
+        "titleHighlight": "100% privés.",
+        "subtitle": {
+          "month": "Obtenez {{storage}} de stockage cloud privé pour seulement {{price}} le premier mois. Le plus beau cadeau pour vous… ou pour ceux que vous aimez.",
+          "year": "Obtenez {{storage}} de stockage cloud privé pour seulement {{price}} la première année. Le plus beau cadeau pour vous… ou pour ceux que vous aimez.",
+          "lifetime": "Obtenez {{storage}} de stockage cloud privé à vie pour un paiement unique de {{price}}. Le plus beau cadeau pour vous… ou pour ceux que vous aimez."
+        },
+        "points": {
+          "storage": {
+            "title": "Vos souvenirs de Noël, protégés",
+            "description": "Conservez les photos et vidéos des fêtes avec la confidentialité intégrée."
+          },
+          "offer": {
+            "title": "{{percent}}% de réduction — notre cadeau de Noël",
+            "titleNoDiscount": "Un cadeau de Noël — avant la fin des fêtes",
+            "description": "Obtenez {{storage}} pour seulement {{price}}. Cette offre se termine avec les fêtes."
+          }
+        }
+      },
+      "countdown": {
+        "title": "Votre offre de Noël avec {{percent}}% de réduction expire dans :",
+        "titleNoDiscount": "Votre offre de Noël expire dans :",
+        "footer": "Obtenez {{storage}} pour {{price}} avant la fin des fêtes."
+      },
+      "cta": {
+        "button": {
+          "lifetime": "Recevoir votre cadeau de Noël",
+          "subscription": "Recevoir votre cadeau de Noël"
+        }
+      },
+      "guarantee": {
+        "description": "Essayez sans risque, même en cadeau."
+      }
+    },
     "header": {
       "tagline": "Votre cloud privé",
       "europeanBased": "Basé en Europe",

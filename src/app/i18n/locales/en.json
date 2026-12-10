@@ -286,6 +286,46 @@
     }
   },
   "urgentCheckout": {
+    "christmas": {
+      "giftBadge": "A Christmas gift",
+      "imageBadge": "Your Christmas memories, only yours",
+      "hero": {
+        "offerPill": "Christmas offer — {{percent}}% OFF for a limited time",
+        "offerPillNoDiscount": "Christmas offer — for a limited time",
+        "title": "Give privacy this Christmas: your files, photos & videos",
+        "titleHighlight": "100% private.",
+        "subtitle": {
+          "month": "Get {{storage}} of private cloud storage for just {{price}} for your first month. The best gift for you… or for the people you love most.",
+          "year": "Get {{storage}} of private cloud storage for just {{price}} for your first year. The best gift for you… or for the people you love most.",
+          "lifetime": "Get {{storage}} of private cloud storage forever for a single payment of {{price}}. The best gift for you… or for the people you love most."
+        },
+        "points": {
+          "storage": {
+            "title": "Your Christmas memories, protected",
+            "description": "Keep this season's photos and videos with privacy built in."
+          },
+          "offer": {
+            "title": "{{percent}}% OFF — our Christmas gift to you",
+            "titleNoDiscount": "A Christmas gift — before the holidays are over",
+            "description": "Get {{storage}} for just {{price}}. This offer ends with the holidays."
+          }
+        }
+      },
+      "countdown": {
+        "title": "Your Christmas {{percent}}% OFF offer expires in:",
+        "titleNoDiscount": "Your Christmas offer expires in:",
+        "footer": "Get {{storage}} for {{price}} before the holidays are over."
+      },
+      "cta": {
+        "button": {
+          "lifetime": "Get your Christmas gift",
+          "subscription": "Get your Christmas gift"
+        }
+      },
+      "guarantee": {
+        "description": "Try it risk-free, even as a gift."
+      }
+    },
     "header": {
       "tagline": "Your private cloud",
       "europeanBased": "European based",

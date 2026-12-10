@@ -17,6 +17,10 @@ vi.mock('@stripe/react-stripe-js', () => ({
 const translate = (key: string, props?: Record<string, unknown>) => {
   const value = key.split('.').reduce<unknown>((accumulator, part) => accumulator?.[part], enTranslations);
 
+  if (typeof value !== 'string' && typeof props?.defaultValue === 'string') {
+    return props.defaultValue;
+  }
+
   if (typeof value !== 'string') {
     throw new Error(`Missing translation for "${key}"`);
   }
@@ -27,6 +31,12 @@ const translate = (key: string, props?: Record<string, unknown>) => {
 vi.mock('app/i18n/provider/TranslationProvider', () => ({
   useTranslationContext: () => ({ translate, translateList: () => [] }),
 }));
+
+vi.mock('../components/ChristmasLights', () => ({ ChristmasLights: () => <div>christmas lights</div> }));
+
+vi.mock('../components/ChristmasSnowfall', () => ({ ChristmasSnowfall: () => <div>christmas snowfall</div> }));
+
+vi.mock('../components/ChristmasSnowDrift', () => ({ ChristmasSnowDrift: () => <div>christmas snow drift</div> }));
 
 interface RenderOptions {
   authMethod?: AuthMethodTypes;
@@ -202,6 +212,68 @@ describe('urgent checkout view', () => {
     const { container } = renderUrgentCheckout(variant);
 
     expect(container.querySelector(`img[alt="${CREATIVE_IMAGE_ALT}"]`)?.getAttribute('src')).toContain(expectedImage);
+  });
+
+  describe('The christmas variant', () => {
+    const renderChristmasUrgentCheckout = (options: RenderOptions = {}) =>
+      renderUrgentCheckout(UrgentCheckoutVariant.Christmas, options);
+
+    it('When the christmas variant is requested, then the offer is told as a christmas gift', () => {
+      renderChristmasUrgentCheckout();
+
+      expect(screen.getByText('Christmas offer — 94% OFF for a limited time')).toBeTruthy();
+      expect(screen.getByText('94% OFF — our Christmas gift to you')).toBeTruthy();
+      expect(screen.getByText(/Give privacy this Christmas/)).toBeTruthy();
+      expect(screen.getByText(/The best gift for you/)).toBeTruthy();
+      expect(screen.getByText('Your Christmas memories, protected')).toBeTruthy();
+      expect(screen.getByText('Your Christmas 94% OFF offer expires in:')).toBeTruthy();
+      expect(screen.getByText('Get your Christmas gift')).toBeTruthy();
+      expect(screen.getByText('Try it risk-free, even as a gift.')).toBeTruthy();
+    });
+
+    it('When the christmas variant has no discount, then the christmas copy still frames the offer', () => {
+      renderChristmasUrgentCheckout({ withoutCoupon: true });
+
+      expect(screen.getByText('Christmas offer — for a limited time')).toBeTruthy();
+      expect(screen.getByText('A Christmas gift — before the holidays are over')).toBeTruthy();
+      expect(screen.getByText('Your Christmas offer expires in:')).toBeTruthy();
+    });
+
+    it('When the plan is lifetime, then the christmas call to action is still a gift', () => {
+      renderChristmasUrgentCheckout({ plan: lifetimePlan });
+
+      expect(screen.getByText('Get your Christmas gift')).toBeTruthy();
+      expect(screen.getByText('What you buy stays yours')).toBeTruthy();
+    });
+
+    it('When the christmas variant is requested, then the copy it does not rewrite is the shared one', () => {
+      renderChristmasUrgentCheckout();
+
+      expect(screen.getByText('Only you can access your files')).toBeTruthy();
+      expect(screen.getByText('More than cloud storage')).toBeTruthy();
+      expect(screen.getByText('30-day money-back guarantee')).toBeTruthy();
+      expect(screen.getByText('94% OFF applied')).toBeTruthy();
+    });
+
+    it('When the christmas variant is requested, then the christmas decorations are added', () => {
+      renderChristmasUrgentCheckout();
+
+      expect(screen.getByText('christmas lights')).toBeTruthy();
+      expect(screen.getByText('christmas snowfall')).toBeTruthy();
+      expect(screen.getByText('christmas snow drift')).toBeTruthy();
+      expect(screen.getByText('A Christmas gift')).toBeTruthy();
+      expect(screen.getByText('Your Christmas memories, only yours')).toBeTruthy();
+    });
+
+    it('When another variant is requested, then neither the christmas copy nor its decorations are rendered', () => {
+      renderUrgentCheckout();
+
+      expect(screen.queryByText('christmas lights')).toBeNull();
+      expect(screen.queryByText('christmas snowfall')).toBeNull();
+      expect(screen.queryByText('christmas snow drift')).toBeNull();
+      expect(screen.queryByText('A Christmas gift')).toBeNull();
+      expect(screen.queryByText(/Christmas/)).toBeNull();
+    });
   });
 
   describe('Signing up and logging in', () => {

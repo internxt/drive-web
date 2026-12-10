@@ -265,6 +265,46 @@
     }
   },
   "urgentCheckout": {
+    "christmas": {
+      "giftBadge": "Regalo de Navidad",
+      "imageBadge": "Tus recuerdos de Navidad, solo tuyos",
+      "hero": {
+        "offerPill": "Oferta de Navidad — {{percent}}% de descuento por tiempo limitado",
+        "offerPillNoDiscount": "Oferta de Navidad — por tiempo limitado",
+        "title": "Regala privacidad esta Navidad: tus archivos, fotos y vídeos",
+        "titleHighlight": "100% privados.",
+        "subtitle": {
+          "month": "Consigue {{storage}} de almacenamiento en la nube privada por solo {{price}} el primer mes. El mejor regalo para ti… o para quien más quieres.",
+          "year": "Consigue {{storage}} de almacenamiento en la nube privada por solo {{price}} el primer año. El mejor regalo para ti… o para quien más quieres.",
+          "lifetime": "Consigue {{storage}} de almacenamiento en la nube privada para siempre con un pago único de {{price}}. El mejor regalo para ti… o para quien más quieres."
+        },
+        "points": {
+          "storage": {
+            "title": "Tus recuerdos navideños, protegidos",
+            "description": "Guarda las fotos y vídeos de estas fiestas con la privacidad integrada."
+          },
+          "offer": {
+            "title": "{{percent}}% de descuento — nuestro regalo de Navidad",
+            "titleNoDiscount": "Un regalo de Navidad — antes de que terminen las fiestas",
+            "description": "Consigue {{storage}} por solo {{price}}. Esta oferta termina con las fiestas."
+          }
+        }
+      },
+      "countdown": {
+        "title": "Tu oferta de Navidad del {{percent}}% de descuento caduca en:",
+        "titleNoDiscount": "Tu oferta de Navidad caduca en:",
+        "footer": "Consigue {{storage}} por {{price}} antes de que terminen las fiestas."
+      },
+      "cta": {
+        "button": {
+          "lifetime": "Consigue tu regalo de Navidad",
+          "subscription": "Consigue tu regalo de Navidad"
+        }
+      },
+      "guarantee": {
+        "description": "Pruébalo sin riesgo, también si es un regalo."
+      }
+    },
     "header": {
       "tagline": "Tu nube privada",
       "europeanBased": "Con base en Europa",

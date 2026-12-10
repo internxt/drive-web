@@ -286,6 +286,46 @@
     }
   },
   "urgentCheckout": {
+    "christmas": {
+      "giftBadge": "聖誕禮物",
+      "imageBadge": "您的聖誕回憶，只屬於您",
+      "hero": {
+        "offerPill": "聖誕優惠 — 限時立減 {{percent}}%",
+        "offerPillNoDiscount": "聖誕優惠 — 限時開放",
+        "title": "這個聖誕，把隱私當作禮物：讓您的檔案、照片和影片",
+        "titleHighlight": "100% 私密。",
+        "subtitle": {
+          "month": "首月僅需 {{price}}，即可獲得 {{storage}} 私人雲端儲存空間。送給自己，也送給您最在乎的人。",
+          "year": "首年僅需 {{price}}，即可獲得 {{storage}} 私人雲端儲存空間。送給自己，也送給您最在乎的人。",
+          "lifetime": "一次性付款 {{price}}，即可永久擁有 {{storage}} 私人雲端儲存空間。送給自己，也送給您最在乎的人。"
+        },
+        "points": {
+          "storage": {
+            "title": "您的聖誕回憶，安全無虞",
+            "description": "儲存這個節日的照片和影片，隱私保護內建其中。"
+          },
+          "offer": {
+            "title": "立減 {{percent}}% — 我們的聖誕禮物",
+            "titleNoDiscount": "聖誕禮物 — 節日結束前有效",
+            "description": "僅需 {{price}} 即可獲得 {{storage}}。此優惠將隨節日一同結束。"
+          }
+        }
+      },
+      "countdown": {
+        "title": "您的 {{percent}}% 聖誕優惠將於以下時間後結束：",
+        "titleNoDiscount": "您的聖誕優惠將於以下時間後結束：",
+        "footer": "在節日結束前，以 {{price}} 獲得 {{storage}}。"
+      },
+      "cta": {
+        "button": {
+          "lifetime": "領取您的聖誕禮物",
+          "subscription": "領取您的聖誕禮物"
+        }
+      },
+      "guarantee": {
+        "description": "放心試用，零風險，送禮也一樣。"
+      }
+    },
     "header": {
       "tagline": "您的私人雲端",
       "europeanBased": "歐洲營運",

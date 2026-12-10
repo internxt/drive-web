@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  URGENT_CHECKOUT_VARIANT_IMAGE,
-  UrgentCheckoutVariant,
   DEFAULT_URGENT_CHECKOUT_VARIANT,
   getUrgentCheckoutVariant,
+  URGENT_CHECKOUT_VARIANT_IMAGE,
+  UrgentCheckoutVariant,
 } from './constants';
 
 describe('Resolving the urgent checkout creative variant', () => {
@@ -14,7 +14,7 @@ describe('Resolving the urgent checkout creative variant', () => {
   it.each([
     ['no variant is in the URL', null],
     ['the variant is empty', ''],
-    ['the variant is unknown', 'christmas'],
+    ['the variant is unknown', 'halloween'],
     ['the variant has the wrong casing', 'Adult'],
   ])('When %s, then the mainstream creative is used', (_, variant) => {
     expect(getUrgentCheckoutVariant(variant)).toBe(DEFAULT_URGENT_CHECKOUT_VARIANT);
@@ -27,7 +27,7 @@ describe('Resolving the urgent checkout creative variant', () => {
     });
   });
 
-  it('When both variants are compared, then each one has its own image', () => {
+  it('When the creative variants are compared, then the adult one has its own image', () => {
     expect(URGENT_CHECKOUT_VARIANT_IMAGE[UrgentCheckoutVariant.Adult]).not.toBe(
       URGENT_CHECKOUT_VARIANT_IMAGE[UrgentCheckoutVariant.Mainstream],
     );

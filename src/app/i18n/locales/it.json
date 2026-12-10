@@ -286,6 +286,46 @@
     }
   },
   "urgentCheckout": {
+    "christmas": {
+      "giftBadge": "Regalo di Natale",
+      "imageBadge": "I tuoi ricordi di Natale, solo tuoi",
+      "hero": {
+        "offerPill": "Offerta di Natale — {{percent}}% di sconto a tempo limitato",
+        "offerPillNoDiscount": "Offerta di Natale — a tempo limitato",
+        "title": "Regala privacy questo Natale: i tuoi file, foto e video",
+        "titleHighlight": "100% privati.",
+        "subtitle": {
+          "month": "Ottieni {{storage}} di spazio cloud privato a soli {{price}} per il primo mese. Il regalo migliore per te… o per chi ami di più.",
+          "year": "Ottieni {{storage}} di spazio cloud privato a soli {{price}} per il primo anno. Il regalo migliore per te… o per chi ami di più.",
+          "lifetime": "Ottieni {{storage}} di spazio cloud privato per sempre con un pagamento unico di {{price}}. Il regalo migliore per te… o per chi ami di più."
+        },
+        "points": {
+          "storage": {
+            "title": "I tuoi ricordi di Natale, protetti",
+            "description": "Conserva le foto e i video delle feste con la privacy integrata."
+          },
+          "offer": {
+            "title": "{{percent}}% di sconto — il nostro regalo di Natale",
+            "titleNoDiscount": "Un regalo di Natale — prima che finiscano le feste",
+            "description": "Ottieni {{storage}} a soli {{price}}. Questa offerta finisce con le feste."
+          }
+        }
+      },
+      "countdown": {
+        "title": "La tua offerta di Natale del {{percent}}% di sconto scade tra:",
+        "titleNoDiscount": "La tua offerta di Natale scade tra:",
+        "footer": "Ottieni {{storage}} a {{price}} prima che finiscano le feste."
+      },
+      "cta": {
+        "button": {
+          "lifetime": "Ottieni il tuo regalo di Natale",
+          "subscription": "Ottieni il tuo regalo di Natale"
+        }
+      },
+      "guarantee": {
+        "description": "Provalo senza rischi, anche come regalo."
+      }
+    },
     "header": {
       "tagline": "Il tuo cloud privato",
       "europeanBased": "Con sede in Europa",

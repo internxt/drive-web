@@ -8,7 +8,10 @@ import { MAX_PASSWORD_LENGTH } from 'components/ValidPassword';
 import { ResendAccountSetupEmailButton } from 'views/Checkout/components/ResendAccountSetupEmailButton';
 import { AuthMethodTypes } from 'views/Checkout/types';
 import { UserInfoProps } from 'views/Checkout/types/checkout.types';
-import { URGENT_CHECKOUT_INPUT_CLASSNAME } from '../constants';
+
+const INPUT_CLASSNAME =
+  'w-full rounded-lg border border-navy-5 bg-navy-70 px-4 py-3 text-base !text-white outline-none ' +
+  'placeholder:text-slate-40 focus:border-primary focus:ring-1 focus:ring-primary';
 
 interface UrgentCheckoutAccountFieldsProps {
   authMethod: AuthMethodTypes;
@@ -22,7 +25,7 @@ interface UrgentCheckoutAccountFieldsProps {
   onLogOut: () => void;
 }
 
-const FieldLabel = ({ children }: { children: string }) => <p className="text-sm text-[#A7B4C8]">{children}</p>;
+const FieldLabel = ({ children }: { children: string }) => <p className="text-sm text-slate-20">{children}</p>;
 
 export const UrgentCheckoutAccountFields = ({
   authMethod,
@@ -50,18 +53,18 @@ export const UrgentCheckoutAccountFields = ({
 
   if (isUserSignedIn) {
     return (
-      <div className="flex flex-row items-center justify-between gap-4 rounded-xl border border-[#202D45] bg-[#0A1120] p-4">
+      <div className="flex flex-row items-center justify-between gap-4 rounded-xl border border-navy-20 bg-navy-70 p-4">
         <div className="flex min-w-0 flex-row items-center gap-3">
           <Avatar diameter={36} fullName={userData.name} src={userData.avatar ?? null} />
           <div className="flex min-w-0 flex-col">
             <p className="truncate text-sm font-semibold text-white">{userData.name}</p>
-            <p className="truncate text-sm text-[#A7B4C8]">{userData.email}</p>
+            <p className="truncate text-sm text-slate-20">{userData.email}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onLogOut}
-          className="shrink-0 rounded-lg border border-[#2F3F5C] px-3 py-2 text-sm font-medium text-white hover:bg-[#16213A]"
+          className="shrink-0 rounded-lg border border-navy-5 px-3 py-2 text-sm font-medium text-white hover:bg-navy-40"
         >
           {translate('actions.logOut')}
         </button>
@@ -77,7 +80,7 @@ export const UrgentCheckoutAccountFields = ({
           type="email"
           autoComplete="email"
           placeholder={translate('urgentCheckout.form.emailPlaceholder')}
-          className={URGENT_CHECKOUT_INPUT_CLASSNAME}
+          className={INPUT_CLASSNAME}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? 'emailError' : undefined}
           {...register('email', { required: translate('checkout.authComponent.emailMustNotBeEmpty') })}
@@ -97,7 +100,7 @@ export const UrgentCheckoutAccountFields = ({
               type={isPasswordVisible ? 'text' : 'password'}
               autoComplete="current-password"
               placeholder={translate('urgentCheckout.form.passwordPlaceholder')}
-              className={`${URGENT_CHECKOUT_INPUT_CLASSNAME} pr-12`}
+              className={`${INPUT_CLASSNAME} pr-12`}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'passwordError' : undefined}
               {...register('password', {
@@ -112,7 +115,7 @@ export const UrgentCheckoutAccountFields = ({
               type="button"
               aria-label={translate('urgentCheckout.form.togglePasswordVisibility')}
               onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-              className="absolute right-4 top-1/2 flex -translate-y-1/2 items-center justify-center text-[#A7B4C8]"
+              className="absolute right-4 top-1/2 flex -translate-y-1/2 items-center justify-center text-slate-20"
             >
               {isPasswordVisible ? <EyeIcon size={20} /> : <EyeSlashIcon size={20} />}
             </button>
@@ -126,7 +129,7 @@ export const UrgentCheckoutAccountFields = ({
       )}
 
       {isPasswordlessSignUp && pendingAccountSetupEmail && (
-        <div className="flex flex-col items-start gap-3 rounded-xl border border-[#2A5BA8] bg-[#0E1E38] p-4">
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-azure-30 bg-navy-50 p-4">
           <output className="text-sm text-white">
             {translate('checkout.accountSetup.pendingSetup', { email: pendingAccountSetupEmail })}
           </output>
@@ -140,22 +143,22 @@ export const UrgentCheckoutAccountFields = ({
         </p>
       )}
 
-      <div className="flex flex-row items-start gap-3 rounded-xl border border-[#1E5B36] bg-[#0E2B1B] p-4">
-        <LockKeyIcon size={24} weight="fill" className="shrink-0 text-[#3BD16F]" />
+      <div className="flex flex-row items-start gap-3 rounded-xl border border-emerald-20 bg-emerald-30 p-4">
+        <LockKeyIcon size={24} weight="fill" className="shrink-0 text-emerald-10" />
         <div className="flex flex-col">
-          <p className="text-sm font-semibold text-[#3BD16F]">{translate('urgentCheckout.form.encryptedTitle')}</p>
-          <p className="text-sm text-[#A7B4C8]">{translate('urgentCheckout.form.encryptedDescription')}</p>
+          <p className="text-sm font-semibold text-emerald-10">{translate('urgentCheckout.form.encryptedTitle')}</p>
+          <p className="text-sm text-slate-20">{translate('urgentCheckout.form.encryptedDescription')}</p>
         </div>
       </div>
 
       <div className="flex flex-row flex-wrap gap-2 text-sm">
-        <p className="text-[#A7B4C8]">
+        <p className="text-slate-20">
           {isSignUp ? translate('auth.signup.haveAccount') : translate('auth.login.dontHaveAccount')}
         </p>
         <button
           type="button"
           onClick={() => onAuthMethodToggled(isSignUp ? 'signIn' : 'signUp')}
-          className="cursor-pointer text-[#4D9BFF] hover:underline"
+          className="cursor-pointer text-azure-20 hover:underline"
         >
           {isSignUp ? translate('auth.signup.login') : translate('auth.login.createAccount')}
         </button>

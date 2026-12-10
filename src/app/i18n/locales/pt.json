@@ -286,6 +286,46 @@
     }
   },
   "urgentCheckout": {
+    "christmas": {
+      "giftBadge": "Presente de Natal",
+      "imageBadge": "Suas memórias de Natal, só suas",
+      "hero": {
+        "offerPill": "Oferta de Natal — {{percent}}% OFF por tempo limitado",
+        "offerPillNoDiscount": "Oferta de Natal — por tempo limitado",
+        "title": "Presenteie privacidade neste Natal: seus arquivos, fotos e vídeos",
+        "titleHighlight": "100% privados.",
+        "subtitle": {
+          "month": "Tenha {{storage}} de armazenamento em nuvem privada por apenas {{price}} no primeiro mês. O melhor presente para você… ou para quem você mais ama.",
+          "year": "Tenha {{storage}} de armazenamento em nuvem privada por apenas {{price}} no primeiro ano. O melhor presente para você… ou para quem você mais ama.",
+          "lifetime": "Tenha {{storage}} de armazenamento em nuvem privada para sempre com um pagamento único de {{price}}. O melhor presente para você… ou para quem você mais ama."
+        },
+        "points": {
+          "storage": {
+            "title": "Suas memórias de Natal, protegidas",
+            "description": "Guarde as fotos e os vídeos das festas com privacidade integrada."
+          },
+          "offer": {
+            "title": "{{percent}}% OFF — nosso presente de Natal",
+            "titleNoDiscount": "Um presente de Natal — antes que as festas acabem",
+            "description": "Tenha {{storage}} por apenas {{price}}. Esta oferta acaba junto com as festas."
+          }
+        }
+      },
+      "countdown": {
+        "title": "Sua oferta de Natal de {{percent}}% OFF expira em:",
+        "titleNoDiscount": "Sua oferta de Natal expira em:",
+        "footer": "Tenha {{storage}} por {{price}} antes que as festas acabem."
+      },
+      "cta": {
+        "button": {
+          "lifetime": "Quero meu presente de Natal",
+          "subscription": "Quero meu presente de Natal"
+        }
+      },
+      "guarantee": {
+        "description": "Experimente sem risco, inclusive de presente."
+      }
+    },
     "header": {
       "tagline": "Sua nuvem privada",
       "europeanBased": "Com sede na Europa",
