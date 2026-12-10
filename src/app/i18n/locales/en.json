@@ -257,7 +257,8 @@
       "lifetimeDescription": "One-time payment",
       "perMonth": "{{price}}/month",
       "currentPlan": "Current plan",
-      "lifetimeBlocked": "Lifetime plans become available once your subscription can be cancelled: when its 12-month commitment ends or after paying the early cancellation fee."
+      "lifetimeBlocked": "Lifetime plans become available once your subscription can be cancelled: when its 12-month commitment ends or after paying the early cancellation fee.",
+      "lifetimeReplaced": "Your lifetime plan will be replaced by this subscription and you'll lose the storage you've accumulated. If you cancel the subscription later, you'll go back to the free plan."
     },
     "productCard": {
       "renewalTitle": {
@@ -1947,6 +1948,8 @@
         "loadError": "We couldn't load the plans. Please try again later.",
         "changePlanDialog": {
           "title": "Change to {{plan}}",
+          "expandWithFeatures": "You'll get {{capacity}} more storage and the features of {{plan}}.",
+          "expandStorageOnly": "You'll get {{capacity}} more storage. The features of your plan stay the same.",
           "scheduledCancellation": "Your subscription is set to be cancelled. Changing your plan will keep it active.",
           "commitment": "This plan has a 12-month commitment. After its first 30 days, you won't be able to change or cancel it until the 12 months end, unless you pay the early cancellation fee.",
           "commitmentLocked": "Your plan has a 12-month commitment until {{endDate}} and then renews for another 12 months. To switch plans, cancel your subscription before that date and choose your new plan once it ends.",

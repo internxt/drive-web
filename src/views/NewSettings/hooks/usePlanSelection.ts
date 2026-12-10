@@ -17,5 +17,5 @@ export const usePlanSelection = (
   const activePlanId = selectedPlanId ?? defaultPlanId ?? FREE_PLAN_ID;
   const selectedPlan = availablePlans?.find((availablePlan) => availablePlan.productId === activePlanId);
 
-  return { activePlanId, selectedPlan, currentProductId, selectPlan: setSelectedPlanId };
+  return { activePlanId, selectedPlan, currentPlan, currentProductId, selectPlan: setSelectedPlanId };
 };

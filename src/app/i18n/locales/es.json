@@ -238,7 +238,8 @@
       "lifetimeDescription": "Pago único",
       "perMonth": "{{price}}/mes",
       "currentPlan": "Plan actual",
-      "lifetimeBlocked": "Los planes de pago único estarán disponibles cuando puedas cancelar tu suscripción: al terminar la permanencia de 12 meses o tras pagar la cancelación anticipada."
+      "lifetimeBlocked": "Los planes de pago único estarán disponibles cuando puedas cancelar tu suscripción: al terminar la permanencia de 12 meses o tras pagar la cancelación anticipada.",
+      "lifetimeReplaced": "Tu plan lifetime se sustituirá por esta suscripción y perderás el almacenamiento que has acumulado. Si más adelante cancelas la suscripción, volverás al plan gratuito."
     },
     "productCard": {
       "renewalTitle": {
@@ -1929,6 +1930,8 @@
         "loadError": "No se han podido cargar los planes. Inténtalo de nuevo más tarde.",
         "changePlanDialog": {
           "title": "Cambiar a {{plan}}",
+          "expandWithFeatures": "Obtendrás {{capacity}} más de almacenamiento y las funciones de {{plan}}.",
+          "expandStorageOnly": "Obtendrás {{capacity}} más de almacenamiento. Las funciones de tu plan no cambian.",
           "scheduledCancellation": "Tu suscripción tiene una cancelación programada. Si cambias de plan, seguirá activa.",
           "commitment": "Este plan tiene un compromiso de 12 meses. Pasados sus primeros 30 días, no podrás cambiarlo ni cancelarlo hasta que terminen los 12 meses, salvo que pagues la penalización por cancelación anticipada.",
           "commitmentLocked": "Tu plan tiene un compromiso de 12 meses hasta el {{endDate}} y después se renueva otros 12 meses. Para cambiar de plan, cancela tu suscripción antes de esa fecha y elige tu nuevo plan cuando termine.",

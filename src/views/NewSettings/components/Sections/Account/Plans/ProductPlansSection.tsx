@@ -18,7 +18,13 @@ import {
   useSubscriptionCancellation,
   useVersionLimitsPolling,
 } from '../../../../hooks';
-import { getCurrentUsage, getPlanInfo, getPlanName, getProductPlanAction } from '../../../../utils/planUtils';
+import {
+  getCurrentUsage,
+  getPlanInfo,
+  getPlanName,
+  getProductPlanAction,
+  isHigherProduct,
+} from '../../../../utils/planUtils';
 import { getNextBillingDate } from '../../../../utils';
 import PlanCard from './components/PlanCard';
 import ChangeProductPlanDialog from './components/ChangeProductPlanDialog';
@@ -45,7 +51,7 @@ const ProductPlansSection = ({ onClosePreferences }: ProductPlansSectionProps) =
   );
 
   const [isCancelSubscriptionModalOpen, setIsCancelSubscriptionModalOpen] = useState(false);
-  const { activePlanId, selectedPlan, currentProductId, selectPlan } = usePlanSelection(
+  const { activePlanId, selectedPlan, currentPlan, currentProductId, selectPlan } = usePlanSelection(
     availablePlans,
     individualSubscription,
   );
@@ -162,13 +168,14 @@ const ProductPlansSection = ({ onClosePreferences }: ProductPlansSectionProps) =
         </div>
       )}
 
-      {planChange.planToChangeTo && planChange.activeSubscription && (
+      {planChange.planToChangeTo && planChange.paidSubscription && (
         <ChangeProductPlanDialog
           plan={planChange.planToChangeTo}
-          subscription={planChange.activeSubscription}
+          subscription={planChange.paidSubscription}
+          isHigherPlan={isHigherProduct(planChange.planToChangeTo, currentPlan, planLimit)}
           onClose={planChange.closePlanChange}
           onPlanChanged={planChange.onPlanChanged}
-          onLifetimeChosen={planChange.chooseLifetime}
+          onCheckoutChosen={planChange.buyInCheckout}
           onCancelSubscription={planChange.cancelSubscriptionInstead}
         />
       )}

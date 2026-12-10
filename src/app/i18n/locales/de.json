@@ -236,7 +236,8 @@
       "lifetimeDescription": "Einmalzahlung",
       "perMonth": "{{price}}/Monat",
       "currentPlan": "Aktueller Tarif",
-      "lifetimeBlocked": "Lebenslange Pläne sind verfügbar, sobald du dein Abo kündigen kannst: nach Ablauf der 12-monatigen Mindestlaufzeit oder nach Zahlung der Gebühr für die vorzeitige Kündigung."
+      "lifetimeBlocked": "Lebenslange Pläne sind verfügbar, sobald du dein Abo kündigen kannst: nach Ablauf der 12-monatigen Mindestlaufzeit oder nach Zahlung der Gebühr für die vorzeitige Kündigung.",
+      "lifetimeReplaced": "Dein Lifetime-Plan wird durch dieses Abonnement ersetzt und du verlierst den angesammelten Speicherplatz. Wenn du das Abonnement später kündigst, kehrst du zum kostenlosen Plan zurück."
     },
     "productCard": {
       "renewalTitle": {
@@ -1923,6 +1924,8 @@
         "loadError": "Die Tarife konnten nicht geladen werden. Bitte versuche es später erneut.",
         "changePlanDialog": {
           "title": "Zu {{plan}} wechseln",
+          "expandWithFeatures": "Du erhältst {{capacity}} mehr Speicher und die Funktionen von {{plan}}.",
+          "expandStorageOnly": "Du erhältst {{capacity}} mehr Speicher. Die Funktionen deines Tarifs bleiben gleich.",
           "scheduledCancellation": "Für dein Abonnement ist eine Kündigung geplant. Wenn du den Tarif wechselst, bleibt es aktiv.",
           "commitment": "Dieser Tarif hat eine Mindestlaufzeit von 12 Monaten. Nach den ersten 30 Tagen kannst du ihn bis zum Ende der 12 Monate weder wechseln noch kündigen, außer du zahlst die Gebühr für die vorzeitige Kündigung.",
           "commitmentLocked": "Dein Tarif hat eine Mindestlaufzeit von 12 Monaten bis zum {{endDate}} und verlängert sich danach um weitere 12 Monate. Um den Tarif zu wechseln, kündige dein Abonnement vor diesem Datum und wähle deinen neuen Tarif, sobald es endet.",

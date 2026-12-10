@@ -23,7 +23,8 @@ export const usePlanChange = ({ subscription, onClosePreferences, onCancelSubscr
   const pollVersionLimitsUntilChanged = useVersionLimitsPolling();
   const [planToChangeTo, setPlanToChangeTo] = useState<AvailablePlan>();
 
-  const activeSubscription = subscription?.type === 'subscription' ? subscription : undefined;
+  const paidSubscription =
+    subscription?.type === 'subscription' || subscription?.type === 'lifetime' ? subscription : undefined;
 
   const goToCheckout = (query: { productId: string; planId?: string; currency?: string }) => {
     onClosePreferences();
@@ -31,7 +32,7 @@ export const usePlanChange = ({ subscription, onClosePreferences, onCancelSubscr
   };
 
   const choosePlan = (availablePlan: AvailablePlan) => {
-    if (activeSubscription) {
+    if (paidSubscription) {
       setPlanToChangeTo(availablePlan);
       return;
     }
@@ -52,12 +53,12 @@ export const usePlanChange = ({ subscription, onClosePreferences, onCancelSubscr
     pollVersionLimitsUntilChanged();
   };
 
-  const chooseLifetime = (lifetimePriceId: string) => {
+  const buyInCheckout = (priceId: string) => {
     if (!planToChangeTo) return;
     goToCheckout({
       productId: planToChangeTo.productId,
-      planId: lifetimePriceId,
-      currency: activeSubscription?.currency,
+      planId: priceId,
+      currency: paidSubscription?.type === 'subscription' ? paidSubscription.currency : planToChangeTo.currency,
     });
   };
 
@@ -68,11 +69,11 @@ export const usePlanChange = ({ subscription, onClosePreferences, onCancelSubscr
 
   return {
     planToChangeTo,
-    activeSubscription,
+    paidSubscription,
     choosePlan,
     closePlanChange,
     onPlanChanged,
-    chooseLifetime,
+    buyInCheckout,
     cancelSubscriptionInstead,
   };
 };

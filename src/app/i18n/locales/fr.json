@@ -238,7 +238,8 @@
       "lifetimeDescription": "Paiement unique",
       "perMonth": "{{price}}/mois",
       "currentPlan": "Forfait actuel",
-      "lifetimeBlocked": "Les forfaits à vie seront disponibles lorsque vous pourrez résilier votre abonnement : à la fin de l'engagement de 12 mois ou après avoir payé les frais de résiliation anticipée."
+      "lifetimeBlocked": "Les forfaits à vie seront disponibles lorsque vous pourrez résilier votre abonnement : à la fin de l'engagement de 12 mois ou après avoir payé les frais de résiliation anticipée.",
+      "lifetimeReplaced": "Votre forfait à vie sera remplacé par cet abonnement et vous perdrez le stockage que vous avez accumulé. Si vous annulez l'abonnement plus tard, vous reviendrez au forfait gratuit."
     },
     "productCard": {
       "renewalTitle": {
@@ -1929,6 +1930,8 @@
         "loadError": "Impossible de charger les forfaits. Veuillez réessayer plus tard.",
         "changePlanDialog": {
           "title": "Passer à {{plan}}",
+          "expandWithFeatures": "Vous obtiendrez {{capacity}} de stockage en plus et les fonctionnalités de {{plan}}.",
+          "expandStorageOnly": "Vous obtiendrez {{capacity}} de stockage en plus. Les fonctionnalités de votre forfait restent les mêmes.",
           "scheduledCancellation": "Une résiliation est programmée pour votre abonnement. Si vous changez de forfait, il restera actif.",
           "commitment": "Ce forfait comporte un engagement de 12 mois. Après ses 30 premiers jours, vous ne pourrez ni le changer ni le résilier avant la fin des 12 mois, sauf en payant les frais de résiliation anticipée.",
           "commitmentLocked": "Votre forfait comporte un engagement de 12 mois jusqu'au {{endDate}}, puis se renouvelle pour 12 mois. Pour changer de forfait, résiliez votre abonnement avant cette date et choisissez votre nouveau forfait à sa fin.",

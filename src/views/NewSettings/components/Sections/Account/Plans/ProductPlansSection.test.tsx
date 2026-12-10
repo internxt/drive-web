@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, Mock, test, vi } from 'vitest';
 import i18next from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { UserSubscription, UserType } from '@internxt/sdk/dist/drive/payments/types/types';
-import { ProductPrice } from '@internxt/sdk/dist/payments/types';
+import { ProductPrice, ProductPriceWithTaxes } from '@internxt/sdk/dist/payments/types';
 import { AppView } from 'app/core/types';
 import { TranslationProvider } from 'app/i18n/provider/TranslationProvider';
 import enJson from 'app/i18n/locales/en.json';
@@ -675,6 +675,187 @@ describe('Changing the plan of a subscriber', () => {
 
       expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
       expect(screen.queryByRole('button', { name: dialogText('cancelSubscription') })).not.toBeInTheDocument();
+    });
+  });
+});
+
+describe('Changing the plan of a lifetime user', () => {
+  const LIFETIME_PREMIUM_USER = { type: 'lifetime', productId: 'prod_premium' } as UserSubscription;
+
+  const PRICES_WITH_TAXES_BY_PRODUCT: Record<string, ProductPriceWithTaxes[]> = {
+    prod_essential: [
+      { ...PRICES_BY_PRODUCT.prod_essential[0], currency: 'eur', tax: 2.1, amountWithTax: 12.09 },
+      { ...PRICES_BY_PRODUCT.prod_essential[3], currency: 'eur', tax: 20.79, amountWithTax: 119.79 },
+    ],
+    prod_ultimate: [
+      {
+        ...lifetimePrice('prod_ultimate', 'ultimate', 3 * TB, 299),
+        currency: 'eur',
+        tax: 62.79,
+        amountWithTax: 361.79,
+      },
+    ],
+  };
+
+  const mockLifetimeCatalog = () => {
+    const getProductPrices = vi.fn(
+      async ({ productId }: { productId: string }) => PRICES_WITH_TAXES_BY_PRODUCT[productId],
+    );
+    mockCatalog({
+      getProductPrices,
+      pricesByProduct: {
+        ...PRICES_BY_PRODUCT,
+        prod_ultimate: [...PRICES_BY_PRODUCT.prod_ultimate, lifetimePrice('prod_ultimate', 'ultimate', 3 * TB, 299)],
+      },
+    });
+    return { getProductPrices };
+  };
+
+  const openExpandStorageDialog = async (planName: string) => {
+    await selectPlan(planName);
+    fireEvent.click(actionButton(i18next.t('preferences.account.plans.expandStorage')));
+    return screen.findByRole('dialog');
+  };
+
+  const chooseTerm = async (key: string) =>
+    fireEvent.click(await screen.findByRole('radio', { name: termOption(key) }));
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(navigationService, 'push').mockImplementation(() => undefined);
+    vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
+    setCurrentPlan(LIFETIME_PREMIUM_USER, 2 * TB);
+  });
+
+  test('When a lifetime user clicks a plan, then every term of the plan is offered in their currency, with none chosen yet', async () => {
+    const { getProductPrices } = mockLifetimeCatalog();
+    renderSection();
+
+    await openExpandStorageDialog('Essential');
+
+    expect(await screen.findByRole('radio', { name: termOption('monthly') })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: termOption('lifetime') })).not.toBeChecked();
+    expect(getProductPrices).toHaveBeenCalledWith(
+      expect.objectContaining({ productId: 'prod_essential', currency: 'eur' }),
+    );
+    expect(screen.getByRole('button', { name: dialogText('continueToCheckout') })).toBeDisabled();
+  });
+
+  test('When the lifetime user chooses the lifetime of a higher plan, then the dialog says its features come with the storage', async () => {
+    mockLifetimeCatalog();
+    renderSection();
+    await openExpandStorageDialog('Ultimate');
+
+    await chooseTerm('lifetime');
+
+    expect(
+      await screen.findByText(dialogText('expandWithFeatures', { plan: 'Ultimate', capacity: '3TB' })),
+    ).toBeInTheDocument();
+  });
+
+  test('When the lifetime user chooses the lifetime of a lower plan, then the dialog says only the storage is added', async () => {
+    mockLifetimeCatalog();
+    renderSection();
+    await openExpandStorageDialog('Essential');
+
+    await chooseTerm('lifetime');
+
+    expect(await screen.findByText(dialogText('expandStorageOnly', { capacity: '1TB' }))).toBeInTheDocument();
+    expect(screen.queryByText(i18next.t('checkout.billingTermSelector.lifetimeReplaced'))).not.toBeInTheDocument();
+  });
+
+  test('When the lifetime user chooses the lifetime of their same plan, then the dialog says only the storage is added', async () => {
+    mockLifetimeCatalog();
+    setCurrentPlan({ type: 'lifetime', productId: 'prod_essential' } as UserSubscription, TB);
+    renderSection();
+    await openExpandStorageDialog('Essential');
+
+    await chooseTerm('lifetime');
+
+    expect(await screen.findByText(dialogText('expandStorageOnly', { capacity: '1TB' }))).toBeInTheDocument();
+  });
+
+  test('When a lifetime user still has data of an old commitment, then the dialog ignores it and lets them buy', async () => {
+    mockLifetimeCatalog();
+    setCurrentPlan(LIFETIME_PREMIUM_USER, 2 * TB, {
+      commitment: { enabled: true, isElegibleForCancellation: false, remainingMonths: 9, earlyCancellationFee: 89.91 },
+      scheduledCancellation: true,
+    });
+    renderSection();
+    await openExpandStorageDialog('Essential');
+
+    await chooseTerm('lifetime');
+
+    expect(screen.getByRole('button', { name: dialogText('continueToCheckout') })).toBeEnabled();
+    expect(screen.queryByText(dialogText('scheduledCancellation'))).not.toBeInTheDocument();
+  });
+
+  test('When the lifetime of the user is no longer sold, then plans with more storage than theirs bring their features', async () => {
+    mockLifetimeCatalog();
+    setCurrentPlan({ type: 'lifetime', productId: 'prod_retired_lifetime' } as UserSubscription, 2 * TB);
+    renderSection();
+    await openExpandStorageDialog('Ultimate');
+
+    await chooseTerm('lifetime');
+
+    expect(
+      await screen.findByText(dialogText('expandWithFeatures', { plan: 'Ultimate', capacity: '3TB' })),
+    ).toBeInTheDocument();
+  });
+
+  test('When the lifetime user continues with a lifetime, then the checkout opens with only that price in their currency', async () => {
+    mockLifetimeCatalog();
+    const { onClosePreferences } = renderSection();
+    await openExpandStorageDialog('Essential');
+    await chooseTerm('lifetime');
+
+    fireEvent.click(screen.getByRole('button', { name: dialogText('continueToCheckout') }));
+
+    expect(onClosePreferences).toHaveBeenCalled();
+    expect(navigationService.push).toHaveBeenCalledWith(AppView.Checkout, {
+      productId: 'prod_essential',
+      planId: 'price_essential_lifetime',
+      currency: 'eur',
+    });
+  });
+
+  test('When the lifetime user chooses a subscription, then they are warned that they will lose their lifetime plan and its storage', async () => {
+    mockLifetimeCatalog();
+    renderSection();
+    await openExpandStorageDialog('Essential');
+
+    await chooseTerm('monthly');
+
+    expect(await screen.findByText(i18next.t('checkout.billingTermSelector.lifetimeReplaced'))).toBeInTheDocument();
+    expect(screen.queryByText(dialogText('expandStorageOnly', { capacity: '1TB' }))).not.toBeInTheDocument();
+  });
+
+  test('When the lifetime user chooses a subscription with less storage than they use, then they are warned about it too', async () => {
+    mockLifetimeCatalog();
+    setCurrentPlan(LIFETIME_PREMIUM_USER, 2 * TB, { usage: 1.5 * TB });
+    renderSection();
+    await openExpandStorageDialog('Essential');
+
+    await chooseTerm('monthly');
+
+    expect(
+      await screen.findByText(dialogText('storageExceeded', { usage: '1.5TB', capacity: '1TB' })),
+    ).toBeInTheDocument();
+  });
+
+  test('When the lifetime user continues with a subscription, then the checkout opens with only that price in their currency', async () => {
+    mockLifetimeCatalog();
+    const { onClosePreferences } = renderSection();
+    await openExpandStorageDialog('Essential');
+    await chooseTerm('monthly');
+
+    fireEvent.click(screen.getByRole('button', { name: dialogText('continueToCheckout') }));
+
+    expect(onClosePreferences).toHaveBeenCalled();
+    expect(navigationService.push).toHaveBeenCalledWith(AppView.Checkout, {
+      productId: 'prod_essential',
+      planId: 'price_essential_month_1',
+      currency: 'eur',
     });
   });
 });

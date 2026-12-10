@@ -42,6 +42,7 @@ interface CheckoutViewProps {
     pendingAccountSetupEmail?: string;
     billingTerms?: BillingTerm[];
     selectedTermPriceId?: string;
+    termNotice?: string;
   };
   checkoutViewManager: CheckoutViewManager;
 }
@@ -73,6 +74,7 @@ const CheckoutView = ({
     pendingAccountSetupEmail,
     billingTerms,
     selectedTermPriceId,
+    termNotice,
   } = checkoutViewVariables;
 
   const {
@@ -140,6 +142,7 @@ const CheckoutView = ({
                 <CheckoutBillingTermSelector
                   terms={billingTerms}
                   selectedPriceId={selectedTermPriceId}
+                  notice={termNotice}
                   onBillingTermSelected={checkoutViewManager.onBillingTermSelected}
                 />
               )}

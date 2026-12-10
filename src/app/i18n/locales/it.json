@@ -259,7 +259,8 @@
       "lifetimeDescription": "Pagamento unico",
       "perMonth": "{{price}}/mese",
       "currentPlan": "Piano attuale",
-      "lifetimeBlocked": "I piani a vita saranno disponibili quando potrai annullare l'abbonamento: alla fine del vincolo di 12 mesi o dopo aver pagato la penale di recesso anticipato."
+      "lifetimeBlocked": "I piani a vita saranno disponibili quando potrai annullare l'abbonamento: alla fine del vincolo di 12 mesi o dopo aver pagato la penale di recesso anticipato.",
+      "lifetimeReplaced": "Il tuo piano a vita verrà sostituito da questo abbonamento e perderai lo spazio di archiviazione accumulato. Se in seguito annulli l'abbonamento, tornerai al piano gratuito."
     },
     "productCard": {
       "renewalTitle": {
@@ -1949,6 +1950,8 @@
         "loadError": "Non è stato possibile caricare i piani. Riprova più tardi.",
         "changePlanDialog": {
           "title": "Passa a {{plan}}",
+          "expandWithFeatures": "Otterrai {{capacity}} di spazio in più e le funzionalità di {{plan}}.",
+          "expandStorageOnly": "Otterrai {{capacity}} di spazio in più. Le funzionalità del tuo piano restano invariate.",
           "scheduledCancellation": "Per il tuo abbonamento è programmata una cancellazione. Se cambi piano, resterà attivo.",
           "commitment": "Questo piano prevede un impegno di 12 mesi. Dopo i primi 30 giorni, non potrai cambiarlo né annullarlo fino alla fine dei 12 mesi, a meno che non paghi la penale per la cancellazione anticipata.",
           "commitmentLocked": "Il tuo piano prevede un impegno di 12 mesi fino al {{endDate}} e poi si rinnova per altri 12 mesi. Per cambiare piano, annulla l'abbonamento prima di quella data e scegli il nuovo piano quando termina.",

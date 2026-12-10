@@ -108,15 +108,20 @@ describe('Billing terms of a product in the checkout', () => {
     expect(result.current.defaultTerm?.priceId).toBe('price_3_years');
   });
 
-  test('When the user has a lifetime plan, then only lifetime can be bought', async () => {
+  test('When the user has a lifetime plan, then every term can be bought, subscriptions included', async () => {
     mockPlanState.individualSubscription = { type: 'lifetime', productId: 'prod_premium' };
     vi.spyOn(checkoutService, 'getProductPrices').mockResolvedValue(ESSENTIAL_PRICES);
 
     const { result } = renderTerms();
 
     await waitFor(() => expect(result.current.billingTerms).toBeDefined());
-    expect(result.current.billingTerms?.map((term) => term.priceId)).toStrictEqual(['price_lifetime']);
-    expect(result.current.defaultTerm?.priceId).toBe('price_lifetime');
+    expect(result.current.billingTerms?.map((term) => term.priceId)).toStrictEqual([
+      'price_monthly',
+      'price_1_year',
+      'price_3_years',
+      'price_lifetime',
+    ]);
+    expect(result.current.billingTerms?.some((term) => term.isDisabled)).toBe(false);
   });
 
   test('When a subscriber is still in their commitment period, then lifetime is shown but cannot be bought', async () => {
@@ -248,6 +253,35 @@ describe('Billing terms of a product in the checkout', () => {
         interval: 'lifetime',
         amount: 29900,
       });
+    });
+
+    test('When a lifetime user chooses a subscription, then they are told it replaces their lifetime plan', async () => {
+      mockPlanState.individualSubscription = { type: 'lifetime', productId: 'prod_premium' };
+      vi.spyOn(checkoutService, 'getProductPrices').mockResolvedValue(ESSENTIAL_PRICES);
+
+      const { result } = renderTerms({ selectedPriceId: 'price_1_year' });
+
+      await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
+      expect(result.current.replacesLifetimePlan).toBe(true);
+    });
+
+    test('When a lifetime user chooses another lifetime, then nothing is replaced', async () => {
+      mockPlanState.individualSubscription = { type: 'lifetime', productId: 'prod_premium' };
+      vi.spyOn(checkoutService, 'getProductPrices').mockResolvedValue(ESSENTIAL_PRICES);
+
+      const { result } = renderTerms({ selectedPriceId: 'price_lifetime' });
+
+      await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
+      expect(result.current.replacesLifetimePlan).toBe(false);
+    });
+
+    test('When a user without lifetime chooses a subscription, then nothing is replaced', async () => {
+      vi.spyOn(checkoutService, 'getProductPrices').mockResolvedValue(ESSENTIAL_PRICES);
+
+      const { result } = renderTerms({ selectedPriceId: 'price_1_year' });
+
+      await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
+      expect(result.current.replacesLifetimePlan).toBe(false);
     });
 
     test('When the coupon of the link is still being checked, then no plan is offered yet', async () => {
