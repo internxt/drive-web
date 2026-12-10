@@ -8,6 +8,7 @@ interface CheckoutBillingTermSelectorProps {
   terms: BillingTerm[];
   selectedPriceId?: string;
   currentPriceId?: string;
+  notice?: string;
   onBillingTermSelected: (priceId: string) => void;
 }
 
@@ -15,11 +16,14 @@ export const CheckoutBillingTermSelector = ({
   terms,
   selectedPriceId,
   currentPriceId,
+  notice,
   onBillingTermSelected,
 }: CheckoutBillingTermSelectorProps) => {
   const { translate } = useTranslationContext();
   const titleId = useId();
   const isLifetimeBlocked = terms.some((term) => term.isDisabled);
+  const lifetimeFallbackMessage = isLifetimeBlocked ? translate('checkout.billingTermSelector.lifetimeBlocked') : undefined;
+  const shownNotice = notice ?? lifetimeFallbackMessage;
 
   return (
     <div className="flex w-full flex-col space-y-3 rounded-2xl border border-gray-10 bg-surface p-5">
@@ -73,9 +77,7 @@ export const CheckoutBillingTermSelector = ({
           );
         })}
       </div>
-      {isLifetimeBlocked && (
-        <p className="text-sm text-gray-60">{translate('checkout.billingTermSelector.lifetimeBlocked')}</p>
-      )}
+      {shownNotice && <p className="text-sm text-gray-60">{shownNotice}</p>}
     </div>
   );
 };

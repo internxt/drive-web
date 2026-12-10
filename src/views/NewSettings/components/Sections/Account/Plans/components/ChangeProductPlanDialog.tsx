@@ -4,10 +4,11 @@ import { UserSubscription, UserType } from '@internxt/sdk/dist/drive/payments/ty
 import { bytesToString } from 'app/drive/services/size.service';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import { useAppSelector } from 'app/store/hooks';
+import dateService from 'services/date.service';
 import errorService from 'services/error.service';
 import { CheckoutBillingTermSelector } from 'views/Checkout/components/CheckoutBillingTermSelector';
 import { useProductBillingTerms } from 'views/Checkout/hooks/useProductBillingTerms';
-import { paymentService } from 'views/Checkout/services';
+import { currencyService, paymentService } from 'views/Checkout/services';
 import { Currency } from 'views/Checkout/types';
 import { formatPrice } from 'views/Checkout/utils/formatPrice';
 import { getPlanTitle } from 'views/Checkout/utils/getPlanTitle';
@@ -19,6 +20,7 @@ interface ChangeProductPlanDialogProps {
   onClose: () => void;
   onPlanChanged: () => void;
   onLifetimeChosen: (lifetimePriceId: string) => void;
+  onCancelSubscription: () => void;
 }
 
 const Notice = ({ text, isWarning = false }: { text: string; isWarning?: boolean }) => (
@@ -35,10 +37,13 @@ const ChangeProductPlanDialog = ({
   onClose,
   onPlanChanged,
   onLifetimeChosen,
+  onCancelSubscription,
 }: ChangeProductPlanDialogProps) => {
   const { translate } = useTranslationContext();
   const isCancellationScheduled = useAppSelector((state) => !!state.plan.individualPlan?.cancellation?.scheduled);
   const usedBytes = useAppSelector((state) => state.plan.usageDetails?.total ?? 0);
+  const commitment = useAppSelector((state) => state.plan.individualPlan?.commitment);
+  const isTaxEnabled = useAppSelector((state) => !!state.plan.individualPlan?.tax?.enabled);
 
   const [chosenPriceId, setChosenPriceId] = useState<string>();
   const [isChangingPlan, setIsChangingPlan] = useState(false);
@@ -50,6 +55,11 @@ const ChangeProductPlanDialog = ({
     isPromoCodeResolved: true,
     selectedPriceId: chosenPriceId,
   });
+
+  const isCommitmentLocked = !!commitment?.enabled && !commitment.isElegibleForCancellation;
+  const earlyCancellationFee = (commitment?.remainingMonths ?? 0) > 1 ? commitment?.earlyCancellationFee : undefined;
+  const canCancelSubscription = isCommitmentLocked && (!isCancellationScheduled || earlyCancellationFee !== undefined);
+  const terms = isCommitmentLocked ? billingTerms?.map((term) => ({ ...term, isDisabled: true })) : billingTerms;
 
   const chosenTerm = billingTerms?.find((term) => term.priceId === chosenPriceId);
   const isLifetimeChosen = chosenTerm?.interval === 'lifetime';
@@ -85,6 +95,22 @@ const ChangeProductPlanDialog = ({
     }
   };
 
+  const getCommitmentLockedText = () => {
+    const endDate = commitment?.cancellationDate && dateService.format(commitment.cancellationDate, 'DD MMM YYYY');
+    if (earlyCancellationFee === undefined) {
+      return isCancellationScheduled
+        ? translate('preferences.account.plans.changePlanDialog.commitmentEnding', { endDate })
+        : translate('preferences.account.plans.changePlanDialog.commitmentLocked', { endDate });
+    }
+    const taxes = isTaxEnabled
+      ? translate('views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes')
+      : '';
+    const fee = `${currencyService.getCurrencySymbol(subscription.currency)}${formatPrice(earlyCancellationFee)}${taxes}`;
+    return isCancellationScheduled
+      ? translate('preferences.account.plans.changePlanDialog.commitmentEndingWithFee', { endDate, fee })
+      : translate('preferences.account.plans.changePlanDialog.commitmentLockedWithFee', { endDate, fee });
+  };
+
   const getConfirmText = () => {
     if (isLifetimeChosen) return translate('preferences.account.plans.changePlanDialog.continueToCheckout');
     if (!priceChargedToday) return translate('preferences.account.plans.changePlanDialog.changePlan');
@@ -104,14 +130,15 @@ const ChangeProductPlanDialog = ({
     if (isProductUnavailable) {
       return <Notice text={translate('preferences.account.plans.changePlanDialog.unavailable')} isWarning />;
     }
-    if (!billingTerms) {
+    if (!terms) {
       return <div className="h-64 animate-pulse rounded-2xl bg-gray-5" />;
     }
     return (
       <CheckoutBillingTermSelector
-        terms={billingTerms}
+        terms={terms}
         selectedPriceId={chosenPriceId}
         currentPriceId={subscription.priceId}
+        notice={isCommitmentLocked ? getCommitmentLockedText() : undefined}
         onBillingTermSelected={chooseTerm}
       />
     );
@@ -126,7 +153,7 @@ const ChangeProductPlanDialog = ({
           })}
         </h3>
 
-        {isCancellationScheduled && (
+        {isCancellationScheduled && !isCommitmentLocked && (
           <Notice text={translate('preferences.account.plans.changePlanDialog.scheduledCancellation')} />
         )}
 
@@ -151,6 +178,13 @@ const ChangeProductPlanDialog = ({
           <Button variant="secondary" onClick={onClose} disabled={isChangingPlan}>
             {translate('preferences.account.plans.changePlanDialog.cancel')}
           </Button>
+          {canCancelSubscription && (
+            <Button variant="secondary" onClick={onCancelSubscription}>
+              {isCancellationScheduled
+                ? translate('preferences.account.plans.changePlanDialog.endCommitmentEarly')
+                : translate('preferences.account.plans.changePlanDialog.cancelSubscription')}
+            </Button>
+          )}
           <Button variant="primary" onClick={onConfirm} loading={isChangingPlan} disabled={!chosenTerm}>
             {getConfirmText()}
           </Button>

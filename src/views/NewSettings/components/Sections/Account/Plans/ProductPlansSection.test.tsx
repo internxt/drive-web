@@ -121,14 +121,25 @@ const mockCatalog = ({
 const setCurrentPlan = (
   individualSubscription: UserSubscription,
   planLimit: number,
-  { scheduledCancellation = false, usage = 0 }: { scheduledCancellation?: boolean; usage?: number } = {},
+  {
+    scheduledCancellation = false,
+    usage = 0,
+    commitment = { enabled: false },
+    isTaxEnabled = false,
+  }: {
+    scheduledCancellation?: boolean;
+    usage?: number;
+    commitment?: Record<string, unknown>;
+    isTaxEnabled?: boolean;
+  } = {},
 ) => {
   mockState.plan = {
     individualSubscription,
     planLimit,
     individualPlan: {
-      commitment: { enabled: false },
+      commitment,
       cancellation: { scheduled: scheduledCancellation },
+      tax: { enabled: isTaxEnabled },
     },
     usageDetails: { total: usage },
   };
@@ -544,5 +555,126 @@ describe('Changing the plan of a subscriber', () => {
     expect(
       await screen.findByText(dialogText('storageExceeded', { usage: '1.5TB', capacity: '1TB' })),
     ).toBeInTheDocument();
+  });
+
+  describe('During the annual commitment', () => {
+    const MONTHLY_COMMITMENT_SUBSCRIBER = {
+      ...YEARLY_ESSENTIAL_SUBSCRIBER,
+      priceId: 'price_essential_month_1',
+    } as UserSubscription;
+
+    const COMMITMENT_ENDING_ON_30_SEP_2027 = {
+      enabled: true,
+      isElegibleForCancellation: false,
+      remainingMonths: 9,
+      cancellationDate: '2027-09-30T12:00:00.000Z',
+      earlyCancellationFee: 89.91,
+    };
+
+    test('When the subscriber is past the first month of the commitment, then every term is disabled, lifetime included, and the dialog asks to cancel before it renews or to pay the early cancellation fee', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, { commitment: COMMITMENT_ENDING_ON_30_SEP_2027 });
+      renderSection();
+
+      await openChangePlanDialog();
+
+      expect(await screen.findByRole('radio', { name: termOption('lifetime') })).toBeDisabled();
+      expect(screen.getAllByRole('radio').filter((option) => !option.hasAttribute('disabled'))).toHaveLength(0);
+      expect(
+        screen.getByText(dialogText('commitmentLockedWithFee', { endDate: '30 Sep 2027', fee: '$89.91' })),
+      ).toBeInTheDocument();
+    });
+
+    test('When taxes apply to the subscriber, then the early cancellation fee says that taxes are added', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {
+        commitment: COMMITMENT_ENDING_ON_30_SEP_2027,
+        isTaxEnabled: true,
+      });
+      renderSection();
+
+      await openChangePlanDialog();
+
+      const plusTaxes = i18next.t(
+        'views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes',
+      );
+      expect(
+        await screen.findByText(
+          dialogText('commitmentLockedWithFee', { endDate: '30 Sep 2027', fee: `$89.91${plusTaxes}` }),
+        ),
+      ).toBeInTheDocument();
+    });
+
+    test('When that subscriber chooses to cancel the subscription, then the existing cancellation flow opens', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, { commitment: COMMITMENT_ENDING_ON_30_SEP_2027 });
+      renderSection();
+      await openChangePlanDialog();
+
+      fireEvent.click(await screen.findByRole('button', { name: dialogText('cancelSubscription') }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText('Cancel subscription dialog')).toBeInTheDocument();
+    });
+
+    test('When the commitment is in its last month, then the dialog asks to cancel before it renews and offers no early cancellation fee', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {
+        commitment: { ...COMMITMENT_ENDING_ON_30_SEP_2027, remainingMonths: 1, earlyCancellationFee: undefined },
+      });
+      renderSection();
+
+      await openChangePlanDialog();
+
+      expect(await screen.findByText(dialogText('commitmentLocked', { endDate: '30 Sep 2027' }))).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: dialogText('cancelSubscription') })).toBeInTheDocument();
+    });
+
+    test('When the subscriber already cancelled and the commitment is ending, then the dialog says when the subscription ends and still offers to end the commitment early', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {
+        commitment: COMMITMENT_ENDING_ON_30_SEP_2027,
+        scheduledCancellation: true,
+      });
+      renderSection();
+      await openChangePlanDialog();
+
+      expect(
+        await screen.findByText(dialogText('commitmentEndingWithFee', { endDate: '30 Sep 2027', fee: '$89.91' })),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(dialogText('scheduledCancellation'))).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: dialogText('endCommitmentEarly') }));
+
+      expect(screen.getByText('Cancel subscription dialog')).toBeInTheDocument();
+    });
+
+    test('When the subscriber already cancelled and the commitment is in its last month, then the dialog only says when the subscription ends', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {
+        commitment: { ...COMMITMENT_ENDING_ON_30_SEP_2027, remainingMonths: 1, earlyCancellationFee: undefined },
+        scheduledCancellation: true,
+      });
+      renderSection();
+
+      await openChangePlanDialog();
+
+      expect(await screen.findByText(dialogText('commitmentEnding', { endDate: '30 Sep 2027' }))).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: dialogText('endCommitmentEarly') })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: dialogText('cancelSubscription') })).not.toBeInTheDocument();
+    });
+
+    test('When the subscriber is in the first month of the commitment, then they can change plan as any subscriber', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {
+        commitment: { ...COMMITMENT_ENDING_ON_30_SEP_2027, remainingMonths: 12, isElegibleForCancellation: true },
+      });
+      renderSection();
+      await openChangePlanDialog();
+
+      fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+
+      expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
+      expect(screen.queryByRole('button', { name: dialogText('cancelSubscription') })).not.toBeInTheDocument();
+    });
   });
 });
