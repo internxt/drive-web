@@ -625,7 +625,9 @@
               "titleCurrent": "Текущий",
               "titleNew": "Новый",
               "year": "год",
+              "years": "{{count}} года",
               "month": "месяц",
+              "commitment": "обязательство на 12 месяцев",
               "free": "бесплатно"
             },
             "options": {

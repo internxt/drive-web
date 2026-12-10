@@ -625,7 +625,9 @@
               "titleCurrent": "Actuel",
               "titleNew": "Nouveau",
               "year": "année",
+              "years": "{{count}} ans",
               "month": "mois",
+              "commitment": "engagement de 12 mois",
               "free": "Gratuit"
             },
             "options": {

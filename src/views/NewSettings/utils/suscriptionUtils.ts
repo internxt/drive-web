@@ -1,27 +1,7 @@
-import { StoragePlan, UserSubscription, UserType } from '@internxt/sdk/dist/drive/payments/types/types';
+import { UserSubscription, UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import dateService from 'services/date.service';
-import { t } from 'i18next';
-import moneyService from 'views/Checkout/services/currency.service';
-import { RenewalPeriod } from 'views/Checkout/types';
 import { PlanState } from 'app/store/slices/plan';
-
-const formatPlanPaymentInterval = (storagePlan: StoragePlan | null) => {
-  if (storagePlan) {
-    const isAnnuallyPaymentInterval = storagePlan.paymentInterval === RenewalPeriod.Annually;
-    const price = isAnnuallyPaymentInterval ? storagePlan.price : storagePlan.monthlyPrice;
-    const renewalPeriod = isAnnuallyPaymentInterval ? 'year' : 'month';
-    const priceTruncated = Math.trunc(price * 100) / 100;
-
-    return (
-      `${priceTruncated} ` +
-      moneyService.getCurrencySymbol(storagePlan.currency) +
-      '/' +
-      t(`views.account.tabs.billing.cancelSubscriptionModal.infoBox.${renewalPeriod}`)
-    );
-  } else {
-    return t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.free');
-  }
-};
+import { getPlanInfo as formatPlanPaymentInterval } from './planUtils';
 
 const getSubscriptionData = ({
   userSubscription,

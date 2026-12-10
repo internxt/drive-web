@@ -646,7 +646,9 @@
               "titleCurrent": "當前",
               "titleNew": "新的",
               "year": "年",
+              "years": "{{count}}年",
               "month": "月",
+              "commitment": "12個月承諾期",
               "free": "免費"
             },
             "options": {
