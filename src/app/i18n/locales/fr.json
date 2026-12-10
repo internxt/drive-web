@@ -237,6 +237,7 @@
       "lifetime": "À vie",
       "lifetimeDescription": "Paiement unique",
       "perMonth": "{{price}}/mois",
+      "currentPlan": "Forfait actuel",
       "lifetimeBlocked": "Les forfaits à vie seront disponibles lorsque vous pourrez résilier votre abonnement : à la fin de l'engagement de 12 mois ou après avoir payé les frais de résiliation anticipée."
     },
     "productCard": {
@@ -1926,6 +1927,20 @@
         "fromPerMonth": "À partir de {{price}}/mois",
         "oneTimePayment": "{{price}} en paiement unique",
         "loadError": "Impossible de charger les forfaits. Veuillez réessayer plus tard.",
+        "changePlanDialog": {
+          "title": "Passer à {{plan}}",
+          "scheduledCancellation": "Une résiliation est programmée pour votre abonnement. Si vous changez de forfait, il restera actif.",
+          "commitment": "Ce forfait comporte un engagement de 12 mois. Après ses 30 premiers jours, vous ne pourrez ni le changer ni le résilier avant la fin des 12 mois, sauf en payant les frais de résiliation anticipée.",
+          "lifetime": "Si vous achetez le forfait à vie, votre abonnement sera résilié immédiatement et le temps restant ne sera pas remboursé.",
+          "storageExceeded": "Vous utilisez {{usage}}, plus que les {{capacity}} inclus dans ce forfait.",
+          "unavailable": "Nous n'avons pas pu charger les prix de ce forfait. Veuillez réessayer plus tard.",
+          "cancel": "Annuler",
+          "changePlan": "Changer de forfait",
+          "payToday": "Payer {{price}} aujourd'hui",
+          "continueToCheckout": "Continuer vers le paiement",
+          "success": "Votre forfait a été mis à jour",
+          "error": "Nous n'avons pas pu changer votre forfait. Veuillez réessayer plus tard."
+        },
         "freeForever": "Gratuit à vie",
         "billedAnnually": "/mois facturé annuellement",
         "month": "Mois",

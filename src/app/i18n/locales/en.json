@@ -256,6 +256,7 @@
       "lifetime": "Lifetime",
       "lifetimeDescription": "One-time payment",
       "perMonth": "{{price}}/month",
+      "currentPlan": "Current plan",
       "lifetimeBlocked": "Lifetime plans become available once your subscription can be cancelled: when its 12-month commitment ends or after paying the early cancellation fee."
     },
     "productCard": {
@@ -1944,6 +1945,20 @@
         "fromPerMonth": "From {{price}}/month",
         "oneTimePayment": "{{price}} one-time payment",
         "loadError": "We couldn't load the plans. Please try again later.",
+        "changePlanDialog": {
+          "title": "Change to {{plan}}",
+          "scheduledCancellation": "Your subscription is set to be cancelled. Changing your plan will keep it active.",
+          "commitment": "This plan has a 12-month commitment. After its first 30 days, you won't be able to change or cancel it until the 12 months end, unless you pay the early cancellation fee.",
+          "lifetime": "If you buy the lifetime plan, your subscription will be cancelled right away and the time left on it won't be refunded.",
+          "storageExceeded": "You're using {{usage}}, more than the {{capacity}} this plan includes.",
+          "unavailable": "We couldn't load the prices of this plan. Please try again later.",
+          "cancel": "Cancel",
+          "changePlan": "Change plan",
+          "payToday": "Pay {{price}} today",
+          "continueToCheckout": "Continue to checkout",
+          "success": "Your plan has been updated",
+          "error": "We couldn't change your plan. Please try again later."
+        },
         "freeForever": "Free forever",
         "billedAnnually": "/mo billed annually",
         "month": "Month",

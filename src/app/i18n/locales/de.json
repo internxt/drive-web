@@ -235,6 +235,7 @@
       "lifetime": "Lebenslang",
       "lifetimeDescription": "Einmalzahlung",
       "perMonth": "{{price}}/Monat",
+      "currentPlan": "Aktueller Tarif",
       "lifetimeBlocked": "Lebenslange Pläne sind verfügbar, sobald du dein Abo kündigen kannst: nach Ablauf der 12-monatigen Mindestlaufzeit oder nach Zahlung der Gebühr für die vorzeitige Kündigung."
     },
     "productCard": {
@@ -1920,6 +1921,20 @@
         "fromPerMonth": "Ab {{price}}/Monat",
         "oneTimePayment": "{{price}} Einmalzahlung",
         "loadError": "Die Tarife konnten nicht geladen werden. Bitte versuche es später erneut.",
+        "changePlanDialog": {
+          "title": "Zu {{plan}} wechseln",
+          "scheduledCancellation": "Für dein Abonnement ist eine Kündigung geplant. Wenn du den Tarif wechselst, bleibt es aktiv.",
+          "commitment": "Dieser Tarif hat eine Mindestlaufzeit von 12 Monaten. Nach den ersten 30 Tagen kannst du ihn bis zum Ende der 12 Monate weder wechseln noch kündigen, außer du zahlst die Gebühr für die vorzeitige Kündigung.",
+          "lifetime": "Wenn du den Lifetime-Tarif kaufst, wird dein Abonnement sofort gekündigt und die verbleibende Zeit wird nicht erstattet.",
+          "storageExceeded": "Du nutzt {{usage}}, mehr als die {{capacity}}, die dieser Tarif enthält.",
+          "unavailable": "Wir konnten die Preise dieses Tarifs nicht laden. Bitte versuche es später erneut.",
+          "cancel": "Abbrechen",
+          "changePlan": "Tarif wechseln",
+          "payToday": "Heute {{price}} bezahlen",
+          "continueToCheckout": "Weiter zur Kasse",
+          "success": "Dein Tarif wurde aktualisiert",
+          "error": "Wir konnten deinen Tarif nicht wechseln. Bitte versuche es später erneut."
+        },
         "freeForever": "Für immer kostenlos",
         "billedAnnually": "/Monat jährlich abgerechnet",
         "month": "Monat",

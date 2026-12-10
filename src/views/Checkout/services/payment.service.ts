@@ -11,6 +11,7 @@ import {
 import { RedirectToCheckoutServerOptions, Source, Stripe, StripeError } from '@stripe/stripe-js';
 import { loadStripe } from '@stripe/stripe-js/pure';
 import { SdkFactory } from 'app/core/factory/sdk';
+import errorService from 'services/error.service';
 import envService from 'services/env.service';
 
 let stripe: Stripe;
@@ -105,11 +106,15 @@ const paymentService = {
     const updatedSubscription = await this.updateSubscriptionPrice({ priceId, coupon, userType });
 
     if (updatedSubscription.request3DSecure) {
-      const result = await stripe.confirmCardPayment(updatedSubscription.clientSecret);
-      if (result?.error?.message) {
-        onError(new Error(result.error.message));
-      } else {
+      const { error, paymentIntent } = await stripe.handleNextAction({
+        clientSecret: updatedSubscription.clientSecret,
+      });
+      if (paymentIntent?.status === 'succeeded') {
         onSuccess();
+      } else {
+        const message = error?.message ?? paymentIntent?.last_payment_error?.message;
+        errorService.reportError({ message, type: error?.type, code: error?.code });
+        onError(new Error(message));
       }
     } else {
       onSuccess();
