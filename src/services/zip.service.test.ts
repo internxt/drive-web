@@ -97,6 +97,32 @@ describe('FlatFolderZip', () => {
     });
   });
 
+  describe('Aborting', () => {
+    test('when a zip without an abort controller is aborted, then closing it settles', async () => {
+      const zip = new FlatFolderZip('test-folder', {});
+      const settled = Symbol('settled');
+      const timeout = new Promise((resolve) => setTimeout(() => resolve('hung'), 500));
+
+      zip.abort();
+      const outcome = await Promise.race([zip.close().then(() => settled), timeout]);
+
+      expect(outcome).toBe(settled);
+    });
+  });
+
+  describe('Cancelling', () => {
+    test('when the download is cancelled through its abort controller, then files added afterwards are not zipped', () => {
+      const abortController = new AbortController();
+      const zip = new FlatFolderZip('test-folder', { abortController });
+      const zipAddFile = vi.spyOn(zip['zip'], 'addFile');
+
+      abortController.abort('Download cancelled');
+      zip.addFile('late.bin', new ReadableStream<Uint8Array>());
+
+      expect(zipAddFile).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Failing files', () => {
     test('when a file fails while the zip is being saved, then closing the zip fails with that error', async () => {
       const zip = new FlatFolderZip('test-folder', {});
