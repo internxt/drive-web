@@ -10,6 +10,8 @@ import { uiActions } from 'app/store/slices/ui';
 import AccountSection from './components/Sections/Account/Account/AccountSection';
 import BillingAccountSection from './components/Sections/Account/Billing/BillingAccountSection';
 import PlansSection from './components/Sections/Account/Plans/PlansSection';
+import ProductPlansSection from './components/Sections/Account/Plans/ProductPlansSection';
+import { PRODUCT_CATALOG_ENABLED } from 'views/Checkout/constants';
 import SecuritySection from './components/Sections/Account/Security/SecuritySection';
 import GeneralSection from './components/Sections/General/GeneralSection';
 import BillingWorkspaceSection from './components/Sections/Workspace/Billing/BillingWorkspaceSection';
@@ -103,9 +105,13 @@ const PreferencesDialog = (props: PreferencesDialogProps) => {
         {activeSection?.section === 'account' && activeSection?.subsection === 'account' && (
           <AccountSection changeSection={changeSection} onClosePreferences={onClosePreferences} />
         )}
-        {activeSection?.section === 'account' && activeSection?.subsection === 'plans' && (
-          <PlansSection changeSection={changeSection} onClosePreferences={onClosePreferences} />
-        )}
+        {activeSection?.section === 'account' &&
+          activeSection?.subsection === 'plans' &&
+          (PRODUCT_CATALOG_ENABLED ? (
+            <ProductPlansSection onClosePreferences={onClosePreferences} />
+          ) : (
+            <PlansSection changeSection={changeSection} onClosePreferences={onClosePreferences} />
+          ))}
         {activeSection?.section === 'account' && activeSection?.subsection === 'billing' && (
           <BillingAccountSection changeSection={changeSection} onClosePreferences={onClosePreferences} />
         )}

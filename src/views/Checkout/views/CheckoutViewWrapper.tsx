@@ -1,7 +1,7 @@
 import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import { Elements } from '@stripe/react-stripe-js';
 import { Stripe, StripeElements } from '@stripe/stripe-js';
-import { BaseSyntheticEvent, useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { BaseSyntheticEvent, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useCheckout } from 'views/Checkout/hooks/useCheckout';
 import { useSignUp } from 'views/Signup/hooks/useSignup';
@@ -15,7 +15,7 @@ import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import ChangePlanDialog from 'views/NewSettings/components/Sections/Account/Plans/components/ChangePlanDialog';
 import longNotificationsService from 'app/notifications/services/longNotification.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
-import { paymentService, checkoutService } from 'views/Checkout/services';
+import { paymentService, checkoutService, currencyService } from 'views/Checkout/services';
 import { RootState } from 'app/store';
 import { useAppDispatch, useAppSelector } from 'app/store/hooks';
 import { planThunks } from 'app/store/slices/plan';
@@ -30,8 +30,14 @@ import referralService from 'services/referral.service';
 import { useCheckoutQueryParams } from '../hooks/useCheckoutQueryParams';
 import { useInitializeCheckout } from '../hooks/useInitializeCheckout';
 import { useProducts } from '../hooks/useProducts';
+import { useProductBillingTerms } from '../hooks/useProductBillingTerms';
 import { useUserLocation } from 'hooks/useUserLocation';
-import { GCLID_COOKIE_LIFESPAN_DAYS, MILLISECONDS_PER_DAY, STATUS_CODE_ERROR } from '../constants';
+import {
+  GCLID_COOKIE_LIFESPAN_DAYS,
+  MILLISECONDS_PER_DAY,
+  PRODUCT_CATALOG_ENABLED,
+  STATUS_CODE_ERROR,
+} from '../constants';
 import { useBillingDetails } from '../hooks/useBillingDetails';
 import { usePromotionalCode } from '../hooks/usePromotionalCode';
 import { useAuthCheckout } from '../hooks/useAuthCheckout';
@@ -61,7 +67,8 @@ const CheckoutViewWrapper = () => {
     useCheckout(dispatchReducer);
 
   const {
-    planId,
+    planId: planIdParam,
+    productId: productIdParam,
     promotionCode,
     currency,
     paramMobileToken,
@@ -73,6 +80,9 @@ const CheckoutViewWrapper = () => {
   } = useCheckoutQueryParams();
   const { location: userLocationData } = useUserLocation();
 
+  const productId = PRODUCT_CATALOG_ENABLED ? productIdParam : null;
+  const [selectedTermPriceId, setSelectedTermPriceId] = useState<string>();
+
   const {
     couponError,
     promoCodeData,
@@ -81,20 +91,49 @@ const CheckoutViewWrapper = () => {
     removeCouponCode,
     fetchPromotionCode,
   } = usePromotionalCode({
-    priceId: planId,
+    priceId: productId ? (selectedTermPriceId ?? null) : planIdParam,
     promoCodeName: promotionCode,
   });
 
-  const { selectedPlan, fetchSelectedPlan } = useProducts({
+  const productCurrency = userLocationData
+    ? currencyService.getCurrencyForLocation(userLocationData.location, currency ?? undefined)
+    : undefined;
+  const {
+    defaultTerm,
+    selectedPlan: productSelectedPlan,
+    isProductUnavailable,
+  } = useProductBillingTerms({
+    productId,
+    currency: productCurrency,
+    country: userLocationData?.location,
+    promoCodeName: promoCodeData?.codeName,
+    isPromoCodeResolved: isInitialPromoCodeResolved,
+    selectedPriceId: selectedTermPriceId,
+    onCouponPricesError: (error) => onPromoCodeError(error, true),
+  });
+
+  useEffect(() => {
+    if (!selectedTermPriceId && defaultTerm) setSelectedTermPriceId(defaultTerm.priceId);
+  }, [defaultTerm]);
+
+  const { selectedPlan: pricePlan, fetchSelectedPlan } = useProducts({
     currency: currency ?? 'eur',
     translate,
-    planId,
+    planId: productId ? null : planIdParam,
     promotionCode: promoCodeData?.codeName ?? undefined,
     userLocation: userLocationData?.location,
     userAddress: userLocationData?.ip,
     country: userLocationData?.location,
     isPromoCodeResolved: isInitialPromoCodeResolved,
   });
+  const selectedPlan = productId ? productSelectedPlan : pricePlan;
+
+  useEffect(() => {
+    if (!isProductUnavailable) return;
+
+    notificationsService.show({ text: translate('checkout.error.invalidPlan'), type: ToastType.Warning });
+    navigationService.push(user ? AppView.Drive : AppView.Signup);
+  }, [isProductUnavailable]);
 
   const { isCheckoutReady, stripeElementsOptions, stripeSdk } = useInitializeCheckout({
     user,
@@ -175,7 +214,7 @@ const CheckoutViewWrapper = () => {
   }, [isAuthenticated, user]);
 
   useEffect(() => {
-    if (!selectedPlan?.price?.id || !selectedPlan?.price?.currency) {
+    if (productId || !selectedPlan?.price?.id || !selectedPlan?.price?.currency) {
       return;
     }
 
@@ -239,6 +278,8 @@ const CheckoutViewWrapper = () => {
     } catch (error) {
       onPromoCodeError(error);
     }
+
+    if (productId) return;
 
     try {
       await fetchSelectedPlan({
