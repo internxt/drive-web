@@ -24,7 +24,7 @@ interface UseProductBillingTermsProps {
   promoCodeName?: string;
   isPromoCodeResolved: boolean;
   selectedPriceId?: string;
-  onPricesRefreshError?: (error: unknown) => void;
+  onCouponPricesError?: (error: unknown) => void;
 }
 
 /**
@@ -32,8 +32,8 @@ interface UseProductBillingTermsProps {
  * - a lifetime user can only buy lifetime, which adds storage to what they already have;
  * - a subscriber still in their commitment period sees lifetime disabled until they can cancel.
  * The default term is the cheapest per month, the same price the plan cards show as "From".
- * If asking the prices again fails once they were shown (for example with a new coupon), the previous prices are kept
- * and `onPricesRefreshError` is called, so the caller can undo the change that asked for them.
+ * If asking the prices with a new coupon fails once prices were shown, the previous prices are kept and
+ * `onCouponPricesError` is called, so the caller can drop the coupon they do not include.
  */
 export const useProductBillingTerms = ({
   productId,
@@ -42,7 +42,7 @@ export const useProductBillingTerms = ({
   promoCodeName,
   isPromoCodeResolved,
   selectedPriceId,
-  onPricesRefreshError,
+  onCouponPricesError,
 }: UseProductBillingTermsProps) => {
   const [loadedPrices, setLoadedPrices] = useState<LoadedPrices>();
   const [hasFailedToLoad, setHasFailedToLoad] = useState(false);
@@ -64,7 +64,7 @@ export const useProductBillingTerms = ({
         if (!isLatestRequest) return;
         errorService.reportError(errorService.castError(error));
         if (hasLoadedPrices) {
-          onPricesRefreshError?.(error);
+          if (promoCodeName) onCouponPricesError?.(error);
           return;
         }
         setHasFailedToLoad(true);
