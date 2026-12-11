@@ -223,6 +223,22 @@
         "unknown": "Nous n'avons pas pu vérifier vos informations. Veuillez vérifier votre email et votre mot de passe, puis réessayer."
       }
     },
+    "billingTermSelector": {
+      "title": "Choisissez votre période de facturation",
+      "monthly": "Mensuel",
+      "monthlyDescription": "Facturé chaque mois",
+      "monthlyCommitmentDescription": "Facturé chaque mois, engagement de 12 mois",
+      "years_one": "{{count}} an",
+      "years_many": "{{count}} ans",
+      "years_other": "{{count}} ans",
+      "yearsDescription_one": "Facturé chaque année",
+      "yearsDescription_many": "Facturé tous les {{count}} ans",
+      "yearsDescription_other": "Facturé tous les {{count}} ans",
+      "lifetime": "À vie",
+      "lifetimeDescription": "Paiement unique",
+      "perMonth": "{{price}}/mois",
+      "lifetimeBlocked": "Les forfaits à vie seront disponibles lorsque vous pourrez résilier votre abonnement : à la fin de l'engagement de 12 mois ou après avoir payé les frais de résiliation anticipée."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "annuel",

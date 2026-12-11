@@ -244,6 +244,20 @@
         "unknown": "我們無法驗證您的資料。請確認您的電子郵件和密碼，然後再試一次。"
       }
     },
+    "billingTermSelector": {
+      "title": "選擇計費週期",
+      "monthly": "月繳",
+      "monthlyDescription": "每月計費",
+      "monthlyCommitmentDescription": "每月計費，綁約 12 個月",
+      "years_one": "{{count}} 年",
+      "years_other": "{{count}} 年",
+      "yearsDescription_one": "每年計費",
+      "yearsDescription_other": "每 {{count}} 年計費",
+      "lifetime": "終身",
+      "lifetimeDescription": "一次性付款",
+      "perMonth": "每月 {{price}}",
+      "lifetimeBlocked": "當您可以取消訂閱時（12 個月綁約期結束或支付提前解約費後），即可購買終身方案。"
+    },
     "productCard": {
       "renewalTitle": {
         "month": "每年",

@@ -99,6 +99,7 @@ const CheckoutViewWrapper = () => {
     ? currencyService.getCurrencyForLocation(userLocationData.location, currency ?? undefined)
     : undefined;
   const {
+    billingTerms,
     defaultTerm,
     selectedPlan: productSelectedPlan,
     isProductUnavailable,
@@ -528,6 +529,7 @@ const CheckoutViewWrapper = () => {
     onRemoveAppliedCouponCode: removeCouponCode,
     handleAuthMethodChange: setAuthMethod,
     onPostalCodeChanges,
+    onBillingTermSelected: productId ? setSelectedTermPriceId : undefined,
   };
 
   return (
@@ -561,6 +563,8 @@ const CheckoutViewWrapper = () => {
                 currentSelectedPlan: selectedPlan,
                 isPasswordlessSignUp,
                 pendingAccountSetupEmail,
+                billingTerms,
+                selectedTermPriceId: productSelectedPlan?.price.id,
               }}
               userAuthComponentRef={userAuthComponentRef}
               showCouponCode={!paramMobileToken}
