@@ -70,7 +70,7 @@ interface BillingTermsProps {
   promoCodeName?: string;
   isPromoCodeResolved: boolean;
   selectedPriceId?: string;
-  onPricesRefreshError?: (error: unknown) => void;
+  onCouponPricesError?: (error: unknown) => void;
 }
 
 const DEFAULT_PROPS: BillingTermsProps = {
@@ -300,14 +300,14 @@ describe('Billing terms of a product in the checkout', () => {
     test('When the prices cannot be loaded, then the product is unavailable and the error is reported', async () => {
       vi.spyOn(checkoutService, 'getProductPrices').mockRejectedValue(new Error('Not found'));
       const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
-      const onPricesRefreshError = vi.fn();
+      const onCouponPricesError = vi.fn();
 
-      const { result } = renderTerms({ onPricesRefreshError });
+      const { result } = renderTerms({ onCouponPricesError });
 
       await waitFor(() => expect(result.current.isProductUnavailable).toBe(true));
       expect(result.current.selectedPlan).toBeUndefined();
       expect(reportErrorSpy).toHaveBeenCalled();
-      expect(onPricesRefreshError).not.toHaveBeenCalled();
+      expect(onCouponPricesError).not.toHaveBeenCalled();
     });
 
     test('When the product has no price that can be bought, then the product is unavailable', async () => {
@@ -326,16 +326,32 @@ describe('Billing terms of a product in the checkout', () => {
         .mockResolvedValueOnce(ESSENTIAL_PRICES)
         .mockRejectedValueOnce(refreshError);
       const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
-      const onPricesRefreshError = vi.fn();
-      const { result, rerender } = renderTerms({ onPricesRefreshError });
+      const onCouponPricesError = vi.fn();
+      const { result, rerender } = renderTerms({ onCouponPricesError });
       await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
 
-      rerender({ ...DEFAULT_PROPS, onPricesRefreshError, promoCodeName: 'DISCOUNT20' });
+      rerender({ ...DEFAULT_PROPS, onCouponPricesError, promoCodeName: 'DISCOUNT20' });
 
-      await waitFor(() => expect(onPricesRefreshError).toHaveBeenCalledWith(refreshError));
+      await waitFor(() => expect(onCouponPricesError).toHaveBeenCalledWith(refreshError));
       expect(reportErrorSpy).toHaveBeenCalled();
       expect(result.current.isProductUnavailable).toBe(false);
       expect(result.current.selectedPlan?.price.id).toBe('price_3_years');
+    });
+
+    test('When the plan is already shown and asking the prices without a coupon fails, then the caller is not told to drop a coupon', async () => {
+      vi.spyOn(checkoutService, 'getProductPrices')
+        .mockResolvedValueOnce(ESSENTIAL_PRICES_WITH_COUPON)
+        .mockRejectedValueOnce(new Error('Network error'));
+      const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
+      const onCouponPricesError = vi.fn();
+      const { result, rerender } = renderTerms({ onCouponPricesError, promoCodeName: 'DISCOUNT20' });
+      await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
+
+      rerender({ ...DEFAULT_PROPS, onCouponPricesError, promoCodeName: undefined });
+
+      await waitFor(() => expect(reportErrorSpy).toHaveBeenCalled());
+      expect(onCouponPricesError).not.toHaveBeenCalled();
+      expect(result.current.isProductUnavailable).toBe(false);
     });
   });
 });

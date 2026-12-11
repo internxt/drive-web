@@ -109,7 +109,7 @@ const CheckoutViewWrapper = () => {
     promoCodeName: promoCodeData?.codeName,
     isPromoCodeResolved: isInitialPromoCodeResolved,
     selectedPriceId: selectedTermPriceId,
-    onPricesRefreshError: (error) => onPromoCodeError(error, true),
+    onCouponPricesError: (error) => onPromoCodeError(error, true),
   });
 
   useEffect(() => {
