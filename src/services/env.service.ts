@@ -51,6 +51,7 @@ const variableList = {
   cdpDataPlane: 'REACT_APP_CDP_DATA_PLANE',
   vpnId: 'REACT_APP_VPN_ID',
   impactApiUrl: 'REACT_APP_IMPACT_API',
+  postbackUrlS42mf2: 'REACT_APP_POSTBACK_URL_S42MF2',
   dontRedirect: 'REACT_APP_DONT_REDIRECT',
   celloProductId: 'REACT_APP_CELLO_PRODUCT_ID',
   celloAssetsUrl: 'REACT_APP_CELLO_ASSETS_URL',

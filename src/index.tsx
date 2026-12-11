@@ -24,6 +24,7 @@ import { DialogManagerProvider } from 'app/contexts/dialog-manager/ActionDialogM
 import envService from 'services/env.service';
 import errorService from 'services/error.service';
 import { configureAnalytics } from '@internxt/analytics';
+import { getPostbackPartners } from 'app/analytics/postbackPartners';
 import { enforceCanonicalDriveDomain } from 'utils/canonicalDomain.utils';
 import { initializeServiceWorkers } from 'utils/initializeServiceWorkers.utils';
 import encryptedStorageService from 'services/encrypted-storage.service';
@@ -78,6 +79,7 @@ async function bootstrap() {
     recaptchaV3Key: envService.getVariable('recaptchaV3'),
     gaId: envService.getVariable('gaId'),
     gaConversionTag: envService.getVariable('gaConversionTag'),
+    postbackPartners: getPostbackPartners(),
     onError: (error) => errorService.reportError(errorService.castError(error)),
   });
 
