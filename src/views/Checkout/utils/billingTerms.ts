@@ -1,7 +1,7 @@
 import { PriceWithTax, ProductPrice, ProductPriceWithTaxes } from '@internxt/sdk/dist/payments/types';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 
-export interface CheckoutTerm {
+export interface BillingTerm {
   priceId: string;
   interval: 'month' | 'year' | 'lifetime';
   intervalCount: number;
@@ -16,7 +16,7 @@ const MONTHS_PER_INTERVAL = { month: 1, year: 12 };
 
 export const isLifetimePrice = (price: ProductPrice) => price.type === 'one_time' && price.interval === 'lifetime';
 
-export const toCheckoutTerm = (price: ProductPrice, isLifetimeBlocked: boolean): CheckoutTerm | undefined => {
+export const toBillingTerm = (price: ProductPrice, isLifetimeBlocked: boolean): BillingTerm | undefined => {
   if (price.amount === undefined) return undefined;
 
   if (isLifetimePrice(price)) {
@@ -46,19 +46,19 @@ export const toCheckoutTerm = (price: ProductPrice, isLifetimeBlocked: boolean):
   };
 };
 
-export const getCheapestMonthlyTerm = (terms: CheckoutTerm[]) =>
-  terms.reduce<CheckoutTerm | undefined>((cheapest, term) => {
+export const getCheapestMonthlyBillingTerm = (terms: BillingTerm[]) =>
+  terms.reduce<BillingTerm | undefined>((cheapest, term) => {
     if (term.monthlyAmount === undefined) return cheapest;
     if (cheapest?.monthlyAmount === undefined || term.monthlyAmount < cheapest.monthlyAmount) return term;
     return cheapest;
   }, undefined);
 
-export const getTermLengthInMonths = (term: CheckoutTerm) =>
+export const getBillingTermLengthInMonths = (term: BillingTerm) =>
   term.interval === 'lifetime' ? Infinity : MONTHS_PER_INTERVAL[term.interval] * term.intervalCount;
 
 const toCents = (amount: number) => Math.round(amount * 100);
 
-export const toPriceWithTax = (price: ProductPriceWithTaxes, term: CheckoutTerm): PriceWithTax => {
+export const toPriceWithTax = (price: ProductPriceWithTaxes, term: BillingTerm): PriceWithTax => {
   const amountWithTax = price.amountWithTax ?? term.amount;
 
   return {

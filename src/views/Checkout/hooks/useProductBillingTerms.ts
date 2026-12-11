@@ -4,11 +4,11 @@ import { useAppSelector } from 'app/store/hooks';
 import errorService from 'services/error.service';
 import { checkoutService } from '../services';
 import {
-  CheckoutTerm,
-  getCheapestMonthlyTerm,
-  getTermLengthInMonths,
+  BillingTerm,
+  getCheapestMonthlyBillingTerm,
+  getBillingTermLengthInMonths,
   isLifetimePrice,
-  toCheckoutTerm,
+  toBillingTerm,
   toPriceWithTax,
 } from '../utils';
 
@@ -17,7 +17,7 @@ interface LoadedPrices {
   prices: ProductPriceWithTaxes[];
 }
 
-interface UseProductTermsProps {
+interface UseProductBillingTermsProps {
   productId: string | null;
   currency?: string;
   country?: string;
@@ -32,14 +32,14 @@ interface UseProductTermsProps {
  * - a subscriber still in their commitment period sees lifetime disabled until they can cancel.
  * The default term is the cheapest per month, the same price the plan cards show as "From".
  */
-export const useProductTerms = ({
+export const useProductBillingTerms = ({
   productId,
   currency,
   country,
   promoCodeName,
   isPromoCodeResolved,
   selectedPriceId,
-}: UseProductTermsProps) => {
+}: UseProductBillingTermsProps) => {
   const [loadedPrices, setLoadedPrices] = useState<LoadedPrices>();
   const [hasFailedToLoad, setHasFailedToLoad] = useState(false);
   const [hasOfferedPlan, setHasOfferedPlan] = useState(false);
@@ -66,7 +66,7 @@ export const useProductTerms = ({
     };
   }, [productId, currency, country, promoCodeName]);
 
-  const productTerms = useMemo(() => {
+  const billingTerms = useMemo(() => {
     if (!loadedPrices) return undefined;
 
     const isLifetimeUser = subscription?.type === 'lifetime';
@@ -75,13 +75,13 @@ export const useProductTerms = ({
 
     return loadedPrices.prices
       .filter((price) => !isLifetimeUser || isLifetimePrice(price))
-      .map((price) => toCheckoutTerm(price, hasActiveCommitment))
-      .filter((term): term is CheckoutTerm => term !== undefined)
-      .sort((a, b) => getTermLengthInMonths(a) - getTermLengthInMonths(b));
+      .map((price) => toBillingTerm(price, hasActiveCommitment))
+      .filter((term): term is BillingTerm => term !== undefined)
+      .sort((a, b) => getBillingTermLengthInMonths(a) - getBillingTermLengthInMonths(b));
   }, [loadedPrices, subscription, commitment]);
 
-  const purchasableTerms = productTerms?.filter((term) => !term.isDisabled) ?? [];
-  const defaultTerm = getCheapestMonthlyTerm(purchasableTerms) ?? purchasableTerms[0];
+  const purchasableTerms = billingTerms?.filter((term) => !term.isDisabled) ?? [];
+  const defaultTerm = getCheapestMonthlyBillingTerm(purchasableTerms) ?? purchasableTerms[0];
   const selectedTerm = purchasableTerms.find((term) => term.priceId === selectedPriceId) ?? defaultTerm;
 
   const arePricesForCurrentCoupon = loadedPrices?.promoCodeName === promoCodeName;
@@ -98,5 +98,5 @@ export const useProductTerms = ({
 
   const isProductUnavailable = loadedPrices ? purchasableTerms.length === 0 : hasFailedToLoad;
 
-  return { productTerms, defaultTerm, selectedPlan, isProductUnavailable };
+  return { billingTerms, defaultTerm, selectedPlan, isProductUnavailable };
 };

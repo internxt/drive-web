@@ -30,7 +30,7 @@ import referralService from 'services/referral.service';
 import { useCheckoutQueryParams } from '../hooks/useCheckoutQueryParams';
 import { useInitializeCheckout } from '../hooks/useInitializeCheckout';
 import { useProducts } from '../hooks/useProducts';
-import { useProductTerms } from '../hooks/useProductTerms';
+import { useProductBillingTerms } from '../hooks/useProductBillingTerms';
 import { useUserLocation } from 'hooks/useUserLocation';
 import {
   GCLID_COOKIE_LIFESPAN_DAYS,
@@ -102,7 +102,7 @@ const CheckoutViewWrapper = () => {
     defaultTerm,
     selectedPlan: productSelectedPlan,
     isProductUnavailable,
-  } = useProductTerms({
+  } = useProductBillingTerms({
     productId,
     currency: productCurrency,
     country: userLocationData?.location,
