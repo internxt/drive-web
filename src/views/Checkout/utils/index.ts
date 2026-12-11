@@ -4,8 +4,8 @@ export { getPlanTitle } from './getPlanTitle';
 export {
   getBillingTermLengthInMonths,
   getCheapestMonthlyBillingTerm,
-  getTermDescription,
-  getTermLabel,
+  getBillingTermDescription,
+  getBillingTermLabel,
   isLifetimePrice,
   toBillingTerm,
   toPriceWithTax,

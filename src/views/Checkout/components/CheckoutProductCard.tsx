@@ -8,7 +8,7 @@ import { Button } from '@internxt/ui';
 import { formatPrice } from '../utils/formatPrice';
 import { getProductAmount } from '../utils/getProductAmount';
 import { getPlanTitle } from '../utils/getPlanTitle';
-import { BillingTerm, getTermDescription, getTermLabel } from '../utils';
+import { BillingTerm, getBillingTermDescription, getBillingTermLabel } from '../utils';
 import GuaranteeDarkDays from 'assets/icons/checkout/guarantee-dark.svg?react';
 import GuaranteeWhiteDays from 'assets/icons/checkout/guarantee-white.svg?react';
 import { bytesToString } from 'app/drive/services/size.service';
@@ -74,10 +74,10 @@ export const CheckoutProductCard = ({
 
   const productLabel = getPlanTitle(priceData.planName, bytes, translate);
   const renewalTitle = selectedTerm
-    ? getTermLabel(selectedTerm, translate)
+    ? getBillingTermLabel(selectedTerm, translate)
     : translate(`checkout.productCard.renewalTitle.${priceData.interval}`);
   const billedText = selectedTerm
-    ? getTermDescription(selectedTerm, translate)
+    ? getBillingTermDescription(selectedTerm, translate)
     : translate(`checkout.productCard.billed.${priceData.interval}`);
 
   return (

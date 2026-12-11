@@ -223,7 +223,7 @@
         "unknown": "Nous n'avons pas pu vérifier vos informations. Veuillez vérifier votre email et votre mot de passe, puis réessayer."
       }
     },
-    "termSelector": {
+    "billingTermSelector": {
       "title": "Choisissez votre période de facturation",
       "monthly": "Mensuel",
       "monthlyDescription": "Facturé chaque mois",

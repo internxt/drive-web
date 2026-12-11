@@ -83,20 +83,20 @@ export const toPriceWithTax = (price: ProductPriceWithTaxes, term: BillingTerm):
   };
 };
 
-export const getTermLabel = (term: BillingTerm, translate: Translate) => {
-  if (term.interval === 'lifetime') return translate('checkout.termSelector.lifetime');
-  if (term.interval === 'month') return translate('checkout.termSelector.monthly');
-  return translate('checkout.termSelector.years', { count: term.intervalCount });
+export const getBillingTermLabel = (term: BillingTerm, translate: Translate) => {
+  if (term.interval === 'lifetime') return translate('checkout.billingTermSelector.lifetime');
+  if (term.interval === 'month') return translate('checkout.billingTermSelector.monthly');
+  return translate('checkout.billingTermSelector.years', { count: term.intervalCount });
 };
 
-export const getTermDescription = (term: BillingTerm, translate: Translate) => {
-  if (term.interval === 'lifetime') return translate('checkout.termSelector.lifetimeDescription');
+export const getBillingTermDescription = (term: BillingTerm, translate: Translate) => {
+  if (term.interval === 'lifetime') return translate('checkout.billingTermSelector.lifetimeDescription');
   if (term.interval === 'month') {
     return translate(
       term.hasCommitment
-        ? 'checkout.termSelector.monthlyCommitmentDescription'
-        : 'checkout.termSelector.monthlyDescription',
+        ? 'checkout.billingTermSelector.monthlyCommitmentDescription'
+        : 'checkout.billingTermSelector.monthlyDescription',
     );
   }
-  return translate('checkout.termSelector.yearsDescription', { count: term.intervalCount });
+  return translate('checkout.billingTermSelector.yearsDescription', { count: term.intervalCount });
 };

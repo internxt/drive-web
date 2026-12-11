@@ -1,16 +1,20 @@
 import { useId } from 'react';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
-import { BillingTerm, getTermDescription, getTermLabel } from '../utils';
+import { BillingTerm, getBillingTermDescription, getBillingTermLabel } from '../utils';
 import { Currency } from '../types';
 import { formatPrice } from '../utils/formatPrice';
 
-interface CheckoutTermSelectorProps {
+interface CheckoutBillingTermSelectorProps {
   terms: BillingTerm[];
   selectedPriceId?: string;
-  onTermSelected: (priceId: string) => void;
+  onBillingTermSelected: (priceId: string) => void;
 }
 
-export const CheckoutTermSelector = ({ terms, selectedPriceId, onTermSelected }: CheckoutTermSelectorProps) => {
+export const CheckoutBillingTermSelector = ({
+  terms,
+  selectedPriceId,
+  onBillingTermSelected,
+}: CheckoutBillingTermSelectorProps) => {
   const { translate } = useTranslationContext();
   const titleId = useId();
   const isLifetimeBlocked = terms.some((term) => term.isDisabled);
@@ -18,7 +22,7 @@ export const CheckoutTermSelector = ({ terms, selectedPriceId, onTermSelected }:
   return (
     <div className="flex w-full flex-col space-y-3 rounded-2xl border border-gray-10 bg-surface p-5">
       <p id={titleId} className="text-lg font-semibold text-gray-100">
-        {translate('checkout.termSelector.title')}
+        {translate('checkout.billingTermSelector.title')}
       </p>
       <div role="radiogroup" aria-labelledby={titleId} className="flex flex-col space-y-2">
         {terms.map((term) => {
@@ -33,14 +37,14 @@ export const CheckoutTermSelector = ({ terms, selectedPriceId, onTermSelected }:
               role="radio"
               aria-checked={isSelected}
               disabled={term.isDisabled}
-              onClick={() => onTermSelected(term.priceId)}
+              onClick={() => onBillingTermSelected(term.priceId)}
               className={`flex w-full flex-row items-center justify-between rounded-xl border-2 p-4 text-left ${
                 isSelected ? 'border-primary bg-primary/3 dark:bg-primary/10' : 'border-gray-10 hover:bg-highlight/5'
               } disabled:cursor-not-allowed disabled:opacity-50`}
             >
               <div className="flex flex-col">
-                <span className="font-medium text-gray-100">{getTermLabel(term, translate)}</span>
-                <span className="text-sm text-gray-60">{getTermDescription(term, translate)}</span>
+                <span className="font-medium text-gray-100">{getBillingTermLabel(term, translate)}</span>
+                <span className="text-sm text-gray-60">{getBillingTermDescription(term, translate)}</span>
               </div>
               <div className="flex flex-col items-end">
                 <span className="font-semibold text-gray-100">
@@ -49,7 +53,7 @@ export const CheckoutTermSelector = ({ terms, selectedPriceId, onTermSelected }:
                 </span>
                 {showMonthlyAmount && (
                   <span className="text-sm text-gray-60">
-                    {translate('checkout.termSelector.perMonth', {
+                    {translate('checkout.billingTermSelector.perMonth', {
                       price: `${currencySymbol}${formatPrice(term.monthlyAmount as number)}`,
                     })}
                   </span>
@@ -60,7 +64,7 @@ export const CheckoutTermSelector = ({ terms, selectedPriceId, onTermSelected }:
         })}
       </div>
       {isLifetimeBlocked && (
-        <p className="text-sm text-gray-60">{translate('checkout.termSelector.lifetimeBlocked')}</p>
+        <p className="text-sm text-gray-60">{translate('checkout.billingTermSelector.lifetimeBlocked')}</p>
       )}
     </div>
   );

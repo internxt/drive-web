@@ -529,7 +529,7 @@ const CheckoutViewWrapper = () => {
     onRemoveAppliedCouponCode: removeCouponCode,
     handleAuthMethodChange: setAuthMethod,
     onPostalCodeChanges,
-    onTermSelected: productId ? setSelectedTermPriceId : undefined,
+    onBillingTermSelected: productId ? setSelectedTermPriceId : undefined,
   };
 
   return (

@@ -6,7 +6,7 @@ import { IFormValues } from 'app/core/types';
 import { LegacyRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckoutProductCard } from '../components/CheckoutProductCard';
-import { CheckoutTermSelector } from '../components/CheckoutTermSelector';
+import { CheckoutBillingTermSelector } from '../components/CheckoutBillingTermSelector';
 import { BillingTerm } from '../utils';
 import { CheckoutUserAuth } from '../components/CheckoutUserAuth';
 import { HeaderComponent } from '../components/Header';
@@ -136,11 +136,11 @@ const CheckoutView = ({
               </div>
             </div>
             <div className="flex w-full max-w-xl flex-col gap-5 pb-10 lg:sticky lg:max-w-lg">
-              {billingTerms && checkoutViewManager.onTermSelected && (
-                <CheckoutTermSelector
+              {billingTerms && checkoutViewManager.onBillingTermSelected && (
+                <CheckoutBillingTermSelector
                   terms={billingTerms}
                   selectedPriceId={selectedTermPriceId}
-                  onTermSelected={checkoutViewManager.onTermSelected}
+                  onBillingTermSelected={checkoutViewManager.onBillingTermSelected}
                 />
               )}
               <CheckoutProductCard
