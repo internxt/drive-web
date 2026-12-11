@@ -7,7 +7,6 @@ import { clearPaymentStorage } from 'services/storage-keys';
 import { Translate } from 'app/i18n/types';
 import { LocalStorageItem } from 'app/core/types';
 import { PurchaseBuyer, sendPurchaseEvents as sendAnalyticsPurchaseEvents } from '@internxt/analytics';
-import { sendPurchasePostback } from './partnerPostback.service';
 
 const hasStripeReportedPaymentFailed = async (): Promise<boolean> => {
   const params = new URLSearchParams(globalThis.location.search);
@@ -55,10 +54,6 @@ const sendPurchaseEvents = async (): Promise<void> => {
 
   const buyer = await getPurchaseBuyer();
   await sendAnalyticsPurchaseEvents(buyer);
-
-  if (buyer) {
-    await sendPurchasePostback();
-  }
 };
 
 export const trackCheckoutCompleted = async (translate: Translate): Promise<void> => {

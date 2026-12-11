@@ -24,8 +24,7 @@ import { CheckoutViewManager, UserInfoProps } from '../types/checkout.types';
 import CheckoutView from './CheckoutView';
 import { useUserPayment } from 'views/Checkout/hooks/useUserPayment';
 import { generateCaptchaToken } from 'utils/generateCaptchaToken';
-import { gaService, handleImpactDTCCheckout, metaService } from '@internxt/analytics';
-import { capturePostbackPartner } from 'app/analytics/partnerPostback.service';
+import { capturePostbackPartner, gaService, handleImpactDTCCheckout, metaService } from '@internxt/analytics';
 import referralService from 'services/referral.service';
 import { useCheckoutQueryParams } from '../hooks/useCheckoutQueryParams';
 import { useInitializeCheckout } from '../hooks/useInitializeCheckout';
@@ -70,6 +69,7 @@ const CheckoutViewWrapper = () => {
     utmMedium,
     utmSource,
     affiliateClickId,
+    subId,
   } = useCheckoutQueryParams();
   const { location: userLocationData } = useUserLocation();
 
@@ -164,7 +164,7 @@ const CheckoutViewWrapper = () => {
     if (irclickid) {
       handleImpactDTCCheckout({ irclickid, utmMedium });
     }
-    capturePostbackPartner(utmSource, affiliateClickId);
+    capturePostbackPartner(utmSource, affiliateClickId, subId);
     referralService.captureUcc();
   }, []);
 

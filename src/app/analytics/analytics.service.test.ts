@@ -5,14 +5,12 @@ import { trackCheckoutCompleted } from './analytics.service';
 const mocks = vi.hoisted(() => ({
   localStorageGet: vi.fn(),
   localStorageRemoveItem: vi.fn(),
-  getCookie: vi.fn(),
   getUser: vi.fn(),
   sendPurchaseEvents: vi.fn(),
   isProduction: vi.fn(),
   notificationsShow: vi.fn(),
 }));
 
-vi.mock('./utils', () => ({ getCookie: mocks.getCookie }));
 vi.mock('services/local-storage.service', () => ({
   default: { get: mocks.localStorageGet, removeItem: mocks.localStorageRemoveItem },
 }));
@@ -27,8 +25,6 @@ vi.mock('app/notifications/services/notifications.service', () => ({
 }));
 vi.mock('views/Checkout/services', () => ({ paymentService: { getStripe: vi.fn() } }));
 
-const COLLABORATOR_UTM_SOURCE = 'S42MF2';
-const COLLABORATOR_CLICK_ID = 'click_123';
 const LOGGED_IN_BUYER = { uuid: 'user_123', email: 'buyer@internxt.com' };
 const translate = (key: string) => key;
 
@@ -44,43 +40,24 @@ const givenStoredData = (data: Partial<Record<string, string>>) => {
   mocks.localStorageGet.mockImplementation((key) => data[key] ?? null);
 };
 
-const givenPurchaseFrom = (utmSource: string | undefined) => {
-  const cookies: Partial<Record<string, string>> = {
-    postbackPartner: utmSource,
-    postbackClickId: COLLABORATOR_CLICK_ID,
-  };
-
-  mocks.getCookie.mockImplementation((name: string) => cookies[name]);
-};
-
 describe('Purchase tracking', () => {
-  let fetchMock: ReturnType<typeof vi.fn>;
-
   beforeEach(() => {
     mocks.isProduction.mockReturnValue(true);
     mocks.getUser.mockResolvedValue(LOGGED_IN_BUYER);
-    givenPurchaseFrom(COLLABORATOR_UTM_SOURCE);
+    mocks.sendPurchaseEvents.mockResolvedValue(undefined);
     givenStoredData(PURCHASE_DATA);
-    fetchMock = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('When a logged-in buyer comes from a collaborator with its own postback, then the postback is sent along with the usual trackers', async () => {
+  it('When a logged-in buyer completes the checkout, then the purchase is sent to the trackers with their account', async () => {
     await trackCheckoutCompleted(translate);
 
     expect(mocks.sendPurchaseEvents).toHaveBeenCalledExactlyOnceWith({
       id: LOGGED_IN_BUYER.uuid,
       email: LOGGED_IN_BUYER.email,
     });
-    expect(fetchMock).toHaveBeenCalledOnce();
-
-    const url = new URL(fetchMock.mock.calls[0][0] as string);
-    expect(url.host).toBe('www.p0stb4ck.com');
-    expect(url.searchParams.get('transaction_id')).toBe(COLLABORATOR_CLICK_ID);
-    expect(url.searchParams.get('amount')).toBe('180');
   });
 
-  it('When a buyer without an account comes from the collaborator, then the postback is sent for the purchase they just made', async () => {
+  it('When a buyer without an account completes the checkout, then the purchase is sent with the customer they just created', async () => {
     mocks.getUser.mockResolvedValue(undefined);
     givenStoredData({
       ...PURCHASE_DATA,
@@ -94,47 +71,26 @@ describe('Purchase tracking', () => {
       id: 'cus_123',
       email: 'new.buyer@internxt.com',
     });
-    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it('When a buyer clicked the collaborator link but paid with the coupon of another affiliate, then no postback is sent', async () => {
-    givenStoredData({ ...PURCHASE_DATA, [LocalStorageItem.CouponCode]: 'AFFIOFFER' });
-
-    await trackCheckoutCompleted(translate);
-
-    expect(mocks.sendPurchaseEvents).toHaveBeenCalledOnce();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('When the purchase comes from anywhere else, then the usual trackers are sent and no postback is sent', async () => {
-    givenPurchaseFrom(undefined);
-
-    await trackCheckoutCompleted(translate);
-
-    expect(mocks.sendPurchaseEvents).toHaveBeenCalledOnce();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('When there is no buyer to attribute the purchase to, then the trackers are told so and no postback is sent', async () => {
+  it('When there is no buyer to attribute the purchase to, then the trackers are told so', async () => {
     mocks.getUser.mockResolvedValue(undefined);
 
     await trackCheckoutCompleted(translate);
 
     expect(mocks.sendPurchaseEvents).toHaveBeenCalledExactlyOnceWith(null);
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('When tracking outside production, then nothing is sent to the collaborator', async () => {
+  it('When tracking outside production, then nothing is sent to the trackers', async () => {
     mocks.isProduction.mockReturnValue(false);
 
     await trackCheckoutCompleted(translate);
 
     expect(mocks.sendPurchaseEvents).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('When the collaborator endpoint fails, then the rest of the checkout is not affected', async () => {
-    fetchMock.mockRejectedValue(new Error('Network error'));
+  it('When the trackers fail, then the rest of the checkout is not affected', async () => {
+    mocks.sendPurchaseEvents.mockRejectedValue(new Error('Network error'));
 
     await expect(trackCheckoutCompleted(translate)).resolves.toBeUndefined();
     expect(mocks.notificationsShow).not.toHaveBeenCalled();
