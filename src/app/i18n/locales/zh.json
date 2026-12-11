@@ -1937,8 +1937,7 @@
         },
         "planFeaturesList": {
           "title": "套餐详情",
-          "comingSoon": "即将推出",
-          "1TB": {
+          "essential": {
             "title": "Essential (基础版)",
             "features": [
               "1TB 加密云存储空间",
@@ -1952,7 +1951,7 @@
               "杀毒软件"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium (高级版)",
             "features": [
               "2TB 加密云存储空间",
@@ -1970,10 +1969,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (旗舰版)",
             "features": [
-              "5TB 加密云存储空间",
+              "3TB 加密云存储空间",
               "30 天无风险试用",
               "后量子密码学",
               "零知识加密",
@@ -1987,9 +1986,10 @@
               "加密 VPN",
               "杀毒软件",
               "清理工具 (Cleaner)",
-              "会议 (Meet)"
-            ],
-            "comingSoonFeatures": ["邮件 (Mail)", "照片 (Photos)"]
+              "会议 (Meet)",
+              "邮件 (Mail)",
+              "照片 (Photos)"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

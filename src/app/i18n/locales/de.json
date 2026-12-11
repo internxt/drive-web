@@ -1913,8 +1913,7 @@
         },
         "planFeaturesList": {
           "title": "Plandetails",
-          "comingSoon": "Demnächst verfügbar",
-          "1TB": {
+          "essential": {
             "title": "Essential (Basis)",
             "features": [
               "1TB verschlüsselter Cloud-Speicher",
@@ -1928,7 +1927,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB verschlüsselter Cloud-Speicher",
@@ -1946,10 +1945,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (Ultimativ)",
             "features": [
-              "5TB verschlüsselter Cloud-Speicher",
+              "3TB verschlüsselter Cloud-Speicher",
               "30 Tage risikofrei testen",
               "Post-Quanten-Verschlüsselung",
               "Zero-Knowledge-Verschlüsselung",
@@ -1963,9 +1962,10 @@
               "Verschlüsseltes VPN",
               "Antivirus",
               "Cleaner (Bereinigungstool)",
-              "Meet (Videokonferenz)"
-            ],
-            "comingSoonFeatures": ["Mail", "Fotos"]
+              "Meet (Videokonferenz)",
+              "Mail",
+              "Fotos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

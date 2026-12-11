@@ -1917,8 +1917,7 @@
         },
         "planFeaturesList": {
           "title": "Détails du Plan",
-          "comingSoon": "Bientôt disponible",
-          "1TB": {
+          "essential": {
             "title": "Essential (Essentiel)",
             "features": [
               "1To de stockage cloud chiffré",
@@ -1932,7 +1931,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2To de stockage cloud chiffré",
@@ -1950,10 +1949,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (Ultime)",
             "features": [
-              "5To de stockage cloud chiffré",
+              "3To de stockage cloud chiffré",
               "Essayez sans risque pendant 30 jours",
               "Chiffrement Post-Quantique",
               "Chiffrement Zéro-Connaissance",
@@ -1967,9 +1966,10 @@
               "VPN Chiffré",
               "Antivirus",
               "Nettoyeur",
-              "Meet (Réunion)"
-            ],
-            "comingSoonFeatures": ["Mail", "Photos"]
+              "Meet (Réunion)",
+              "Mail",
+              "Photos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",

@@ -3,20 +3,18 @@ import RoleBadge from '../../../../Workspace/Members/components/RoleBadge';
 import { getPlan } from '../PlanCard';
 
 interface PlanSelectionCardProps {
+  planName?: string | null;
   capacity: string;
-  currency: string;
-  amount: string;
-  billing: string;
+  priceText: string;
   isSelected: boolean;
   onClick: () => void;
   isCurrentPlan?: boolean;
 }
 
 const PlanSelectionCard = ({
+  planName,
   capacity,
-  currency,
-  amount,
-  billing,
+  priceText,
   isSelected,
   onClick,
   isCurrentPlan,
@@ -26,8 +24,6 @@ const PlanSelectionCard = ({
   const isSelectedInsideBorderStyle = selectedValidation
     ? '!border-primary ring ring-primary/10 bg-primary/3 dark:bg-primary/10 dark:ring-primary/30'
     : '';
-
-  const displayText = `${amount} ${currency} ${billing}`;
 
   return (
     <div
@@ -41,14 +37,14 @@ const PlanSelectionCard = ({
       >
         <div className="flex w-full flex-col justify-between space-y-2">
           <div className="flex flex-row justify-between">
-            <RoleBadge roleText={getPlan(capacity)} role={'planType'} size={'small'} />
+            <RoleBadge roleText={getPlan(planName, capacity)} role={'planType'} size={'small'} />
             {isCurrentPlan && (
               <RoleBadge roleText={t('preferences.account.plans.current')} role={'current'} size={'small'} />
             )}
           </div>
           <span className="text-2xl font-medium leading-7 text-start text-gray-100">{capacity}</span>
         </div>
-        <span className=" text-base font-normal leading-5 text-start text-gray-60">{displayText}</span>
+        <span className=" text-base font-normal leading-5 text-start text-gray-60">{priceText}</span>
       </button>
     </div>
   );

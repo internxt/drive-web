@@ -7,6 +7,7 @@ import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 export type ChangePlanType = 'upgrade' | 'downgrade' | 'free' | 'manageBilling';
 
 interface PlanCardProps {
+  planName?: string | null;
   capacity: string;
   currency: string;
   price: string;
@@ -18,26 +19,15 @@ interface PlanCardProps {
   disableActionButton: boolean;
 }
 
-export const getPlan = (capacity) => {
-  const PLAN_TYPES = {
-    FREE: t('preferences.account.plans.types.free'),
-    ESSENTIAL: t('preferences.account.plans.types.essential'),
-    STANDARD: t('preferences.account.plans.types.standard'),
-    PRO: t('preferences.account.plans.types.pro'),
-    PREMIUM: t('preferences.account.plans.types.premium'),
-    ULTIMATE: t('preferences.account.plans.types.ultimate'),
-  };
+export const getPlan = (planName: string | null | undefined, capacity: string) => {
+  const planTitleKey = `preferences.account.plans.types.${planName}`;
+  const planTitle = t(planTitleKey);
 
-  const capacityToFeaturePath = {
-    '1TB': PLAN_TYPES.ESSENTIAL,
-    '2TB': PLAN_TYPES.PREMIUM,
-    '5TB': PLAN_TYPES.ULTIMATE,
-  };
-
-  return capacityToFeaturePath[capacity] || PLAN_TYPES.FREE;
+  return planTitle === planTitleKey ? capacity : planTitle;
 };
 
 const PlanCard = ({
+  planName,
   capacity,
   currency,
   price,
@@ -55,7 +45,7 @@ const PlanCard = ({
       <div className="flex flex-col space-y-3">
         <div>
           <div className="flex w-full flex-row justify-between">
-            <span className="text-2xl font-medium leading-7 text-gray-100">{getPlan(capacity)}</span>
+            <span className="text-2xl font-medium leading-7 text-gray-100">{getPlan(planName, capacity)}</span>
             {isCurrentPlan && (
               <RoleBadge roleText={t('preferences.account.plans.current')} role={'current'} size={'small'} />
             )}
@@ -73,7 +63,7 @@ const PlanCard = ({
         />
       </div>
       <Divider />
-      <PlanDetailsList planSpace={capacity} />
+      <PlanDetailsList planName={planName} capacity={capacity} />
     </div>
   );
 };
@@ -84,21 +74,18 @@ const Divider = () => (
   </div>
 );
 
-const PlanDetailsList = ({ planSpace }: { planSpace: string }) => {
+const PlanDetailsList = ({ planName, capacity }: { planName?: string | null; capacity: string }) => {
   const { translateList } = useTranslationContext();
-  const planType = 'planFeaturesList';
 
-  const specificFeatures = translateList(`preferences.account.plans.${planType}.${planSpace}.features`, {
+  const specificFeatures = translateList(`preferences.account.plans.planFeaturesList.${planName}.features`, {
     returnObjects: true,
   });
   const featureKeys = Array.isArray(specificFeatures)
     ? specificFeatures
     : translateList('preferences.account.plans.planFeaturesList.default.features', {
-        bytes: planSpace,
+        bytes: capacity,
         returnObjects: true,
       });
-
-  const comingSoonFeatureKeys = translateList(`preferences.account.plans.${planType}.${planSpace}.comingSoonFeatures`);
 
   return (
     <div className="flex flex-col space-y-2">
@@ -114,22 +101,6 @@ const PlanDetailsList = ({ planSpace }: { planSpace: string }) => {
             <span className="text-base font-normal text-gray-100">{feature}</span>
           </div>
         ))}
-
-        {Array.isArray(comingSoonFeatureKeys) && comingSoonFeatureKeys.length > 0 && (
-          <>
-            <span className="text-sm font-semibold text-gray-100">
-              {t('preferences.account.plans.planFeaturesList.comingSoon')}
-            </span>
-            {comingSoonFeatureKeys.map((feature) => (
-              <div key={feature} className="flex flex-row space-x-2">
-                <div className="mt-1">
-                  <Check size={20} className="text-green" />
-                </div>
-                <span className="text-base font-normal text-gray-100">{feature}</span>
-              </div>
-            ))}
-          </>
-        )}
       </div>
     </div>
   );

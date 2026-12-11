@@ -1911,6 +1911,16 @@
   dependencies:
     "@swc/helpers" "^0.5.0"
 
+"@internxt/analytics@0.0.2":
+  version "0.0.2"
+  resolved "https://registry.yarnpkg.com/@internxt/analytics/-/analytics-0.0.2.tgz#9b43e21928991d94a36fe3bd93ac2a6261e28751"
+  integrity sha512-xYStfFJzx1ubxobnWfIixZ/obluuPQ/kZQPsgLmu39KNGXdHzFAFVoItB4dDTKHTC3200TdYEtedS8AjAjSPYQ==
+  dependencies:
+    axios "^1.20.0"
+    dayjs "^1.11.7"
+    prettysize "^2.0.0"
+    uuid "^14.0.0"
+
 "@internxt/css-config@1.1.0":
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/@internxt/css-config/-/css-config-1.1.0.tgz#5435c123b185c3c507ac087a13562f76124fa98d"
@@ -1944,17 +1954,17 @@
   resolved "https://registry.yarnpkg.com/@internxt/prettier-config/-/prettier-config-2.0.1.tgz#a25e7a16f62a990aed2bd1804e04140cc8c33e77"
   integrity sha512-sCnOMX7GR7BYDJ5OH1RiV/JaOBLE3uhL6QN6tYhMKi7QXK/cnM/77qmDlIEBlhTNIFEMLFljSkc0vZEvf6m2xA==
 
-"@internxt/sdk@=1.29.3":
-  version "1.29.3"
-  resolved "https://registry.yarnpkg.com/@internxt/sdk/-/sdk-1.29.3.tgz#060e5ede032555bb140fe479234a8a572beb934a"
-  integrity sha512-NhTzeMI/JeiXXgpLXZDwbffUBPg+A+ONv2hGr+WPUUg6Z6DR+6xkK4B2At3xnbPWMgLdj6HICH+f9X3uOi/1ug==
+"@internxt/sdk@=1.29.5":
+  version "1.29.5"
+  resolved "https://registry.yarnpkg.com/@internxt/sdk/-/sdk-1.29.5.tgz#9a35156d95b74d293be91b50bc001f3d1d832f62"
+  integrity sha512-yvwgD6z/JR4l0ET1yQXtKjJ6Ie8FZA0uQD43vuUxtlx9ZEzuuKtU2R63f2LV+wNT34pgKHTbqTr5aGY3MD+h+A==
   dependencies:
     axios "^1.20.0"
 
-"@internxt/ui@=0.1.30":
-  version "0.1.30"
-  resolved "https://registry.yarnpkg.com/@internxt/ui/-/ui-0.1.30.tgz#0bcf99ebdc251cc0256799ce4d13ccfc40eee394"
-  integrity sha512-D2rA69/UTZpByt4kTmjjkXAFUa9pKRSA7YYoX1aGCKUIgr9xc8eu43OVFbw29IZ/8OgNuYFvC7O032j9pnkh9w==
+"@internxt/ui@=0.1.31":
+  version "0.1.31"
+  resolved "https://registry.yarnpkg.com/@internxt/ui/-/ui-0.1.31.tgz#9e24653024a7326d8fa8ea6e88254feaccacd4ca"
+  integrity sha512-h8ViXOa+kEcuGa88xrHa85FXTHZMQd3GSx4qt+j6ABCdlo8DwmscCphxASQ5sfrX/z7byJKPMQhhxXj3bYat6Q==
   dependencies:
     "@internxt/css-config" "1.1.0"
     "@phosphor-icons/react" "^2.1.10"

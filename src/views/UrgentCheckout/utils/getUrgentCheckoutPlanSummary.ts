@@ -4,7 +4,7 @@ import { bytesToString } from 'app/drive/services/size.service';
 import { Translate } from 'app/i18n/types';
 import { HIDDEN_COUPON_CODES } from 'views/Checkout/constants';
 import { Currency } from 'views/Checkout/types';
-import { formatPrice, getProductAmount } from 'views/Checkout/utils';
+import { formatPrice, getPlanTitle, getProductAmount } from 'views/Checkout/utils';
 
 export interface UrgentCheckoutPlanSummary {
   storage: string;
@@ -57,12 +57,7 @@ export const getUrgentCheckoutPlanSummary = (
   const savingsAmount = Math.max(0, normalAmount - discountedAmount);
   const isHiddenCoupon = HIDDEN_COUPON_CODES.includes(couponCodeData?.codeName ?? '');
 
-  const planTitleKey = `preferences.account.plans.planFeaturesList.${storage}.title`;
-  const translatedPlanTitle = translate(planTitleKey);
-  const planName =
-    translatedPlanTitle === planTitleKey
-      ? translate('preferences.account.plans.planFeaturesList.default.bytesTitle', { bytes: storage })
-      : translatedPlanTitle;
+  const planName = getPlanTitle(price.planName, storage, translate);
 
   const renewalTitle = translate(`checkout.productCard.renewalTitle.${price.interval}`);
 
