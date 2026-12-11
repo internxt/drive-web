@@ -4,7 +4,7 @@ import { ProductPriceWithTaxes } from '@internxt/sdk/dist/payments/types';
 import { Commitment, UserSubscription, UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import errorService from 'services/error.service';
 import { checkoutService } from '../services';
-import { useProductTerms } from './useProductTerms';
+import { useProductBillingTerms } from './useProductBillingTerms';
 
 const { mockPlanState } = vi.hoisted(() => ({
   mockPlanState: {
@@ -63,7 +63,7 @@ const ESSENTIAL_PRICES = [LIFETIME, THREE_YEARS, MONTHLY, ONE_YEAR];
 const THREE_YEARS_WITH_COUPON = { ...THREE_YEARS, tax: 33.6, amountWithTax: 193.59 };
 const ESSENTIAL_PRICES_WITH_COUPON = [LIFETIME, THREE_YEARS_WITH_COUPON, MONTHLY, ONE_YEAR];
 
-interface TermsProps {
+interface BillingTermsProps {
   productId: string | null;
   currency?: string;
   country?: string;
@@ -72,15 +72,15 @@ interface TermsProps {
   selectedPriceId?: string;
 }
 
-const DEFAULT_PROPS: TermsProps = {
+const DEFAULT_PROPS: BillingTermsProps = {
   productId: 'prod_essential',
   currency: 'eur',
   country: 'ES',
   isPromoCodeResolved: true,
 };
 
-const renderTerms = (props: Partial<TermsProps> = {}) =>
-  renderHook((hookProps: TermsProps) => useProductTerms(hookProps), {
+const renderTerms = (props: Partial<BillingTermsProps> = {}) =>
+  renderHook((hookProps: BillingTermsProps) => useProductBillingTerms(hookProps), {
     initialProps: { ...DEFAULT_PROPS, ...props },
   });
 
@@ -96,8 +96,8 @@ describe('Billing terms of a product in the checkout', () => {
 
     const { result } = renderTerms();
 
-    await waitFor(() => expect(result.current.productTerms).toBeDefined());
-    expect(result.current.productTerms?.map((term) => term.priceId)).toStrictEqual([
+    await waitFor(() => expect(result.current.billingTerms).toBeDefined());
+    expect(result.current.billingTerms?.map((term) => term.priceId)).toStrictEqual([
       'price_monthly',
       'price_1_year',
       'price_3_years',
@@ -112,8 +112,8 @@ describe('Billing terms of a product in the checkout', () => {
 
     const { result } = renderTerms();
 
-    await waitFor(() => expect(result.current.productTerms).toBeDefined());
-    expect(result.current.productTerms?.map((term) => term.priceId)).toStrictEqual(['price_lifetime']);
+    await waitFor(() => expect(result.current.billingTerms).toBeDefined());
+    expect(result.current.billingTerms?.map((term) => term.priceId)).toStrictEqual(['price_lifetime']);
     expect(result.current.defaultTerm?.priceId).toBe('price_lifetime');
   });
 
@@ -124,10 +124,10 @@ describe('Billing terms of a product in the checkout', () => {
 
     const { result } = renderTerms();
 
-    await waitFor(() => expect(result.current.productTerms).toBeDefined());
-    const lifetimeTerm = result.current.productTerms?.find((term) => term.interval === 'lifetime');
+    await waitFor(() => expect(result.current.billingTerms).toBeDefined());
+    const lifetimeTerm = result.current.billingTerms?.find((term) => term.interval === 'lifetime');
     expect(lifetimeTerm?.isDisabled).toBe(true);
-    expect(result.current.productTerms?.filter((term) => term.isDisabled)).toHaveLength(1);
+    expect(result.current.billingTerms?.filter((term) => term.isDisabled)).toHaveLength(1);
   });
 
   test('When a subscriber can already cancel their commitment, then lifetime can be bought', async () => {
@@ -137,8 +137,8 @@ describe('Billing terms of a product in the checkout', () => {
 
     const { result } = renderTerms();
 
-    await waitFor(() => expect(result.current.productTerms).toBeDefined());
-    expect(result.current.productTerms?.some((term) => term.isDisabled)).toBe(false);
+    await waitFor(() => expect(result.current.billingTerms).toBeDefined());
+    expect(result.current.billingTerms?.some((term) => term.isDisabled)).toBe(false);
   });
 
   test('When the checkout opens, then the prices are asked in the buyer currency in lower case and with their country', async () => {
@@ -162,7 +162,7 @@ describe('Billing terms of a product in the checkout', () => {
     const { result } = renderTerms({ currency: undefined });
 
     expect(getProductPricesSpy).not.toHaveBeenCalled();
-    expect(result.current.productTerms).toBeUndefined();
+    expect(result.current.billingTerms).toBeUndefined();
   });
 
   describe('Plan being bought', () => {
@@ -228,7 +228,7 @@ describe('Billing terms of a product in the checkout', () => {
 
       const { result } = renderTerms({ isPromoCodeResolved: false });
 
-      await waitFor(() => expect(result.current.productTerms).toBeDefined());
+      await waitFor(() => expect(result.current.billingTerms).toBeDefined());
       expect(result.current.selectedPlan).toBeUndefined();
     });
 
@@ -238,7 +238,7 @@ describe('Billing terms of a product in the checkout', () => {
         .mockResolvedValueOnce(ESSENTIAL_PRICES)
         .mockReturnValueOnce(new Promise((resolve) => (resolveCouponPrices = resolve)));
       const { result, rerender } = renderTerms({ isPromoCodeResolved: false });
-      await waitFor(() => expect(result.current.productTerms).toBeDefined());
+      await waitFor(() => expect(result.current.billingTerms).toBeDefined());
 
       rerender({ ...DEFAULT_PROPS, promoCodeName: 'DISCOUNT20', isPromoCodeResolved: true });
 
