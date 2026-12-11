@@ -70,6 +70,7 @@ interface BillingTermsProps {
   promoCodeName?: string;
   isPromoCodeResolved: boolean;
   selectedPriceId?: string;
+  onPricesRefreshError?: (error: unknown) => void;
 }
 
 const DEFAULT_PROPS: BillingTermsProps = {
@@ -299,12 +300,14 @@ describe('Billing terms of a product in the checkout', () => {
     test('When the prices cannot be loaded, then the product is unavailable and the error is reported', async () => {
       vi.spyOn(checkoutService, 'getProductPrices').mockRejectedValue(new Error('Not found'));
       const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
+      const onPricesRefreshError = vi.fn();
 
-      const { result } = renderTerms();
+      const { result } = renderTerms({ onPricesRefreshError });
 
       await waitFor(() => expect(result.current.isProductUnavailable).toBe(true));
       expect(result.current.selectedPlan).toBeUndefined();
       expect(reportErrorSpy).toHaveBeenCalled();
+      expect(onPricesRefreshError).not.toHaveBeenCalled();
     });
 
     test('When the product has no price that can be bought, then the product is unavailable', async () => {
@@ -317,17 +320,20 @@ describe('Billing terms of a product in the checkout', () => {
       await waitFor(() => expect(result.current.isProductUnavailable).toBe(true));
     });
 
-    test('When the plan is already shown and asking the prices with a coupon fails, then the plan is kept and the error is reported', async () => {
+    test('When the plan is already shown and asking the prices with a coupon fails, then the plan is kept and the caller is told so it can drop the coupon', async () => {
+      const refreshError = new Error('Network error');
       vi.spyOn(checkoutService, 'getProductPrices')
         .mockResolvedValueOnce(ESSENTIAL_PRICES)
-        .mockRejectedValueOnce(new Error('Network error'));
+        .mockRejectedValueOnce(refreshError);
       const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
-      const { result, rerender } = renderTerms();
+      const onPricesRefreshError = vi.fn();
+      const { result, rerender } = renderTerms({ onPricesRefreshError });
       await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
 
-      rerender({ ...DEFAULT_PROPS, promoCodeName: 'DISCOUNT20' });
+      rerender({ ...DEFAULT_PROPS, onPricesRefreshError, promoCodeName: 'DISCOUNT20' });
 
-      await waitFor(() => expect(reportErrorSpy).toHaveBeenCalled());
+      await waitFor(() => expect(onPricesRefreshError).toHaveBeenCalledWith(refreshError));
+      expect(reportErrorSpy).toHaveBeenCalled();
       expect(result.current.isProductUnavailable).toBe(false);
       expect(result.current.selectedPlan?.price.id).toBe('price_3_years');
     });
