@@ -294,6 +294,23 @@ describe('Billing terms of a product in the checkout', () => {
 
       expect(result.current.selectedPlan?.taxes.decimalAmountWithTax).toBe(241.99);
     });
+
+    test('When a coupon applied in the checkout is removed, then the prices without it come back without asking again', async () => {
+      const getProductPricesSpy = vi
+        .spyOn(checkoutService, 'getProductPrices')
+        .mockResolvedValueOnce(ESSENTIAL_PRICES)
+        .mockResolvedValueOnce(ESSENTIAL_PRICES_WITH_COUPON)
+        .mockRejectedValue(new Error('Network error'));
+      const { result, rerender } = renderTerms();
+      await waitFor(() => expect(result.current.selectedPlan?.taxes.decimalAmountWithTax).toBe(241.99));
+      rerender({ ...DEFAULT_PROPS, promoCodeName: 'DISCOUNT20' });
+      await waitFor(() => expect(result.current.selectedPlan?.taxes.decimalAmountWithTax).toBe(193.59));
+
+      rerender({ ...DEFAULT_PROPS, promoCodeName: undefined });
+
+      await waitFor(() => expect(result.current.selectedPlan?.taxes.decimalAmountWithTax).toBe(241.99));
+      expect(getProductPricesSpy).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('Product that cannot be bought', () => {
