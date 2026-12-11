@@ -2,12 +2,12 @@ export { getProductAmount } from './getProductAmount';
 export { formatPrice } from './formatPrice';
 export { getPlanTitle } from './getPlanTitle';
 export {
-  getCheapestMonthlyTerm,
+  getBillingTermLengthInMonths,
+  getCheapestMonthlyBillingTerm,
   getTermDescription,
   getTermLabel,
-  getTermLengthInMonths,
   isLifetimePrice,
-  toCheckoutTerm,
+  toBillingTerm,
   toPriceWithTax,
-} from './productTerms';
-export type { CheckoutTerm } from './productTerms';
+} from './billingTerms';
+export type { BillingTerm } from './billingTerms';

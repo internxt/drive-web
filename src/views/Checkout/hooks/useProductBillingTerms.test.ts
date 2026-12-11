@@ -4,7 +4,7 @@ import { ProductPriceWithTaxes } from '@internxt/sdk/dist/payments/types';
 import { Commitment, UserSubscription, UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import errorService from 'services/error.service';
 import { checkoutService } from '../services';
-import { useProductTerms } from './useProductTerms';
+import { useProductBillingTerms } from './useProductBillingTerms';
 
 const { mockPlanState } = vi.hoisted(() => ({
   mockPlanState: {
@@ -63,24 +63,25 @@ const ESSENTIAL_PRICES = [LIFETIME, THREE_YEARS, MONTHLY, ONE_YEAR];
 const THREE_YEARS_WITH_COUPON = { ...THREE_YEARS, tax: 33.6, amountWithTax: 193.59 };
 const ESSENTIAL_PRICES_WITH_COUPON = [LIFETIME, THREE_YEARS_WITH_COUPON, MONTHLY, ONE_YEAR];
 
-interface TermsProps {
+interface BillingTermsProps {
   productId: string | null;
   currency?: string;
   country?: string;
   promoCodeName?: string;
   isPromoCodeResolved: boolean;
   selectedPriceId?: string;
+  onCouponPricesError?: (error: unknown) => void;
 }
 
-const DEFAULT_PROPS: TermsProps = {
+const DEFAULT_PROPS: BillingTermsProps = {
   productId: 'prod_essential',
   currency: 'eur',
   country: 'ES',
   isPromoCodeResolved: true,
 };
 
-const renderTerms = (props: Partial<TermsProps> = {}) =>
-  renderHook((hookProps: TermsProps) => useProductTerms(hookProps), {
+const renderTerms = (props: Partial<BillingTermsProps> = {}) =>
+  renderHook((hookProps: BillingTermsProps) => useProductBillingTerms(hookProps), {
     initialProps: { ...DEFAULT_PROPS, ...props },
   });
 
@@ -96,8 +97,8 @@ describe('Billing terms of a product in the checkout', () => {
 
     const { result } = renderTerms();
 
-    await waitFor(() => expect(result.current.productTerms).toBeDefined());
-    expect(result.current.productTerms?.map((term) => term.priceId)).toStrictEqual([
+    await waitFor(() => expect(result.current.billingTerms).toBeDefined());
+    expect(result.current.billingTerms?.map((term) => term.priceId)).toStrictEqual([
       'price_monthly',
       'price_1_year',
       'price_3_years',
@@ -112,8 +113,8 @@ describe('Billing terms of a product in the checkout', () => {
 
     const { result } = renderTerms();
 
-    await waitFor(() => expect(result.current.productTerms).toBeDefined());
-    expect(result.current.productTerms?.map((term) => term.priceId)).toStrictEqual(['price_lifetime']);
+    await waitFor(() => expect(result.current.billingTerms).toBeDefined());
+    expect(result.current.billingTerms?.map((term) => term.priceId)).toStrictEqual(['price_lifetime']);
     expect(result.current.defaultTerm?.priceId).toBe('price_lifetime');
   });
 
@@ -124,10 +125,10 @@ describe('Billing terms of a product in the checkout', () => {
 
     const { result } = renderTerms();
 
-    await waitFor(() => expect(result.current.productTerms).toBeDefined());
-    const lifetimeTerm = result.current.productTerms?.find((term) => term.interval === 'lifetime');
+    await waitFor(() => expect(result.current.billingTerms).toBeDefined());
+    const lifetimeTerm = result.current.billingTerms?.find((term) => term.interval === 'lifetime');
     expect(lifetimeTerm?.isDisabled).toBe(true);
-    expect(result.current.productTerms?.filter((term) => term.isDisabled)).toHaveLength(1);
+    expect(result.current.billingTerms?.filter((term) => term.isDisabled)).toHaveLength(1);
   });
 
   test('When a subscriber can already cancel their commitment, then lifetime can be bought', async () => {
@@ -137,8 +138,8 @@ describe('Billing terms of a product in the checkout', () => {
 
     const { result } = renderTerms();
 
-    await waitFor(() => expect(result.current.productTerms).toBeDefined());
-    expect(result.current.productTerms?.some((term) => term.isDisabled)).toBe(false);
+    await waitFor(() => expect(result.current.billingTerms).toBeDefined());
+    expect(result.current.billingTerms?.some((term) => term.isDisabled)).toBe(false);
   });
 
   test('When the checkout opens, then the prices are asked in the buyer currency in lower case and with their country', async () => {
@@ -162,7 +163,7 @@ describe('Billing terms of a product in the checkout', () => {
     const { result } = renderTerms({ currency: undefined });
 
     expect(getProductPricesSpy).not.toHaveBeenCalled();
-    expect(result.current.productTerms).toBeUndefined();
+    expect(result.current.billingTerms).toBeUndefined();
   });
 
   describe('Plan being bought', () => {
@@ -228,7 +229,7 @@ describe('Billing terms of a product in the checkout', () => {
 
       const { result } = renderTerms({ isPromoCodeResolved: false });
 
-      await waitFor(() => expect(result.current.productTerms).toBeDefined());
+      await waitFor(() => expect(result.current.billingTerms).toBeDefined());
       expect(result.current.selectedPlan).toBeUndefined();
     });
 
@@ -238,7 +239,7 @@ describe('Billing terms of a product in the checkout', () => {
         .mockResolvedValueOnce(ESSENTIAL_PRICES)
         .mockReturnValueOnce(new Promise((resolve) => (resolveCouponPrices = resolve)));
       const { result, rerender } = renderTerms({ isPromoCodeResolved: false });
-      await waitFor(() => expect(result.current.productTerms).toBeDefined());
+      await waitFor(() => expect(result.current.billingTerms).toBeDefined());
 
       rerender({ ...DEFAULT_PROPS, promoCodeName: 'DISCOUNT20', isPromoCodeResolved: true });
 
@@ -293,18 +294,37 @@ describe('Billing terms of a product in the checkout', () => {
 
       expect(result.current.selectedPlan?.taxes.decimalAmountWithTax).toBe(241.99);
     });
+
+    test('When a coupon applied in the checkout is removed, then the prices without it come back without asking again', async () => {
+      const getProductPricesSpy = vi
+        .spyOn(checkoutService, 'getProductPrices')
+        .mockResolvedValueOnce(ESSENTIAL_PRICES)
+        .mockResolvedValueOnce(ESSENTIAL_PRICES_WITH_COUPON)
+        .mockRejectedValue(new Error('Network error'));
+      const { result, rerender } = renderTerms();
+      await waitFor(() => expect(result.current.selectedPlan?.taxes.decimalAmountWithTax).toBe(241.99));
+      rerender({ ...DEFAULT_PROPS, promoCodeName: 'DISCOUNT20' });
+      await waitFor(() => expect(result.current.selectedPlan?.taxes.decimalAmountWithTax).toBe(193.59));
+
+      rerender({ ...DEFAULT_PROPS, promoCodeName: undefined });
+
+      await waitFor(() => expect(result.current.selectedPlan?.taxes.decimalAmountWithTax).toBe(241.99));
+      expect(getProductPricesSpy).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('Product that cannot be bought', () => {
     test('When the prices cannot be loaded, then the product is unavailable and the error is reported', async () => {
       vi.spyOn(checkoutService, 'getProductPrices').mockRejectedValue(new Error('Not found'));
       const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
+      const onCouponPricesError = vi.fn();
 
-      const { result } = renderTerms();
+      const { result } = renderTerms({ onCouponPricesError });
 
       await waitFor(() => expect(result.current.isProductUnavailable).toBe(true));
       expect(result.current.selectedPlan).toBeUndefined();
       expect(reportErrorSpy).toHaveBeenCalled();
+      expect(onCouponPricesError).not.toHaveBeenCalled();
     });
 
     test('When the product has no price that can be bought, then the product is unavailable', async () => {
@@ -317,19 +337,38 @@ describe('Billing terms of a product in the checkout', () => {
       await waitFor(() => expect(result.current.isProductUnavailable).toBe(true));
     });
 
-    test('When the plan is already shown and asking the prices with a coupon fails, then the plan is kept and the error is reported', async () => {
+    test('When the plan is already shown and asking the prices with a coupon fails, then the plan is kept and the caller is told so it can drop the coupon', async () => {
+      const refreshError = new Error('Network error');
       vi.spyOn(checkoutService, 'getProductPrices')
         .mockResolvedValueOnce(ESSENTIAL_PRICES)
-        .mockRejectedValueOnce(new Error('Network error'));
+        .mockRejectedValueOnce(refreshError);
       const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
-      const { result, rerender } = renderTerms();
+      const onCouponPricesError = vi.fn();
+      const { result, rerender } = renderTerms({ onCouponPricesError });
       await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
 
-      rerender({ ...DEFAULT_PROPS, promoCodeName: 'DISCOUNT20' });
+      rerender({ ...DEFAULT_PROPS, onCouponPricesError, promoCodeName: 'DISCOUNT20' });
 
-      await waitFor(() => expect(reportErrorSpy).toHaveBeenCalled());
+      await waitFor(() => expect(onCouponPricesError).toHaveBeenCalledWith(refreshError));
+      expect(reportErrorSpy).toHaveBeenCalled();
       expect(result.current.isProductUnavailable).toBe(false);
       expect(result.current.selectedPlan?.price.id).toBe('price_3_years');
+    });
+
+    test('When the plan is already shown and asking the prices without a coupon fails, then the caller is not told to drop a coupon', async () => {
+      vi.spyOn(checkoutService, 'getProductPrices')
+        .mockResolvedValueOnce(ESSENTIAL_PRICES_WITH_COUPON)
+        .mockRejectedValueOnce(new Error('Network error'));
+      const reportErrorSpy = vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
+      const onCouponPricesError = vi.fn();
+      const { result, rerender } = renderTerms({ onCouponPricesError, promoCodeName: 'DISCOUNT20' });
+      await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
+
+      rerender({ ...DEFAULT_PROPS, onCouponPricesError, promoCodeName: undefined });
+
+      await waitFor(() => expect(reportErrorSpy).toHaveBeenCalled());
+      expect(onCouponPricesError).not.toHaveBeenCalled();
+      expect(result.current.isProductUnavailable).toBe(false);
     });
   });
 });

@@ -4,10 +4,10 @@ import i18next from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { TranslationProvider } from 'app/i18n/provider/TranslationProvider';
 import enJson from 'app/i18n/locales/en.json';
-import { CheckoutTerm } from '../utils';
+import { BillingTerm } from '../utils';
 import { CheckoutTermSelector } from './CheckoutTermSelector';
 
-const term = (overrides: Partial<CheckoutTerm>): CheckoutTerm => ({
+const term = (overrides: Partial<BillingTerm>): BillingTerm => ({
   priceId: 'price',
   interval: 'year',
   intervalCount: 1,
@@ -24,7 +24,7 @@ const TERMS = [
   term({ priceId: 'price_lifetime', interval: 'lifetime', amount: 299 }),
 ];
 
-const renderSelector = (terms: CheckoutTerm[] = TERMS) => {
+const renderSelector = (terms: BillingTerm[] = TERMS) => {
   void i18next.init({ lng: 'en', resources: { en: { translation: enJson } }, initAsync: false });
   const onTermSelected = vi.fn();
 

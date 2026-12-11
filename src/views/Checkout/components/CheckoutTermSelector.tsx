@@ -1,11 +1,11 @@
 import { useId } from 'react';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
-import { CheckoutTerm, getTermDescription, getTermLabel } from '../utils';
+import { BillingTerm, getTermDescription, getTermLabel } from '../utils';
 import { Currency } from '../types';
 import { formatPrice } from '../utils/formatPrice';
 
 interface CheckoutTermSelectorProps {
-  terms: CheckoutTerm[];
+  terms: BillingTerm[];
   selectedPriceId?: string;
   onTermSelected: (priceId: string) => void;
 }

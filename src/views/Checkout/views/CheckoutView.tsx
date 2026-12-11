@@ -7,7 +7,7 @@ import { LegacyRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckoutProductCard } from '../components/CheckoutProductCard';
 import { CheckoutTermSelector } from '../components/CheckoutTermSelector';
-import { CheckoutTerm } from '../utils';
+import { BillingTerm } from '../utils';
 import { CheckoutUserAuth } from '../components/CheckoutUserAuth';
 import { HeaderComponent } from '../components/Header';
 import { AuthMethodTypes } from '../types';
@@ -40,7 +40,7 @@ interface CheckoutViewProps {
     currentSelectedPlan: PriceWithTax | null;
     isPasswordlessSignUp?: boolean;
     pendingAccountSetupEmail?: string;
-    productTerms?: CheckoutTerm[];
+    billingTerms?: BillingTerm[];
     selectedTermPriceId?: string;
   };
   checkoutViewManager: CheckoutViewManager;
@@ -71,7 +71,7 @@ const CheckoutView = ({
     currentSelectedPlan,
     isPasswordlessSignUp,
     pendingAccountSetupEmail,
-    productTerms,
+    billingTerms,
     selectedTermPriceId,
   } = checkoutViewVariables;
 
@@ -92,7 +92,7 @@ const CheckoutView = ({
     );
   }
 
-  const selectedTerm = productTerms?.find((term) => term.priceId === selectedTermPriceId);
+  const selectedTerm = billingTerms?.find((term) => term.priceId === selectedTermPriceId);
   const isPaymentProcessing = authMethod === AUTH_METHOD_VALUES.IS_SIGNED_IN ? isPaying : isPaying && isValid;
 
   function onAuthMethodToggled(authMethod: AuthMethodTypes) {
@@ -136,9 +136,9 @@ const CheckoutView = ({
               </div>
             </div>
             <div className="flex w-full max-w-xl flex-col gap-5 pb-10 lg:sticky lg:max-w-lg">
-              {productTerms && checkoutViewManager.onTermSelected && (
+              {billingTerms && checkoutViewManager.onTermSelected && (
                 <CheckoutTermSelector
-                  terms={productTerms}
+                  terms={billingTerms}
                   selectedPriceId={selectedTermPriceId}
                   onTermSelected={checkoutViewManager.onTermSelected}
                 />

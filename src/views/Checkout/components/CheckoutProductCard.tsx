@@ -8,7 +8,7 @@ import { Button } from '@internxt/ui';
 import { formatPrice } from '../utils/formatPrice';
 import { getProductAmount } from '../utils/getProductAmount';
 import { getPlanTitle } from '../utils/getPlanTitle';
-import { CheckoutTerm, getTermDescription, getTermLabel } from '../utils';
+import { BillingTerm, getTermDescription, getTermLabel } from '../utils';
 import GuaranteeDarkDays from 'assets/icons/checkout/guarantee-dark.svg?react';
 import GuaranteeWhiteDays from 'assets/icons/checkout/guarantee-white.svg?react';
 import { bytesToString } from 'app/drive/services/size.service';
@@ -26,7 +26,7 @@ interface CheckoutProductCardProps {
   couponCodeData?: CouponCodeData;
   couponError?: string;
   isPaymentProcessing?: boolean;
-  selectedTerm?: CheckoutTerm;
+  selectedTerm?: BillingTerm;
 }
 
 const Separator = () => <div className="border border-gray-10" />;
