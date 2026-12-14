@@ -43,15 +43,16 @@ const ChangeProductPlanDialog = ({
   const [chosenPriceId, setChosenPriceId] = useState<string>();
   const [isChangingPlan, setIsChangingPlan] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
+  const eligibleChosenPriceId = chosenPriceId === subscription.priceId ? undefined : chosenPriceId;
 
   const { billingTerms, selectedPlan, isProductUnavailable } = useProductBillingTerms({
     productId: plan.productId,
     currency: subscription.currency,
     isPromoCodeResolved: true,
-    selectedPriceId: chosenPriceId,
+    selectedPriceId: eligibleChosenPriceId,
   });
 
-  const chosenBillingTerm = billingTerms?.find((billingTerm) => billingTerm.priceId === chosenPriceId);
+  const chosenBillingTerm = billingTerms?.find((billingTerm) => billingTerm.priceId === eligibleChosenPriceId);
   const isLifetimeChosen = chosenBillingTerm?.interval === 'lifetime';
   const showScheduledCancellationNotice = isCancellationScheduled && !isLifetimeChosen;
   const amountChargedToday = chosenBillingTerm ? selectedPlan?.price.decimalAmount : undefined;
@@ -114,7 +115,7 @@ const ChangeProductPlanDialog = ({
     return (
       <CheckoutBillingTermSelector
         terms={billingTerms}
-        selectedPriceId={chosenPriceId}
+        selectedPriceId={eligibleChosenPriceId}
         currentPriceId={subscription.priceId}
         onBillingTermSelected={chooseBillingTerm}
       />
