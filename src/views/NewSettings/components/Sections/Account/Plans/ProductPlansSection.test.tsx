@@ -646,6 +646,20 @@ describe('Changing the plan of a subscriber', () => {
       ).toBeInTheDocument();
     });
 
+    test('When the early cancellation fee has more than two decimals, then it is rounded to the cent that is charged', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {
+        commitment: { ...COMMITMENT_ENDING_ON_30_SEP_2027, earlyCancellationFee: 9.949 },
+      });
+      renderSection();
+
+      await openChangePlanDialog();
+
+      expect(
+        await screen.findByText(dialogText('commitmentLockedWithFee', { endDate: '30 Sep 2027', fee: '$9.95' })),
+      ).toBeInTheDocument();
+    });
+
     test('When taxes apply to the subscriber, then the early cancellation fee says that taxes are added', async () => {
       mockPlanChange();
       setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {

@@ -109,7 +109,7 @@ const ChangeProductPlanDialog = ({
         : translate('preferences.account.plans.changePlanDialog.commitmentLocked', { endDate });
     }
     const feeTaxesText = isTaxEnabled ? plusTaxesText : '';
-    const fee = `${currencyService.getCurrencySymbol(subscription.currency)}${formatPrice(earlyCancellationFee)}${feeTaxesText}`;
+    const fee = `${currencyService.getCurrencySymbol(subscription.currency)}${earlyCancellationFee.toFixed(2)}${feeTaxesText}`;
     return isCancellationScheduled
       ? translate('preferences.account.plans.changePlanDialog.commitmentEndingWithFee', { endDate, fee })
       : translate('preferences.account.plans.changePlanDialog.commitmentLockedWithFee', { endDate, fee });
