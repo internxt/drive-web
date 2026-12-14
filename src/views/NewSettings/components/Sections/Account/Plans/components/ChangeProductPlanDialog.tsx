@@ -65,6 +65,7 @@ const ChangeProductPlanDialog = ({
 
   const chosenBillingTerm = billingTerms?.find((billingTerm) => billingTerm.priceId === chosenPriceId);
   const isLifetimeChosen = chosenBillingTerm?.interval === 'lifetime';
+  const showScheduledCancellationNotice = isCancellationScheduled && !isCommitmentLocked && !isLifetimeChosen;
   const amountChargedToday = chosenBillingTerm ? selectedPlan?.price.decimalAmount : undefined;
   const plusTaxesText = translate(
     'views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes',
@@ -163,7 +164,7 @@ const ChangeProductPlanDialog = ({
           })}
         </h3>
 
-        {isCancellationScheduled && !isCommitmentLocked && (
+        {showScheduledCancellationNotice && (
           <Notice text={translate('preferences.account.plans.changePlanDialog.scheduledCancellation')} />
         )}
 
