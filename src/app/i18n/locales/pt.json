@@ -244,7 +244,7 @@
         "unknown": "Não foi possível verificar seus dados. Confira seu e-mail e senha e tente novamente."
       }
     },
-    "termSelector": {
+    "billingTermSelector": {
       "title": "Escolha o período de faturação",
       "monthly": "Mensal",
       "monthlyDescription": "Cobrado todos os meses",

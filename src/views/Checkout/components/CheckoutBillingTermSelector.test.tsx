@@ -4,10 +4,10 @@ import i18next from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { TranslationProvider } from 'app/i18n/provider/TranslationProvider';
 import enJson from 'app/i18n/locales/en.json';
-import { CheckoutTerm } from '../utils';
-import { CheckoutTermSelector } from './CheckoutTermSelector';
+import { BillingTerm } from '../utils';
+import { CheckoutBillingTermSelector } from './CheckoutBillingTermSelector';
 
-const term = (overrides: Partial<CheckoutTerm>): CheckoutTerm => ({
+const term = (overrides: Partial<BillingTerm>): BillingTerm => ({
   priceId: 'price',
   interval: 'year',
   intervalCount: 1,
@@ -24,19 +24,23 @@ const TERMS = [
   term({ priceId: 'price_lifetime', interval: 'lifetime', amount: 299 }),
 ];
 
-const renderSelector = (terms: CheckoutTerm[] = TERMS) => {
+const renderSelector = (terms: BillingTerm[] = TERMS) => {
   void i18next.init({ lng: 'en', resources: { en: { translation: enJson } }, initAsync: false });
-  const onTermSelected = vi.fn();
+  const onBillingTermSelected = vi.fn();
 
   render(
     <I18nextProvider i18n={i18next}>
       <TranslationProvider>
-        <CheckoutTermSelector terms={terms} selectedPriceId="price_3_years" onTermSelected={onTermSelected} />
+        <CheckoutBillingTermSelector
+          terms={terms}
+          selectedPriceId="price_3_years"
+          onBillingTermSelected={onBillingTermSelected}
+        />
       </TranslationProvider>
     </I18nextProvider>,
   );
 
-  return { onTermSelected };
+  return { onBillingTermSelected };
 };
 
 describe('Billing term selector in the checkout', () => {
@@ -50,20 +54,20 @@ describe('Billing term selector in the checkout', () => {
   });
 
   test('When the user picks another term, then that price is selected', () => {
-    const { onTermSelected } = renderSelector();
+    const { onBillingTermSelected } = renderSelector();
 
     fireEvent.click(screen.getByRole('radio', { name: /Lifetime/ }));
 
-    expect(onTermSelected).toHaveBeenCalledWith('price_lifetime');
+    expect(onBillingTermSelected).toHaveBeenCalledWith('price_lifetime');
   });
 
   test('When lifetime cannot be bought yet, then it is disabled and the reason is explained', () => {
-    const { onTermSelected } = renderSelector([TERMS[0], { ...TERMS[2], isDisabled: true }]);
+    const { onBillingTermSelected } = renderSelector([TERMS[0], { ...TERMS[2], isDisabled: true }]);
 
     const lifetimeOption = screen.getByRole('radio', { name: /Lifetime/ });
     expect(lifetimeOption).toBeDisabled();
     fireEvent.click(lifetimeOption);
-    expect(onTermSelected).not.toHaveBeenCalled();
+    expect(onBillingTermSelected).not.toHaveBeenCalled();
     expect(screen.getByText(/once your subscription can be cancelled/)).toBeInTheDocument();
   });
 });

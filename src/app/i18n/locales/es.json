@@ -223,7 +223,7 @@
         "unknown": "No hemos podido verificar tus datos. Comprueba tu correo electrónico y tu contraseña e inténtalo de nuevo."
       }
     },
-    "termSelector": {
+    "billingTermSelector": {
       "title": "Elige el periodo de facturación",
       "monthly": "Mensual",
       "monthlyDescription": "Se factura cada mes",

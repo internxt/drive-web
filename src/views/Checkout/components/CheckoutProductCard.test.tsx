@@ -6,7 +6,7 @@ import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { TranslationProvider } from 'app/i18n/provider/TranslationProvider';
 import enJson from 'app/i18n/locales/en.json';
-import { CheckoutTerm } from '../utils';
+import { BillingTerm } from '../utils';
 import { CheckoutProductCard } from './CheckoutProductCard';
 
 vi.mock('app/theme/ThemeProvider', () => ({ useThemeContext: () => ({ checkoutTheme: 'light' }) }));
@@ -31,7 +31,7 @@ const MONTHLY_PLAN: PriceWithTax = {
   taxes: { tax: 0, decimalTax: 0, amountWithTax: 999, decimalAmountWithTax: 9.99 },
 };
 
-const THREE_YEARS_TERM: CheckoutTerm = {
+const THREE_YEARS_TERM: BillingTerm = {
   priceId: 'price_3_years',
   interval: 'year',
   intervalCount: 3,
@@ -41,7 +41,7 @@ const THREE_YEARS_TERM: CheckoutTerm = {
   isDisabled: false,
 };
 
-const MONTHLY_WITH_COMMITMENT_TERM: CheckoutTerm = {
+const MONTHLY_WITH_COMMITMENT_TERM: BillingTerm = {
   priceId: 'price_monthly',
   interval: 'month',
   intervalCount: 1,
@@ -51,7 +51,7 @@ const MONTHLY_WITH_COMMITMENT_TERM: CheckoutTerm = {
   isDisabled: false,
 };
 
-const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: CheckoutTerm) => {
+const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
   void i18next.init({ lng: 'en', resources: { en: { translation: enJson } }, initAsync: false });
 
   render(

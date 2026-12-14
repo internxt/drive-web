@@ -223,7 +223,7 @@
         "unknown": "Wir konnten deine Daten nicht überprüfen. Bitte überprüfe deine E-Mail-Adresse und dein Passwort und versuche es erneut."
       }
     },
-    "termSelector": {
+    "billingTermSelector": {
       "title": "Wähle deinen Abrechnungszeitraum",
       "monthly": "Monatlich",
       "monthlyDescription": "Monatliche Abrechnung",

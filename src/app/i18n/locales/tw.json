@@ -244,7 +244,7 @@
         "unknown": "我們無法驗證您的資料。請確認您的電子郵件和密碼，然後再試一次。"
       }
     },
-    "termSelector": {
+    "billingTermSelector": {
       "title": "選擇計費週期",
       "monthly": "月繳",
       "monthlyDescription": "每月計費",

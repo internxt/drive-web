@@ -244,7 +244,7 @@
         "unknown": "Non siamo riusciti a verificare i tuoi dati. Controlla la tua email e la tua password e riprova."
       }
     },
-    "termSelector": {
+    "billingTermSelector": {
       "title": "Scegli il periodo di fatturazione",
       "monthly": "Mensile",
       "monthlyDescription": "Fatturato ogni mese",

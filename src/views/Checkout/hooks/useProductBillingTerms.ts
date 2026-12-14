@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ProductPriceWithTaxes } from '@internxt/sdk/dist/payments/types';
 import { useAppSelector } from 'app/store/hooks';
 import errorService from 'services/error.service';
 import { checkoutService } from '../services';
 import {
-  CheckoutTerm,
-  getCheapestMonthlyTerm,
-  getTermLengthInMonths,
+  BillingTerm,
+  getCheapestMonthlyBillingTerm,
+  getBillingTermLengthInMonths,
   isLifetimePrice,
-  toCheckoutTerm,
+  toBillingTerm,
   toPriceWithTax,
 } from '../utils';
 
@@ -17,7 +17,7 @@ interface LoadedPrices {
   prices: ProductPriceWithTaxes[];
 }
 
-interface UseProductTermsProps {
+interface UseProductBillingTermsProps {
   productId: string | null;
   currency?: string;
   country?: string;
@@ -25,6 +25,7 @@ interface UseProductTermsProps {
   isPromoCodeResolved: boolean;
   selectedPriceId?: string;
   onlyPriceId?: string;
+  onCouponPricesError?: (error: unknown) => void;
 }
 
 /**
@@ -32,8 +33,12 @@ interface UseProductTermsProps {
  * - a lifetime user can only buy lifetime, which adds storage to what they already have;
  * - a subscriber still in their commitment period sees lifetime disabled until they can cancel.
  * The default term is the cheapest per month, the same price the plan cards show as "From".
+ * Prices already loaded for a coupon (or for none) are reused, so removing a coupon applied in the checkout shows the
+ * prices without it again with no new request.
+ * If asking the prices with a new coupon fails once prices were shown, the previous prices are kept and
+ * `onCouponPricesError` is called, so the caller can drop the coupon they do not include.
  */
-export const useProductTerms = ({
+export const useProductBillingTerms = ({
   productId,
   currency,
   country,
@@ -41,25 +46,40 @@ export const useProductTerms = ({
   isPromoCodeResolved,
   selectedPriceId,
   onlyPriceId,
-}: UseProductTermsProps) => {
+  onCouponPricesError,
+}: UseProductBillingTermsProps) => {
   const [loadedPrices, setLoadedPrices] = useState<LoadedPrices>();
   const [hasFailedToLoad, setHasFailedToLoad] = useState(false);
   const [hasOfferedPlan, setHasOfferedPlan] = useState(false);
+  const pricesByRequestRef = useRef(new Map<string, ProductPriceWithTaxes[]>());
   const subscription = useAppSelector((state) => state.plan.individualSubscription);
   const commitment = useAppSelector((state) => state.plan.individualPlan?.commitment);
 
   useEffect(() => {
     if (!productId || !currency) return;
 
+    const requestKey = [productId, currency, country, promoCodeName].join('|');
+    const cachedPrices = pricesByRequestRef.current.get(requestKey);
+    if (cachedPrices) {
+      setLoadedPrices({ promoCodeName, prices: cachedPrices });
+      return;
+    }
+
     let isLatestRequest = true;
+    const hasLoadedPrices = loadedPrices !== undefined;
     checkoutService
       .getProductPrices({ productId, currency: currency.toLowerCase(), country, promoCodeName })
       .then((prices) => {
+        pricesByRequestRef.current.set(requestKey, prices);
         if (isLatestRequest) setLoadedPrices({ promoCodeName, prices });
       })
       .catch((error) => {
         if (!isLatestRequest) return;
         errorService.reportError(errorService.castError(error));
+        if (hasLoadedPrices) {
+          if (promoCodeName) onCouponPricesError?.(error);
+          return;
+        }
         setHasFailedToLoad(true);
       });
 
@@ -68,7 +88,7 @@ export const useProductTerms = ({
     };
   }, [productId, currency, country, promoCodeName]);
 
-  const productTerms = useMemo(() => {
+  const billingTerms = useMemo(() => {
     if (!loadedPrices) return undefined;
 
     const isLifetimeUser = subscription?.type === 'lifetime';
@@ -78,13 +98,13 @@ export const useProductTerms = ({
     return loadedPrices.prices
       .filter((price) => !onlyPriceId || price.id === onlyPriceId)
       .filter((price) => !isLifetimeUser || isLifetimePrice(price))
-      .map((price) => toCheckoutTerm(price, hasActiveCommitment))
-      .filter((term): term is CheckoutTerm => term !== undefined)
-      .sort((a, b) => getTermLengthInMonths(a) - getTermLengthInMonths(b));
+      .map((price) => toBillingTerm(price, hasActiveCommitment))
+      .filter((term): term is BillingTerm => term !== undefined)
+      .sort((a, b) => getBillingTermLengthInMonths(a) - getBillingTermLengthInMonths(b));
   }, [loadedPrices, subscription, commitment, onlyPriceId]);
 
-  const purchasableTerms = productTerms?.filter((term) => !term.isDisabled) ?? [];
-  const defaultTerm = getCheapestMonthlyTerm(purchasableTerms) ?? purchasableTerms[0];
+  const purchasableTerms = billingTerms?.filter((term) => !term.isDisabled) ?? [];
+  const defaultTerm = getCheapestMonthlyBillingTerm(purchasableTerms) ?? purchasableTerms[0];
   const selectedTerm = purchasableTerms.find((term) => term.priceId === selectedPriceId) ?? defaultTerm;
 
   const arePricesForCurrentCoupon = loadedPrices?.promoCodeName === promoCodeName;
@@ -101,5 +121,5 @@ export const useProductTerms = ({
 
   const isProductUnavailable = loadedPrices ? purchasableTerms.length === 0 : hasFailedToLoad;
 
-  return { productTerms, defaultTerm, selectedPlan, isProductUnavailable };
+  return { billingTerms, defaultTerm, selectedPlan, isProductUnavailable };
 };

@@ -244,7 +244,7 @@
         "unknown": "我们无法验证您的信息。请确认您的电子邮件和密码，然后重试。"
       }
     },
-    "termSelector": {
+    "billingTermSelector": {
       "title": "选择计费周期",
       "monthly": "按月",
       "monthlyDescription": "每月计费",

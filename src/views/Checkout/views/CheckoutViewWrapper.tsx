@@ -30,7 +30,7 @@ import referralService from 'services/referral.service';
 import { useCheckoutQueryParams } from '../hooks/useCheckoutQueryParams';
 import { useInitializeCheckout } from '../hooks/useInitializeCheckout';
 import { useProducts } from '../hooks/useProducts';
-import { useProductTerms } from '../hooks/useProductTerms';
+import { useProductBillingTerms } from '../hooks/useProductBillingTerms';
 import { useUserLocation } from 'hooks/useUserLocation';
 import {
   GCLID_COOKIE_LIFESPAN_DAYS,
@@ -99,11 +99,11 @@ const CheckoutViewWrapper = () => {
     ? currencyService.getCurrencyForLocation(userLocationData.location, currency ?? undefined)
     : undefined;
   const {
-    productTerms,
+    billingTerms,
     defaultTerm,
     selectedPlan: productSelectedPlan,
     isProductUnavailable,
-  } = useProductTerms({
+  } = useProductBillingTerms({
     productId,
     currency: productCurrency,
     country: userLocationData?.location,
@@ -111,6 +111,7 @@ const CheckoutViewWrapper = () => {
     isPromoCodeResolved: isInitialPromoCodeResolved,
     selectedPriceId: selectedTermPriceId,
     onlyPriceId: planIdParam ?? undefined,
+    onCouponPricesError: (error) => onPromoCodeError(error, true),
   });
 
   useEffect(() => {
@@ -529,7 +530,7 @@ const CheckoutViewWrapper = () => {
     onRemoveAppliedCouponCode: removeCouponCode,
     handleAuthMethodChange: setAuthMethod,
     onPostalCodeChanges,
-    onTermSelected: productId ? setSelectedTermPriceId : undefined,
+    onBillingTermSelected: productId ? setSelectedTermPriceId : undefined,
   };
 
   return (
@@ -563,7 +564,7 @@ const CheckoutViewWrapper = () => {
                 currentSelectedPlan: selectedPlan,
                 isPasswordlessSignUp,
                 pendingAccountSetupEmail,
-                productTerms,
+                billingTerms,
                 selectedTermPriceId: productSelectedPlan?.price.id,
               }}
               userAuthComponentRef={userAuthComponentRef}
