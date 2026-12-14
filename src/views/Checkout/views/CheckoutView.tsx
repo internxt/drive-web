@@ -6,6 +6,8 @@ import { IFormValues } from 'app/core/types';
 import { LegacyRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckoutProductCard } from '../components/CheckoutProductCard';
+import { CheckoutBillingTermSelector } from '../components/CheckoutBillingTermSelector';
+import { BillingTerm } from '../utils';
 import { CheckoutUserAuth } from '../components/CheckoutUserAuth';
 import { HeaderComponent } from '../components/Header';
 import { AuthMethodTypes } from '../types';
@@ -38,6 +40,8 @@ interface CheckoutViewProps {
     currentSelectedPlan: PriceWithTax | null;
     isPasswordlessSignUp?: boolean;
     pendingAccountSetupEmail?: string;
+    billingTerms?: BillingTerm[];
+    selectedTermPriceId?: string;
   };
   checkoutViewManager: CheckoutViewManager;
 }
@@ -67,6 +71,8 @@ const CheckoutView = ({
     currentSelectedPlan,
     isPasswordlessSignUp,
     pendingAccountSetupEmail,
+    billingTerms,
+    selectedTermPriceId,
   } = checkoutViewVariables;
 
   const {
@@ -86,6 +92,7 @@ const CheckoutView = ({
     );
   }
 
+  const selectedTerm = billingTerms?.find((term) => term.priceId === selectedTermPriceId);
   const isPaymentProcessing = authMethod === AUTH_METHOD_VALUES.IS_SIGNED_IN ? isPaying : isPaying && isValid;
 
   function onAuthMethodToggled(authMethod: AuthMethodTypes) {
@@ -129,6 +136,13 @@ const CheckoutView = ({
               </div>
             </div>
             <div className="flex w-full max-w-xl flex-col gap-5 pb-10 lg:sticky lg:max-w-lg">
+              {billingTerms && checkoutViewManager.onBillingTermSelected && (
+                <CheckoutBillingTermSelector
+                  terms={billingTerms}
+                  selectedPriceId={selectedTermPriceId}
+                  onBillingTermSelected={checkoutViewManager.onBillingTermSelected}
+                />
+              )}
               <CheckoutProductCard
                 selectedPlan={currentSelectedPlan}
                 couponCodeData={couponCodeData}
@@ -137,6 +151,7 @@ const CheckoutView = ({
                 onCouponInputChange={checkoutViewManager.onCouponInputChange}
                 onRemoveAppliedCouponCode={checkoutViewManager.onRemoveAppliedCouponCode}
                 isPaymentProcessing={isPaymentProcessing}
+                selectedTerm={selectedTerm}
               />
             </div>
           </div>

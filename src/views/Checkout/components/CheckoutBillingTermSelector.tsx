@@ -1,0 +1,71 @@
+import { useId } from 'react';
+import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
+import { BillingTerm, getBillingTermDescription, getBillingTermLabel } from '../utils';
+import { Currency } from '../types';
+import { formatPrice } from '../utils/formatPrice';
+
+interface CheckoutBillingTermSelectorProps {
+  terms: BillingTerm[];
+  selectedPriceId?: string;
+  onBillingTermSelected: (priceId: string) => void;
+}
+
+export const CheckoutBillingTermSelector = ({
+  terms,
+  selectedPriceId,
+  onBillingTermSelected,
+}: CheckoutBillingTermSelectorProps) => {
+  const { translate } = useTranslationContext();
+  const titleId = useId();
+  const isLifetimeBlocked = terms.some((term) => term.isDisabled);
+
+  return (
+    <div className="flex w-full flex-col space-y-3 rounded-2xl border border-gray-10 bg-surface p-5">
+      <p id={titleId} className="text-lg font-semibold text-gray-100">
+        {translate('checkout.billingTermSelector.title')}
+      </p>
+      <div role="radiogroup" aria-labelledby={titleId} className="flex flex-col space-y-2">
+        {terms.map((term) => {
+          const currencySymbol = Currency[term.currency];
+          const isSelected = term.priceId === selectedPriceId;
+          const showMonthlyAmount = term.monthlyAmount !== undefined && term.interval !== 'month';
+
+          return (
+            <button
+              key={term.priceId}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              disabled={term.isDisabled}
+              onClick={() => onBillingTermSelected(term.priceId)}
+              className={`flex w-full flex-row items-center justify-between rounded-xl border-2 p-4 text-left ${
+                isSelected ? 'border-primary bg-primary/3 dark:bg-primary/10' : 'border-gray-10 hover:bg-highlight/5'
+              } disabled:cursor-not-allowed disabled:opacity-50`}
+            >
+              <div className="flex flex-col">
+                <span className="font-medium text-gray-100">{getBillingTermLabel(term, translate)}</span>
+                <span className="text-sm text-gray-60">{getBillingTermDescription(term, translate)}</span>
+              </div>
+              <div className="flex flex-col items-end">
+                <span className="font-semibold text-gray-100">
+                  {currencySymbol}
+                  {formatPrice(term.amount)}
+                </span>
+                {showMonthlyAmount && (
+                  <span className="text-sm text-gray-60">
+                    {translate('checkout.billingTermSelector.perMonth', {
+                      price: `${currencySymbol}${formatPrice(term.monthlyAmount as number)}`,
+                    })}
+                  </span>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      {isLifetimeBlocked && (
+        <p className="text-sm text-gray-60">{translate('checkout.billingTermSelector.lifetimeBlocked')}</p>
+      )}
+    </div>
+  );
+};

@@ -244,6 +244,22 @@
         "unknown": "Non siamo riusciti a verificare i tuoi dati. Controlla la tua email e la tua password e riprova."
       }
     },
+    "billingTermSelector": {
+      "title": "Scegli il periodo di fatturazione",
+      "monthly": "Mensile",
+      "monthlyDescription": "Fatturato ogni mese",
+      "monthlyCommitmentDescription": "Fatturato ogni mese, vincolo di 12 mesi",
+      "years_one": "{{count}} anno",
+      "years_many": "{{count}} anni",
+      "years_other": "{{count}} anni",
+      "yearsDescription_one": "Fatturato ogni anno",
+      "yearsDescription_many": "Fatturato ogni {{count}} anni",
+      "yearsDescription_other": "Fatturato ogni {{count}} anni",
+      "lifetime": "A vita",
+      "lifetimeDescription": "Pagamento unico",
+      "perMonth": "{{price}}/mese",
+      "lifetimeBlocked": "I piani a vita saranno disponibili quando potrai annullare l'abbonamento: alla fine del vincolo di 12 mesi o dopo aver pagato la penale di recesso anticipato."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "annuale",
