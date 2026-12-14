@@ -112,6 +112,7 @@ const ChangeProductPlanDialog = ({
         terms={billingTerms}
         selectedPriceId={chosenPriceId}
         currentPriceId={subscription.priceId}
+        showAmountsWithTax
         onBillingTermSelected={chooseTerm}
       />
     );
