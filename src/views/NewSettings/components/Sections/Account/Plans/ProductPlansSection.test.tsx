@@ -16,7 +16,8 @@ import ProductPlansSection from './ProductPlansSection';
 
 const TB = 1024 ** 4;
 
-const { mockState } = vi.hoisted(() => ({
+const { mockState, mockPollVersionLimits } = vi.hoisted(() => ({
+  mockPollVersionLimits: vi.fn(),
   mockState: {
     plan: {} as Record<string, unknown>,
     fileVersions: { limits: null },
@@ -30,6 +31,10 @@ vi.mock('react-redux', async (importOriginal) => ({
 vi.mock('app/store/hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('app/store/hooks')>()),
   useAppDispatch: () => vi.fn(),
+}));
+vi.mock('views/NewSettings/hooks', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('views/NewSettings/hooks')>()),
+  useVersionLimitsPolling: () => mockPollVersionLimits,
 }));
 vi.mock('../../Workspace/Billing/CancelSubscriptionDialog', () => ({
   default: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <div>Cancel subscription dialog</div> : null),
@@ -165,6 +170,7 @@ const termOption = (key: string, values?: Record<string, number>) =>
 describe('Plans in Preferences, one card per plan', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    mockPollVersionLimits.mockClear();
     vi.spyOn(navigationService, 'push').mockImplementation(() => undefined);
     vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
     setCurrentPlan({ type: 'free' }, 10 * 1024 ** 3);
@@ -453,6 +459,7 @@ describe('Changing the plan of a subscriber', () => {
       text: dialogText('success'),
       type: ToastType.Success,
     });
+    expect(mockPollVersionLimits).toHaveBeenCalled();
   });
 
   test('When the bank asks to confirm the payment, then the user confirms it with the bank and the change is completed', async () => {
