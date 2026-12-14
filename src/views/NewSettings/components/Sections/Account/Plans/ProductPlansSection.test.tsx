@@ -467,6 +467,23 @@ describe('Changing the plan of a subscriber', () => {
     expect(mockPollVersionLimits).toHaveBeenCalled();
   });
 
+  test('When refreshing the plan features fails after a change, then the error is reported and the change still succeeds', async () => {
+    mockPlanChange();
+    mockPollVersionLimits.mockRejectedValueOnce(new Error('Version limits unavailable'));
+    renderSection();
+    await openChangePlanDialog();
+
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
+
+    await waitFor(() =>
+      expect(errorService.reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Version limits unavailable' }),
+      ),
+    );
+    expect(notificationsService.show).toHaveBeenCalledWith({ text: dialogText('success'), type: ToastType.Success });
+  });
+
   test('When the bank asks to confirm the payment, then the user confirms it with the bank and the change is completed', async () => {
     const { handleNextAction } = mockPlanChange({
       updateResult: { request3DSecure: true, clientSecret: 'pi_secret' },
