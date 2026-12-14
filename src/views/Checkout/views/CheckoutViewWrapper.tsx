@@ -119,7 +119,11 @@ const CheckoutViewWrapper = () => {
     if (!selectedTermPriceId && defaultTerm) setSelectedTermPriceId(defaultTerm.priceId);
   }, [defaultTerm]);
 
-  const { selectedPlan: pricePlan, fetchSelectedPlan } = useProducts({
+  const {
+    selectedPlan: pricePlan,
+    isPlanUnavailable,
+    fetchSelectedPlan,
+  } = useProducts({
     currency: currency ?? 'eur',
     translate,
     planId: productId ? null : planIdParam,
@@ -132,11 +136,11 @@ const CheckoutViewWrapper = () => {
   const selectedPlan = productId ? productSelectedPlan : pricePlan;
 
   useEffect(() => {
-    if (!isProductUnavailable) return;
+    if (!isProductUnavailable && !isPlanUnavailable) return;
 
     notificationsService.show({ text: translate('checkout.error.invalidPlan'), type: ToastType.Warning });
     navigationService.push(user ? AppView.Drive : AppView.Signup);
-  }, [isProductUnavailable]);
+  }, [isProductUnavailable, isPlanUnavailable]);
 
   const { isCheckoutReady, stripeElementsOptions, stripeSdk } = useInitializeCheckout({
     user,
