@@ -1,6 +1,7 @@
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { checkoutService } from '../services';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import errorService from 'services/error.service';
 import currencyService from '../services/currency.service';
 import { Translate } from 'app/i18n/types';
 
@@ -36,6 +37,8 @@ export const useProducts = ({
   isPromoCodeResolved,
 }: UseProductsProps) => {
   const [selectedPlan, setSelectedPlan] = useState<PriceWithTax>();
+  const [isPlanUnavailable, setIsPlanUnavailable] = useState(false);
+  const hasShownPlanRef = useRef(false);
 
   useEffect(() => {
     if (!planId || !userAddress) return;
@@ -43,7 +46,12 @@ export const useProducts = ({
 
     const currencyPlan = currencyService.getCurrencyForLocation(userLocation, currency);
 
-    fetchSelectedPlan({ priceId: planId, currency: currencyPlan, userAddress, promotionCode, country });
+    fetchSelectedPlan({ priceId: planId, currency: currencyPlan, userAddress, promotionCode, country }).catch(
+      (error) => {
+        errorService.reportError(errorService.castError(error));
+        if (!hasShownPlanRef.current) setIsPlanUnavailable(true);
+      },
+    );
   }, [userLocation, userAddress, promotionCode, country, isPromoCodeResolved]);
 
   const fetchSelectedPlan = async ({
@@ -66,12 +74,14 @@ export const useProducts = ({
 
     const amount = mobileToken ? { amount: 0, decimalAmount: 0 } : {};
     setSelectedPlan({ ...plan, ...amount });
+    hasShownPlanRef.current = true;
 
     return plan;
   };
 
   return {
     selectedPlan,
+    isPlanUnavailable,
     fetchSelectedPlan,
   };
 };

@@ -16,9 +16,7 @@ const renderPlanSelectionCard = (planName: string | null | undefined, capacity: 
     <PlanSelectionCard
       planName={planName}
       capacity={capacity}
-      currency="€"
-      amount="9.99"
-      billing="/month"
+      priceText="9.99 € /month"
       isSelected={false}
       onClick={vi.fn()}
     />,
