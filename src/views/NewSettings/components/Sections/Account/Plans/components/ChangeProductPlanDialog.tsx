@@ -65,10 +65,13 @@ const ChangeProductPlanDialog = ({
 
   const chosenBillingTerm = billingTerms?.find((billingTerm) => billingTerm.priceId === chosenPriceId);
   const isLifetimeChosen = chosenBillingTerm?.interval === 'lifetime';
-  const amountChargedToday = chosenBillingTerm ? selectedPlan?.taxes.decimalAmountWithTax : undefined;
+  const amountChargedToday = chosenBillingTerm ? selectedPlan?.price.decimalAmount : undefined;
+  const plusTaxesText = translate(
+    'views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes',
+  );
   const priceChargedToday =
     chosenBillingTerm && amountChargedToday !== undefined
-      ? `${Currency[chosenBillingTerm.currency]}${formatPrice(amountChargedToday)}`
+      ? `${Currency[chosenBillingTerm.currency]}${formatPrice(amountChargedToday)}${plusTaxesText}`
       : undefined;
   const planCapacity = bytesToString(plan.bytes);
 
@@ -104,10 +107,8 @@ const ChangeProductPlanDialog = ({
         ? translate('preferences.account.plans.changePlanDialog.commitmentEnding', { endDate })
         : translate('preferences.account.plans.changePlanDialog.commitmentLocked', { endDate });
     }
-    const plusTaxesText = isTaxEnabled
-      ? translate('views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes')
-      : '';
-    const fee = `${currencyService.getCurrencySymbol(subscription.currency)}${formatPrice(earlyCancellationFee)}${plusTaxesText}`;
+    const feeTaxesText = isTaxEnabled ? plusTaxesText : '';
+    const fee = `${currencyService.getCurrencySymbol(subscription.currency)}${formatPrice(earlyCancellationFee)}${feeTaxesText}`;
     return isCancellationScheduled
       ? translate('preferences.account.plans.changePlanDialog.commitmentEndingWithFee', { endDate, fee })
       : translate('preferences.account.plans.changePlanDialog.commitmentLockedWithFee', { endDate, fee });
@@ -147,7 +148,6 @@ const ChangeProductPlanDialog = ({
         terms={selectableBillingTerms}
         selectedPriceId={chosenPriceId}
         currentPriceId={subscription.priceId}
-        showAmountsWithTax
         notice={commitmentNotice}
         onBillingTermSelected={chooseBillingTerm}
       />

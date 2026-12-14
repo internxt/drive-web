@@ -174,6 +174,11 @@ const actionButton = (name: string) => screen.getByRole('button', { name });
 const dialogText = (key: string, values?: Record<string, string>) =>
   i18next.t(`preferences.account.plans.changePlanDialog.${key}`, values);
 
+const payTodayButton = (price: string) =>
+  dialogText('payToday', {
+    price: `${price}${i18next.t('views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes')}`,
+  });
+
 const termOption = (key: string, values?: Record<string, number>) =>
   new RegExp(`^${i18next.t(`checkout.billingTermSelector.${key}`, values)}`);
 
@@ -441,26 +446,14 @@ describe('Changing the plan of a subscriber', () => {
     expect(screen.getByText(dialogText('commitment'))).toBeInTheDocument();
   });
 
-  test('When the user chooses a term, then the button says how much is charged today with taxes', async () => {
+  test('When the user chooses a term, then the button says how much is charged today and that taxes are added', async () => {
     mockPlanChange();
     renderSection();
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
 
-    expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
-  });
-
-  test('When the dialog shows the terms, then each price includes taxes, the same amount that is charged today', async () => {
-    mockPlanChange();
-    renderSection();
-    await openChangePlanDialog();
-
-    const threeYears = await screen.findByRole('radio', { name: termOption('years', { count: 3 }) });
-
-    expect(threeYears).toHaveTextContent('$241.99');
-    expect(threeYears).toHaveTextContent('$6.72');
-    expect(threeYears).not.toHaveTextContent('$199.99');
+    expect(screen.getByRole('button', { name: payTodayButton('$199.99') })).toBeEnabled();
   });
 
   test('When the user confirms and the payment goes through, then the plan is changed, a success message is shown and the dialog closes', async () => {
@@ -469,7 +462,7 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
-    fireEvent.click(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(updateSubscriptionPrice).toHaveBeenCalledWith({
@@ -484,6 +477,23 @@ describe('Changing the plan of a subscriber', () => {
     expect(mockPollVersionLimits).toHaveBeenCalled();
   });
 
+  test('When refreshing the plan features fails after a change, then the error is reported and the change still succeeds', async () => {
+    mockPlanChange();
+    mockPollVersionLimits.mockRejectedValueOnce(new Error('Version limits unavailable'));
+    renderSection();
+    await openChangePlanDialog();
+
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
+
+    await waitFor(() =>
+      expect(errorService.reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Version limits unavailable' }),
+      ),
+    );
+    expect(notificationsService.show).toHaveBeenCalledWith({ text: dialogText('success'), type: ToastType.Success });
+  });
+
   test('When the bank asks to confirm the payment, then the user confirms it with the bank and the change is completed', async () => {
     const { handleNextAction } = mockPlanChange({
       updateResult: { request3DSecure: true, clientSecret: 'pi_secret' },
@@ -492,7 +502,7 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
-    fireEvent.click(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(handleNextAction).toHaveBeenCalledWith({ clientSecret: 'pi_secret' });
@@ -504,11 +514,11 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
-    fireEvent.click(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     expect(await screen.findByText('Your card was declined.')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
+    expect(screen.getByRole('button', { name: payTodayButton('$199.99') })).toBeEnabled();
   });
 
   test('When the user does not confirm the payment with the bank, then the reason is shown in the dialog', async () => {
@@ -520,7 +530,7 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
-    fireEvent.click(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     expect(await screen.findByText('Authentication failed.')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -705,7 +715,7 @@ describe('Changing the plan of a subscriber', () => {
 
       fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
 
-      expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
+      expect(screen.getByRole('button', { name: payTodayButton('$199.99') })).toBeEnabled();
       expect(screen.queryByRole('button', { name: dialogText('cancelSubscription') })).not.toBeInTheDocument();
     });
   });
