@@ -7,6 +7,7 @@ import { bytesToString } from 'app/drive/services/size.service';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import { RootState } from 'app/store';
 import { PlanState, planThunks } from 'app/store/slices/plan';
+import errorService from 'services/error.service';
 import navigationService from 'services/navigation.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { useAppDispatch } from 'app/store/hooks';
@@ -108,9 +109,9 @@ const ProductPlansSection = ({ onClosePreferences }: ProductPlansSectionProps) =
       type: ToastType.Success,
     });
     setTimeout(() => {
-      dispatch(planThunks.initializeThunk());
+      void dispatch(planThunks.initializeThunk());
     }, PLAN_REFRESH_DELAY_MS);
-    pollVersionLimitsUntilChanged();
+    pollVersionLimitsUntilChanged().catch((error) => errorService.reportError(errorService.castError(error)));
   };
 
   const goToLifetimeCheckout = (productId: string, lifetimePriceId: string) => {
