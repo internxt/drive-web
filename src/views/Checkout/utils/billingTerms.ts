@@ -8,8 +8,10 @@ export interface BillingTerm {
   intervalCount: number;
   hasCommitment: boolean;
   amount: number;
+  amountWithTax?: number;
   currency: string;
   monthlyAmount?: number;
+  monthlyAmountWithTax?: number;
   isDisabled: boolean;
 }
 
@@ -17,7 +19,10 @@ const MONTHS_PER_INTERVAL = { month: 1, year: 12 };
 
 export const isLifetimePrice = (price: ProductPrice) => price.type === 'one_time' && price.interval === 'lifetime';
 
-export const toBillingTerm = (price: ProductPrice, isLifetimeBlocked: boolean): BillingTerm | undefined => {
+export const toBillingTerm = (
+  price: ProductPrice & { amountWithTax?: number },
+  isLifetimeBlocked: boolean,
+): BillingTerm | undefined => {
   if (price.amount === undefined) return undefined;
 
   if (isLifetimePrice(price)) {
@@ -27,6 +32,7 @@ export const toBillingTerm = (price: ProductPrice, isLifetimeBlocked: boolean): 
       intervalCount: 1,
       hasCommitment: false,
       amount: price.amount,
+      amountWithTax: price.amountWithTax,
       currency: price.currency,
       isDisabled: isLifetimeBlocked,
     };
@@ -35,14 +41,17 @@ export const toBillingTerm = (price: ProductPrice, isLifetimeBlocked: boolean): 
   if (price.interval !== 'month' && price.interval !== 'year') return undefined;
 
   const intervalCount = price.intervalCount ?? 1;
+  const months = MONTHS_PER_INTERVAL[price.interval] * intervalCount;
   return {
     priceId: price.id,
     interval: price.interval,
     intervalCount,
     hasCommitment: price.commitmentPlan,
     amount: price.amount,
+    amountWithTax: price.amountWithTax,
     currency: price.currency,
-    monthlyAmount: price.amount / (MONTHS_PER_INTERVAL[price.interval] * intervalCount),
+    monthlyAmount: price.amount / months,
+    monthlyAmountWithTax: price.amountWithTax === undefined ? undefined : price.amountWithTax / months,
     isDisabled: false,
   };
 };

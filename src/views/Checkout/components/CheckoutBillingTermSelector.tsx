@@ -8,6 +8,7 @@ interface CheckoutBillingTermSelectorProps {
   terms: BillingTerm[];
   selectedPriceId?: string;
   currentPriceId?: string;
+  showAmountsWithTax?: boolean;
   onBillingTermSelected: (priceId: string) => void;
 }
 
@@ -15,6 +16,7 @@ export const CheckoutBillingTermSelector = ({
   terms,
   selectedPriceId,
   currentPriceId,
+  showAmountsWithTax = false,
   onBillingTermSelected,
 }: CheckoutBillingTermSelectorProps) => {
   const { translate } = useTranslationContext();
@@ -31,7 +33,11 @@ export const CheckoutBillingTermSelector = ({
           const currencySymbol = Currency[term.currency];
           const isSelected = term.priceId === selectedPriceId;
           const isCurrentPlan = term.priceId === currentPriceId;
-          const showMonthlyAmount = term.monthlyAmount !== undefined && term.interval !== 'month';
+          const amount = showAmountsWithTax ? (term.amountWithTax ?? term.amount) : term.amount;
+          const monthlyAmount = showAmountsWithTax
+            ? (term.monthlyAmountWithTax ?? term.monthlyAmount)
+            : term.monthlyAmount;
+          const showMonthlyAmount = monthlyAmount !== undefined && term.interval !== 'month';
 
           return (
             <button
@@ -59,12 +65,12 @@ export const CheckoutBillingTermSelector = ({
               <div className="flex flex-col items-end">
                 <span className="font-semibold text-gray-100">
                   {currencySymbol}
-                  {formatPrice(term.amount)}
+                  {formatPrice(amount)}
                 </span>
                 {showMonthlyAmount && (
                   <span className="text-sm text-gray-60">
                     {translate('checkout.billingTermSelector.perMonth', {
-                      price: `${currencySymbol}${formatPrice(term.monthlyAmount as number)}`,
+                      price: `${currencySymbol}${formatPrice(monthlyAmount as number)}`,
                     })}
                   </span>
                 )}

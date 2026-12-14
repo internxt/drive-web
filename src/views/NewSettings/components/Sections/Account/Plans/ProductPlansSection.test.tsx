@@ -441,6 +441,18 @@ describe('Changing the plan of a subscriber', () => {
     expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
   });
 
+  test('When the dialog shows the terms, then each price includes taxes, the same amount that is charged today', async () => {
+    mockPlanChange();
+    renderSection();
+    await openChangePlanDialog();
+
+    const threeYears = await screen.findByRole('radio', { name: termOption('years', { count: 3 }) });
+
+    expect(threeYears).toHaveTextContent('$241.99');
+    expect(threeYears).toHaveTextContent('$6.72');
+    expect(threeYears).not.toHaveTextContent('$199.99');
+  });
+
   test('When the user confirms and the payment goes through, then the plan is changed, a success message is shown and the dialog closes', async () => {
     const { updateSubscriptionPrice } = mockPlanChange();
     renderSection();
