@@ -7,7 +7,7 @@ import { ATTRIBUTION_LOCAL_STORAGE_ITEMS, CHECKOUT_LOCAL_STORAGE_ITEMS } from 's
 import { SdkFactory } from 'app/core/factory/sdk';
 import * as keysService from 'app/crypto/services/keys.service';
 import * as pgpService from 'app/crypto/services/pgp.service';
-import { encryptText, encryptTextWithKey } from 'app/crypto/services/utils';
+import { decryptText, encryptText, encryptTextWithKey, passToHash } from 'app/crypto/services/utils';
 import { AppView } from 'app/core/types';
 import { AppDispatch } from 'app/store';
 import { userThunks } from 'app/store/slices/user';
@@ -1151,6 +1151,28 @@ describe('cancelAccount', () => {
   });
 });
 
+describe('store2FA', () => {
+  it.each(['auth-token', undefined])(
+    'should send the password hashed with the user salt and encrypted (token: %s)',
+    async (authToken) => {
+      const mockAuthClient = {
+        securityDetails: vi.fn().mockResolvedValue({ encryptedSalt: encryptText('test-salt') }),
+        storeTwoFactorAuthKey: vi.fn().mockResolvedValue(undefined),
+      };
+      mockSdkFactory({ createAuthClient: mockAuthClient });
+      vi.spyOn(encryptedStorageService, 'getUser').mockResolvedValue({ email: 'test@test.com' } as UserSettings);
+      vi.spyOn(encryptedStorageService, 'getToken').mockReturnValue(authToken);
+
+      await authService.default.store2FA('backup-key', '123456', 'user-password');
+
+      expect(mockAuthClient.securityDetails).toHaveBeenCalledWith('test@test.com');
+      const [backupKey, code, encPass, token] = mockAuthClient.storeTwoFactorAuthKey.mock.calls[0];
+      expect([backupKey, code, token]).toEqual(['backup-key', '123456', authToken]);
+      expect(decryptText(encPass)).toBe(passToHash({ password: 'user-password', salt: 'test-salt' }).hash);
+    },
+  );
+});
+
 describe('getSalt', () => {
   it('should retrieve user security information', async () => {
     const mockAuthClient = {
@@ -1433,37 +1455,12 @@ describe('extractOneUseCredentialsForAutoSubmit', () => {
 });
 
 describe('authService default export', () => {
-  it('should allow storing two-factor authentication keys and sending password reset emails', async () => {
+  it('should send password reset emails', async () => {
     const mockAuthClient = {
-      storeTwoFactorAuthKey: vi.fn().mockResolvedValue(undefined),
       sendChangePasswordEmail: vi.fn().mockResolvedValue(undefined),
-      resetAccountWithToken: vi.fn().mockResolvedValue(undefined),
     };
 
     mockSdkFactory({ createAuthClient: mockAuthClient });
-
-    vi.spyOn(encryptedStorageService, 'getToken').mockReturnValue('auth-token');
-
-    await authService.default.store2FA('secret-code', '123456');
-    expect(mockAuthClient.storeTwoFactorAuthKey).toHaveBeenCalledWith('secret-code', '123456', 'auth-token');
-
-    await authService.default.sendChangePasswordEmail('test@example.com');
-    expect(mockAuthClient.sendChangePasswordEmail).toHaveBeenCalledWith('test@example.com');
-  });
-
-  it('should allow storing two-factor authentication keys and sending password reset emails without token', async () => {
-    const mockAuthClient = {
-      storeTwoFactorAuthKey: vi.fn().mockResolvedValue(undefined),
-      sendChangePasswordEmail: vi.fn().mockResolvedValue(undefined),
-      resetAccountWithToken: vi.fn().mockResolvedValue(undefined),
-    };
-
-    mockSdkFactory({ createAuthClient: mockAuthClient });
-
-    vi.spyOn(encryptedStorageService, 'getToken').mockReturnValue(undefined);
-
-    await authService.default.store2FA('secret-code', '123456');
-    expect(mockAuthClient.storeTwoFactorAuthKey).toHaveBeenCalledWith('secret-code', '123456', undefined);
 
     await authService.default.sendChangePasswordEmail('test@example.com');
     expect(mockAuthClient.sendChangePasswordEmail).toHaveBeenCalledWith('test@example.com');
