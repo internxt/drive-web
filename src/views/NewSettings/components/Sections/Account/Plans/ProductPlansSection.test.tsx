@@ -145,15 +145,16 @@ const renderSection = () => {
   const onClosePreferences = vi.fn();
   void i18next.init({ lng: 'en', resources: { en: { translation: enJson } }, initAsync: false });
 
-  render(
+  const section = () => (
     <I18nextProvider i18n={i18next}>
       <TranslationProvider>
         <ProductPlansSection onClosePreferences={onClosePreferences} />
       </TranslationProvider>
-    </I18nextProvider>,
+    </I18nextProvider>
   );
+  const { rerender } = render(section());
 
-  return { onClosePreferences };
+  return { onClosePreferences, rerender: () => rerender(section()) };
 };
 
 const selectPlan = async (planName: string) => {
@@ -487,6 +488,25 @@ describe('Changing the plan of a subscriber', () => {
       ),
     );
     expect(notificationsService.show).toHaveBeenCalledWith({ text: dialogText('success'), type: ToastType.Success });
+  });
+
+  test('When the chosen term becomes the current plan while the dialog is open, then it can no longer be confirmed', async () => {
+    const { updateSubscriptionPrice } = mockPlanChange();
+    const { rerender } = renderSection();
+    await openChangePlanDialog();
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+
+    setCurrentPlan({ ...YEARLY_ESSENTIAL_SUBSCRIBER, priceId: 'price_essential_year_3' } as UserSubscription, TB);
+    rerender();
+
+    expect(screen.getByRole('radio', { name: termOption('years', { count: 3 }) })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    const confirmButton = screen.getByRole('button', { name: dialogText('changePlan') });
+    expect(confirmButton).toBeDisabled();
+    fireEvent.click(confirmButton);
+    expect(updateSubscriptionPrice).not.toHaveBeenCalled();
   });
 
   test('When the bank asks to confirm the payment, then the user confirms it with the bank and the change is completed', async () => {
