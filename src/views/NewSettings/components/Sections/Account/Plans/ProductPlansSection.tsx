@@ -6,17 +6,16 @@ import { FreeStoragePlan } from 'app/drive/types';
 import { bytesToString } from 'app/drive/services/size.service';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import { RootState } from 'app/store';
-import { PlanState, planThunks } from 'app/store/slices/plan';
+import { PlanState } from 'app/store/slices/plan';
 import errorService from 'services/error.service';
 import navigationService from 'services/navigation.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
-import { useAppDispatch } from 'app/store/hooks';
 import { currencyService } from 'views/Checkout/services';
 import { formatPrice } from 'views/Checkout/utils/formatPrice';
 import Section from '../../../Section';
 import CancelSubscriptionDialog from '../../Workspace/Billing/CancelSubscriptionDialog';
 import { AvailablePlan, useAvailablePlans } from '../../../../hooks/useAvailablePlans';
-import { useSubscriptionCancellation, useVersionLimitsPolling } from '../../../../hooks';
+import { useSubscriptionCancellation, useSubscriptionChangePolling, useVersionLimitsPolling } from '../../../../hooks';
 import { getCurrentUsage, getPlanInfo, getPlanName, getProductPlanAction } from '../../../../utils/planUtils';
 import { getNextBillingDate } from '../../../../utils';
 import PlanCard from './components/PlanCard';
@@ -26,7 +25,6 @@ import { PlanSelectionCardSkeleton } from './components/PlanSelection/skeletons/
 import { InfoPlanCardSkeleton } from './components/PlanSelection/skeletons/InfoPlanCardSkeleton';
 
 const FREE_PLAN_ID = 'free';
-const PLAN_REFRESH_DELAY_MS = 2000;
 const SKELETON_KEYS = ['plan-skeleton-0', 'plan-skeleton-1', 'plan-skeleton-2', 'plan-skeleton-3'];
 
 interface ProductPlansSectionProps {
@@ -38,7 +36,7 @@ const ProductPlansSection = ({ onClosePreferences }: ProductPlansSectionProps) =
   const plan = useSelector<RootState, PlanState>((state) => state.plan);
   const catalogPlans = useAvailablePlans();
   const pollVersionLimitsUntilChanged = useVersionLimitsPolling();
-  const dispatch = useAppDispatch();
+  const refreshPlanOnceSubscriptionChanges = useSubscriptionChangePolling();
 
   const [selectedPlanId, setSelectedPlanId] = useState<string>();
   const [isCancelSubscriptionModalOpen, setIsCancelSubscriptionModalOpen] = useState(false);
@@ -108,9 +106,7 @@ const ProductPlansSection = ({ onClosePreferences }: ProductPlansSectionProps) =
       text: translate('preferences.account.plans.changePlanDialog.success'),
       type: ToastType.Success,
     });
-    setTimeout(() => {
-      void dispatch(planThunks.initializeThunk());
-    }, PLAN_REFRESH_DELAY_MS);
+    refreshPlanOnceSubscriptionChanges().catch((error) => errorService.reportError(errorService.castError(error)));
     pollVersionLimitsUntilChanged().catch((error) => errorService.reportError(errorService.castError(error)));
   };
 
