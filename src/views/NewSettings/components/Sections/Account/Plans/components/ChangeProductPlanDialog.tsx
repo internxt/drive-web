@@ -51,16 +51,16 @@ const ChangeProductPlanDialog = ({
     selectedPriceId: chosenPriceId,
   });
 
-  const chosenTerm = billingTerms?.find((term) => term.priceId === chosenPriceId);
-  const isLifetimeChosen = chosenTerm?.interval === 'lifetime';
-  const amountChargedToday = chosenTerm ? selectedPlan?.taxes.decimalAmountWithTax : undefined;
+  const chosenBillingTerm = billingTerms?.find((billingTerm) => billingTerm.priceId === chosenPriceId);
+  const isLifetimeChosen = chosenBillingTerm?.interval === 'lifetime';
+  const amountChargedToday = chosenBillingTerm ? selectedPlan?.taxes.decimalAmountWithTax : undefined;
   const priceChargedToday =
-    chosenTerm && amountChargedToday !== undefined
-      ? `${Currency[chosenTerm.currency]}${formatPrice(amountChargedToday)}`
+    chosenBillingTerm && amountChargedToday !== undefined
+      ? `${Currency[chosenBillingTerm.currency]}${formatPrice(amountChargedToday)}`
       : undefined;
   const planCapacity = bytesToString(plan.bytes);
 
-  const chooseTerm = (priceId: string) => {
+  const chooseBillingTerm = (priceId: string) => {
     setErrorMessage(undefined);
     setChosenPriceId(priceId);
   };
@@ -92,15 +92,15 @@ const ChangeProductPlanDialog = ({
   };
 
   const onConfirm = () => {
-    if (!chosenTerm) return;
+    if (!chosenBillingTerm) return;
     if (isLifetimeChosen) {
-      onLifetimeChosen(chosenTerm.priceId);
+      onLifetimeChosen(chosenBillingTerm.priceId);
       return;
     }
-    void changePlan(chosenTerm.priceId);
+    void changePlan(chosenBillingTerm.priceId);
   };
 
-  const renderTerms = () => {
+  const renderBillingTerms = () => {
     if (isProductUnavailable) {
       return <Notice text={translate('preferences.account.plans.changePlanDialog.unavailable')} isWarning />;
     }
@@ -113,7 +113,7 @@ const ChangeProductPlanDialog = ({
         selectedPriceId={chosenPriceId}
         currentPriceId={subscription.priceId}
         showAmountsWithTax
-        onBillingTermSelected={chooseTerm}
+        onBillingTermSelected={chooseBillingTerm}
       />
     );
   };
@@ -131,9 +131,9 @@ const ChangeProductPlanDialog = ({
           <Notice text={translate('preferences.account.plans.changePlanDialog.scheduledCancellation')} />
         )}
 
-        {renderTerms()}
+        {renderBillingTerms()}
 
-        {chosenTerm?.hasCommitment && (
+        {chosenBillingTerm?.hasCommitment && (
           <Notice text={translate('preferences.account.plans.changePlanDialog.commitment')} />
         )}
         {isLifetimeChosen && <Notice text={translate('preferences.account.plans.changePlanDialog.lifetime')} />}
@@ -152,7 +152,7 @@ const ChangeProductPlanDialog = ({
           <Button variant="secondary" onClick={onClose} disabled={isChangingPlan}>
             {translate('preferences.account.plans.changePlanDialog.cancel')}
           </Button>
-          <Button variant="primary" onClick={onConfirm} loading={isChangingPlan} disabled={!chosenTerm}>
+          <Button variant="primary" onClick={onConfirm} loading={isChangingPlan} disabled={!chosenBillingTerm}>
             {getConfirmText()}
           </Button>
         </div>
