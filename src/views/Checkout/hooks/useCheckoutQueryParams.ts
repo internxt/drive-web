@@ -11,6 +11,6 @@ export const useCheckoutQueryParams = () => {
     utmMedium: params.get('utm_medium'),
     utmSource: params.get('utm_source'),
     affiliateClickId: params.get('aff_click_id'),
-    subId: params.get('subid'),
+    subId: params.get('subId'),
   };
 };
