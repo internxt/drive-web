@@ -53,10 +53,13 @@ const ChangeProductPlanDialog = ({
 
   const chosenBillingTerm = billingTerms?.find((billingTerm) => billingTerm.priceId === chosenPriceId);
   const isLifetimeChosen = chosenBillingTerm?.interval === 'lifetime';
-  const amountChargedToday = chosenBillingTerm ? selectedPlan?.taxes.decimalAmountWithTax : undefined;
+  const amountChargedToday = chosenBillingTerm ? selectedPlan?.price.decimalAmount : undefined;
+  const plusTaxesText = translate(
+    'views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes',
+  );
   const priceChargedToday =
     chosenBillingTerm && amountChargedToday !== undefined
-      ? `${Currency[chosenBillingTerm.currency]}${formatPrice(amountChargedToday)}`
+      ? `${Currency[chosenBillingTerm.currency]}${formatPrice(amountChargedToday)}${plusTaxesText}`
       : undefined;
   const planCapacity = bytesToString(plan.bytes);
 
@@ -112,7 +115,6 @@ const ChangeProductPlanDialog = ({
         terms={billingTerms}
         selectedPriceId={chosenPriceId}
         currentPriceId={subscription.priceId}
-        showAmountsWithTax
         onBillingTermSelected={chooseBillingTerm}
       />
     );
