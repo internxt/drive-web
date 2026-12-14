@@ -585,6 +585,20 @@ describe('Changing the plan of a subscriber', () => {
       ).toBeInTheDocument();
     });
 
+    test('When the prices of the plan cannot be loaded, then the dialog still says until when the commitment lasts', async () => {
+      const { getProductPrices } = mockPlanChange();
+      getProductPrices.mockRejectedValue(new Error('Payments unavailable'));
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, { commitment: COMMITMENT_ENDING_ON_30_SEP_2027 });
+      renderSection();
+
+      await openChangePlanDialog();
+
+      expect(await screen.findByText(dialogText('unavailable'))).toBeInTheDocument();
+      expect(
+        screen.getByText(dialogText('commitmentLockedWithFee', { endDate: '30 Sep 2027', fee: '$89.91' })),
+      ).toBeInTheDocument();
+    });
+
     test('When taxes apply to the subscriber, then the early cancellation fee says that taxes are added', async () => {
       mockPlanChange();
       setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {

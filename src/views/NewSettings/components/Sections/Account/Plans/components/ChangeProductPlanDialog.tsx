@@ -127,8 +127,15 @@ const ChangeProductPlanDialog = ({
   };
 
   const renderTerms = () => {
+    const commitmentNotice = isCommitmentLocked ? getCommitmentLockedText() : undefined;
+
     if (isProductUnavailable) {
-      return <Notice text={translate('preferences.account.plans.changePlanDialog.unavailable')} isWarning />;
+      return (
+        <>
+          {commitmentNotice && <Notice text={commitmentNotice} />}
+          <Notice text={translate('preferences.account.plans.changePlanDialog.unavailable')} isWarning />
+        </>
+      );
     }
     if (!terms) {
       return <div className="h-64 animate-pulse rounded-2xl bg-gray-5" />;
@@ -138,7 +145,7 @@ const ChangeProductPlanDialog = ({
         terms={terms}
         selectedPriceId={chosenPriceId}
         currentPriceId={subscription.priceId}
-        notice={isCommitmentLocked ? getCommitmentLockedText() : undefined}
+        notice={commitmentNotice}
         onBillingTermSelected={chooseTerm}
       />
     );
