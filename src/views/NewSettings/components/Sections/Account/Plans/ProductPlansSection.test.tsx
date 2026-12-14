@@ -16,7 +16,8 @@ import ProductPlansSection from './ProductPlansSection';
 
 const TB = 1024 ** 4;
 
-const { mockState } = vi.hoisted(() => ({
+const { mockState, mockPollVersionLimits } = vi.hoisted(() => ({
+  mockPollVersionLimits: vi.fn(),
   mockState: {
     plan: {} as Record<string, unknown>,
     fileVersions: { limits: null },
@@ -30,6 +31,9 @@ vi.mock('react-redux', async (importOriginal) => ({
 vi.mock('app/store/hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('app/store/hooks')>()),
   useAppDispatch: () => vi.fn(),
+}));
+vi.mock('views/NewSettings/hooks/useVersionLimitsPolling', () => ({
+  useVersionLimitsPolling: () => mockPollVersionLimits,
 }));
 vi.mock('../../Workspace/Billing/CancelSubscriptionDialog', () => ({
   default: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <div>Cancel subscription dialog</div> : null),
@@ -170,12 +174,18 @@ const actionButton = (name: string) => screen.getByRole('button', { name });
 const dialogText = (key: string, values?: Record<string, string>) =>
   i18next.t(`preferences.account.plans.changePlanDialog.${key}`, values);
 
+const payTodayButton = (price: string) =>
+  dialogText('payToday', {
+    price: `${price}${i18next.t('views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes')}`,
+  });
+
 const termOption = (key: string, values?: Record<string, number>) =>
   new RegExp(`^${i18next.t(`checkout.billingTermSelector.${key}`, values)}`);
 
 describe('Plans in Preferences, one card per plan', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    mockPollVersionLimits.mockClear();
     vi.spyOn(navigationService, 'push').mockImplementation(() => undefined);
     vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
     setCurrentPlan({ type: 'free' }, 10 * 1024 ** 3);
@@ -436,14 +446,14 @@ describe('Changing the plan of a subscriber', () => {
     expect(screen.getByText(dialogText('commitment'))).toBeInTheDocument();
   });
 
-  test('When the user chooses a term, then the button says how much is charged today with taxes', async () => {
+  test('When the user chooses a term, then the button says how much is charged today and that taxes are added', async () => {
     mockPlanChange();
     renderSection();
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
 
-    expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
+    expect(screen.getByRole('button', { name: payTodayButton('$199.99') })).toBeEnabled();
   });
 
   test('When the user confirms and the payment goes through, then the plan is changed, a success message is shown and the dialog closes', async () => {
@@ -452,7 +462,7 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
-    fireEvent.click(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(updateSubscriptionPrice).toHaveBeenCalledWith({
@@ -464,6 +474,24 @@ describe('Changing the plan of a subscriber', () => {
       text: dialogText('success'),
       type: ToastType.Success,
     });
+    expect(mockPollVersionLimits).toHaveBeenCalled();
+  });
+
+  test('When refreshing the plan features fails after a change, then the error is reported and the change still succeeds', async () => {
+    mockPlanChange();
+    mockPollVersionLimits.mockRejectedValueOnce(new Error('Version limits unavailable'));
+    renderSection();
+    await openChangePlanDialog();
+
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
+
+    await waitFor(() =>
+      expect(errorService.reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Version limits unavailable' }),
+      ),
+    );
+    expect(notificationsService.show).toHaveBeenCalledWith({ text: dialogText('success'), type: ToastType.Success });
   });
 
   test('When the bank asks to confirm the payment, then the user confirms it with the bank and the change is completed', async () => {
@@ -474,7 +502,7 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
-    fireEvent.click(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(handleNextAction).toHaveBeenCalledWith({ clientSecret: 'pi_secret' });
@@ -486,11 +514,11 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
-    fireEvent.click(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     expect(await screen.findByText('Your card was declined.')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
+    expect(screen.getByRole('button', { name: payTodayButton('$199.99') })).toBeEnabled();
   });
 
   test('When the user does not confirm the payment with the bank, then the reason is shown in the dialog', async () => {
@@ -502,7 +530,7 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
-    fireEvent.click(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) }));
+    fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     expect(await screen.findByText('Authentication failed.')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -580,6 +608,20 @@ describe('Changing the plan of a subscriber', () => {
 
       expect(await screen.findByRole('radio', { name: termOption('lifetime') })).toBeDisabled();
       expect(screen.getAllByRole('radio').filter((option) => !option.hasAttribute('disabled'))).toHaveLength(0);
+      expect(
+        screen.getByText(dialogText('commitmentLockedWithFee', { endDate: '30 Sep 2027', fee: '$89.91' })),
+      ).toBeInTheDocument();
+    });
+
+    test('When the prices of the plan cannot be loaded, then the dialog still says until when the commitment lasts', async () => {
+      const { getProductPrices } = mockPlanChange();
+      getProductPrices.mockRejectedValue(new Error('Payments unavailable'));
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, { commitment: COMMITMENT_ENDING_ON_30_SEP_2027 });
+      renderSection();
+
+      await openChangePlanDialog();
+
+      expect(await screen.findByText(dialogText('unavailable'))).toBeInTheDocument();
       expect(
         screen.getByText(dialogText('commitmentLockedWithFee', { endDate: '30 Sep 2027', fee: '$89.91' })),
       ).toBeInTheDocument();
@@ -673,7 +715,7 @@ describe('Changing the plan of a subscriber', () => {
 
       fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
 
-      expect(screen.getByRole('button', { name: dialogText('payToday', { price: '$241.99' }) })).toBeEnabled();
+      expect(screen.getByRole('button', { name: payTodayButton('$199.99') })).toBeEnabled();
       expect(screen.queryByRole('button', { name: dialogText('cancelSubscription') })).not.toBeInTheDocument();
     });
   });
@@ -717,7 +759,7 @@ describe('Changing the plan of a lifetime user', () => {
     return screen.findByRole('dialog');
   };
 
-  const chooseTerm = async (key: string) =>
+  const chooseBillingTerm = async (key: string) =>
     fireEvent.click(await screen.findByRole('radio', { name: termOption(key) }));
 
   beforeEach(() => {
@@ -746,7 +788,7 @@ describe('Changing the plan of a lifetime user', () => {
     renderSection();
     await openExpandStorageDialog('Ultimate');
 
-    await chooseTerm('lifetime');
+    await chooseBillingTerm('lifetime');
 
     expect(
       await screen.findByText(dialogText('expandWithFeatures', { plan: 'Ultimate', capacity: '3TB' })),
@@ -758,7 +800,7 @@ describe('Changing the plan of a lifetime user', () => {
     renderSection();
     await openExpandStorageDialog('Essential');
 
-    await chooseTerm('lifetime');
+    await chooseBillingTerm('lifetime');
 
     expect(await screen.findByText(dialogText('expandStorageOnly', { capacity: '1TB' }))).toBeInTheDocument();
     expect(screen.queryByText(i18next.t('checkout.billingTermSelector.lifetimeReplaced'))).not.toBeInTheDocument();
@@ -770,7 +812,7 @@ describe('Changing the plan of a lifetime user', () => {
     renderSection();
     await openExpandStorageDialog('Essential');
 
-    await chooseTerm('lifetime');
+    await chooseBillingTerm('lifetime');
 
     expect(await screen.findByText(dialogText('expandStorageOnly', { capacity: '1TB' }))).toBeInTheDocument();
   });
@@ -784,7 +826,7 @@ describe('Changing the plan of a lifetime user', () => {
     renderSection();
     await openExpandStorageDialog('Essential');
 
-    await chooseTerm('lifetime');
+    await chooseBillingTerm('lifetime');
 
     expect(screen.getByRole('button', { name: dialogText('continueToCheckout') })).toBeEnabled();
     expect(screen.queryByText(dialogText('scheduledCancellation'))).not.toBeInTheDocument();
@@ -796,7 +838,7 @@ describe('Changing the plan of a lifetime user', () => {
     renderSection();
     await openExpandStorageDialog('Ultimate');
 
-    await chooseTerm('lifetime');
+    await chooseBillingTerm('lifetime');
 
     expect(
       await screen.findByText(dialogText('expandWithFeatures', { plan: 'Ultimate', capacity: '3TB' })),
@@ -807,7 +849,7 @@ describe('Changing the plan of a lifetime user', () => {
     mockLifetimeCatalog();
     const { onClosePreferences } = renderSection();
     await openExpandStorageDialog('Essential');
-    await chooseTerm('lifetime');
+    await chooseBillingTerm('lifetime');
 
     fireEvent.click(screen.getByRole('button', { name: dialogText('continueToCheckout') }));
 
@@ -824,7 +866,7 @@ describe('Changing the plan of a lifetime user', () => {
     renderSection();
     await openExpandStorageDialog('Essential');
 
-    await chooseTerm('monthly');
+    await chooseBillingTerm('monthly');
 
     expect(await screen.findByText(i18next.t('checkout.billingTermSelector.lifetimeReplaced'))).toBeInTheDocument();
     expect(screen.queryByText(dialogText('expandStorageOnly', { capacity: '1TB' }))).not.toBeInTheDocument();
@@ -836,7 +878,7 @@ describe('Changing the plan of a lifetime user', () => {
     renderSection();
     await openExpandStorageDialog('Essential');
 
-    await chooseTerm('monthly');
+    await chooseBillingTerm('monthly');
 
     expect(
       await screen.findByText(dialogText('storageExceeded', { usage: '1.5TB', capacity: '1TB' })),
@@ -847,7 +889,7 @@ describe('Changing the plan of a lifetime user', () => {
     mockLifetimeCatalog();
     const { onClosePreferences } = renderSection();
     await openExpandStorageDialog('Essential');
-    await chooseTerm('monthly');
+    await chooseBillingTerm('monthly');
 
     fireEvent.click(screen.getByRole('button', { name: dialogText('continueToCheckout') }));
 

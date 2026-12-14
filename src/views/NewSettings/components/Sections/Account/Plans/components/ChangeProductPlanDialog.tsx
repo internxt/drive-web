@@ -66,21 +66,26 @@ const ChangeProductPlanDialog = ({
   const isCommitmentLocked = !isLifetimeUser && !!commitment?.enabled && !commitment.isElegibleForCancellation;
   const earlyCancellationFee = (commitment?.remainingMonths ?? 0) > 1 ? commitment?.earlyCancellationFee : undefined;
   const canCancelSubscription = isCommitmentLocked && (!isCancellationScheduled || earlyCancellationFee !== undefined);
-  const terms = isCommitmentLocked ? billingTerms?.map((term) => ({ ...term, isDisabled: true })) : billingTerms;
+  const selectableBillingTerms = isCommitmentLocked
+    ? billingTerms?.map((billingTerm) => ({ ...billingTerm, isDisabled: true }))
+    : billingTerms;
 
-  const chosenTerm = billingTerms?.find((term) => term.priceId === chosenPriceId);
-  const isLifetimeChosen = chosenTerm?.interval === 'lifetime';
-  const isLifetimeReplaced = isLifetimeUser && !!chosenTerm && !isLifetimeChosen;
+  const chosenBillingTerm = billingTerms?.find((billingTerm) => billingTerm.priceId === chosenPriceId);
+  const isLifetimeChosen = chosenBillingTerm?.interval === 'lifetime';
+  const isLifetimeReplaced = isLifetimeUser && !!chosenBillingTerm && !isLifetimeChosen;
   const isBoughtInCheckout = isLifetimeUser || isLifetimeChosen;
-  const amountChargedToday = chosenTerm ? selectedPlan?.taxes.decimalAmountWithTax : undefined;
+  const amountChargedToday = chosenBillingTerm ? selectedPlan?.price.decimalAmount : undefined;
+  const plusTaxesText = translate(
+    'views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes',
+  );
   const priceChargedToday =
-    chosenTerm && amountChargedToday !== undefined
-      ? `${Currency[chosenTerm.currency]}${formatPrice(amountChargedToday)}`
+    chosenBillingTerm && amountChargedToday !== undefined
+      ? `${Currency[chosenBillingTerm.currency]}${formatPrice(amountChargedToday)}${plusTaxesText}`
       : undefined;
   const planCapacity = bytesToString(plan.bytes);
   const planTitle = getPlanTitle(plan.planName, planCapacity, translate);
 
-  const chooseTerm = (priceId: string) => {
+  const chooseBillingTerm = (priceId: string) => {
     setErrorMessage(undefined);
     setChosenPriceId(priceId);
   };
@@ -112,10 +117,8 @@ const ChangeProductPlanDialog = ({
         ? translate('preferences.account.plans.changePlanDialog.commitmentEnding', { endDate })
         : translate('preferences.account.plans.changePlanDialog.commitmentLocked', { endDate });
     }
-    const taxes = isTaxEnabled
-      ? translate('views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes')
-      : '';
-    const fee = `${currencyService.getCurrencySymbol(currency)}${formatPrice(earlyCancellationFee)}${taxes}`;
+    const feeTaxesText = isTaxEnabled ? plusTaxesText : '';
+    const fee = `${currencyService.getCurrencySymbol(currency)}${formatPrice(earlyCancellationFee)}${feeTaxesText}`;
     return isCancellationScheduled
       ? translate('preferences.account.plans.changePlanDialog.commitmentEndingWithFee', { endDate, fee })
       : translate('preferences.account.plans.changePlanDialog.commitmentLockedWithFee', { endDate, fee });
@@ -136,28 +139,35 @@ const ChangeProductPlanDialog = ({
   };
 
   const onConfirm = () => {
-    if (!chosenTerm) return;
+    if (!chosenBillingTerm) return;
     if (isBoughtInCheckout) {
-      onCheckoutChosen(chosenTerm.priceId);
+      onCheckoutChosen(chosenBillingTerm.priceId);
       return;
     }
-    void changePlan(chosenTerm.priceId);
+    void changePlan(chosenBillingTerm.priceId);
   };
 
-  const renderTerms = () => {
+  const renderBillingTerms = () => {
+    const commitmentNotice = isCommitmentLocked ? getCommitmentLockedText() : undefined;
+
     if (isProductUnavailable) {
-      return <Notice text={translate('preferences.account.plans.changePlanDialog.unavailable')} isWarning />;
+      return (
+        <>
+          {commitmentNotice && <Notice text={commitmentNotice} />}
+          <Notice text={translate('preferences.account.plans.changePlanDialog.unavailable')} isWarning />
+        </>
+      );
     }
-    if (!terms) {
+    if (!selectableBillingTerms) {
       return <div className="h-64 animate-pulse rounded-2xl bg-gray-5" />;
     }
     return (
       <CheckoutBillingTermSelector
-        terms={terms}
+        terms={selectableBillingTerms}
         selectedPriceId={chosenPriceId}
         currentPriceId={currentPriceId}
-        notice={isCommitmentLocked ? getCommitmentLockedText() : undefined}
-        onBillingTermSelected={chooseTerm}
+        notice={commitmentNotice}
+        onBillingTermSelected={chooseBillingTerm}
       />
     );
   };
@@ -173,9 +183,9 @@ const ChangeProductPlanDialog = ({
           <Notice text={translate('preferences.account.plans.changePlanDialog.scheduledCancellation')} />
         )}
 
-        {renderTerms()}
+        {renderBillingTerms()}
 
-        {chosenTerm?.hasCommitment && (
+        {chosenBillingTerm?.hasCommitment && (
           <Notice text={translate('preferences.account.plans.changePlanDialog.commitment')} />
         )}
         {isLifetimeChosen && !isLifetimeUser && (
@@ -205,7 +215,7 @@ const ChangeProductPlanDialog = ({
                 : translate('preferences.account.plans.changePlanDialog.cancelSubscription')}
             </Button>
           )}
-          <Button variant="primary" onClick={onConfirm} loading={isChangingPlan} disabled={!chosenTerm}>
+          <Button variant="primary" onClick={onConfirm} loading={isChangingPlan} disabled={!chosenBillingTerm}>
             {getConfirmText()}
           </Button>
         </div>

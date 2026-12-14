@@ -22,7 +22,9 @@ export const CheckoutBillingTermSelector = ({
   const { translate } = useTranslationContext();
   const titleId = useId();
   const isLifetimeBlocked = terms.some((term) => term.isDisabled);
-  const lifetimeFallbackMessage = isLifetimeBlocked ? translate('checkout.billingTermSelector.lifetimeBlocked') : undefined;
+  const lifetimeFallbackMessage = isLifetimeBlocked
+    ? translate('checkout.billingTermSelector.lifetimeBlocked')
+    : undefined;
   const shownNotice = notice ?? lifetimeFallbackMessage;
 
   return (

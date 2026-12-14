@@ -5,6 +5,7 @@ import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { useAppDispatch } from 'app/store/hooks';
 import { planThunks } from 'app/store/slices/plan';
+import errorService from 'services/error.service';
 import navigationService from 'services/navigation.service';
 import { AvailablePlan } from './useAvailablePlans';
 import { useVersionLimitsPolling } from './useVersionLimitsPolling';
@@ -48,9 +49,9 @@ export const usePlanChange = ({ subscription, onClosePreferences, onCancelSubscr
       type: ToastType.Success,
     });
     setTimeout(() => {
-      dispatch(planThunks.initializeThunk());
+      void dispatch(planThunks.initializeThunk());
     }, PLAN_REFRESH_DELAY_MS);
-    pollVersionLimitsUntilChanged();
+    pollVersionLimitsUntilChanged().catch((error) => errorService.reportError(errorService.castError(error)));
   };
 
   const buyInCheckout = (priceId: string) => {
