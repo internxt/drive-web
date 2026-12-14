@@ -74,6 +74,7 @@ const ChangeProductPlanDialog = ({
   const isLifetimeChosen = chosenBillingTerm?.interval === 'lifetime';
   const isLifetimeReplaced = isLifetimeUser && !!chosenBillingTerm && !isLifetimeChosen;
   const isBoughtInCheckout = isLifetimeUser || isLifetimeChosen;
+  const showScheduledCancellationNotice = isCancellationScheduled && !isCommitmentLocked && !isLifetimeChosen;
   const amountChargedToday = chosenBillingTerm ? selectedPlan?.price.decimalAmount : undefined;
   const plusTaxesText = translate(
     'views.account.tabs.billing.cancelSubscriptionModal.options.endNow.confirmationModal.plusTaxes',
@@ -118,7 +119,7 @@ const ChangeProductPlanDialog = ({
         : translate('preferences.account.plans.changePlanDialog.commitmentLocked', { endDate });
     }
     const feeTaxesText = isTaxEnabled ? plusTaxesText : '';
-    const fee = `${currencyService.getCurrencySymbol(currency)}${formatPrice(earlyCancellationFee)}${feeTaxesText}`;
+    const fee = `${currencyService.getCurrencySymbol(currency)}${earlyCancellationFee.toFixed(2)}${feeTaxesText}`;
     return isCancellationScheduled
       ? translate('preferences.account.plans.changePlanDialog.commitmentEndingWithFee', { endDate, fee })
       : translate('preferences.account.plans.changePlanDialog.commitmentLockedWithFee', { endDate, fee });
@@ -179,7 +180,7 @@ const ChangeProductPlanDialog = ({
           {translate('preferences.account.plans.changePlanDialog.title', { plan: planTitle })}
         </h3>
 
-        {isCancellationScheduled && !isCommitmentLocked && (
+        {showScheduledCancellationNotice && (
           <Notice text={translate('preferences.account.plans.changePlanDialog.scheduledCancellation')} />
         )}
 

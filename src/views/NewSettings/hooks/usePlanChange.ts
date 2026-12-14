@@ -3,14 +3,11 @@ import { UserSubscription } from '@internxt/sdk/dist/drive/payments/types/types'
 import { AppView } from 'app/core/types';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
-import { useAppDispatch } from 'app/store/hooks';
-import { planThunks } from 'app/store/slices/plan';
 import errorService from 'services/error.service';
 import navigationService from 'services/navigation.service';
 import { AvailablePlan } from './useAvailablePlans';
+import { useSubscriptionChangePolling } from './useSubscriptionChangePolling';
 import { useVersionLimitsPolling } from './useVersionLimitsPolling';
-
-const PLAN_REFRESH_DELAY_MS = 2000;
 
 interface UsePlanChangeProps {
   subscription: UserSubscription | null | undefined;
@@ -20,7 +17,7 @@ interface UsePlanChangeProps {
 
 export const usePlanChange = ({ subscription, onClosePreferences, onCancelSubscription }: UsePlanChangeProps) => {
   const { translate } = useTranslationContext();
-  const dispatch = useAppDispatch();
+  const refreshPlanOnceSubscriptionChanges = useSubscriptionChangePolling();
   const pollVersionLimitsUntilChanged = useVersionLimitsPolling();
   const [planToChangeTo, setPlanToChangeTo] = useState<AvailablePlan>();
 
@@ -48,9 +45,7 @@ export const usePlanChange = ({ subscription, onClosePreferences, onCancelSubscr
       text: translate('preferences.account.plans.changePlanDialog.success'),
       type: ToastType.Success,
     });
-    setTimeout(() => {
-      void dispatch(planThunks.initializeThunk());
-    }, PLAN_REFRESH_DELAY_MS);
+    refreshPlanOnceSubscriptionChanges().catch((error) => errorService.reportError(errorService.castError(error)));
     pollVersionLimitsUntilChanged().catch((error) => errorService.reportError(errorService.castError(error)));
   };
 

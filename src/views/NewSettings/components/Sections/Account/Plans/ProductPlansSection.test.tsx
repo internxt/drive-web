@@ -16,8 +16,9 @@ import ProductPlansSection from './ProductPlansSection';
 
 const TB = 1024 ** 4;
 
-const { mockState, mockPollVersionLimits } = vi.hoisted(() => ({
+const { mockState, mockPollVersionLimits, mockRefreshPlan } = vi.hoisted(() => ({
   mockPollVersionLimits: vi.fn(),
+  mockRefreshPlan: vi.fn(),
   mockState: {
     plan: {} as Record<string, unknown>,
     fileVersions: { limits: null },
@@ -34,6 +35,9 @@ vi.mock('app/store/hooks', async (importOriginal) => ({
 }));
 vi.mock('views/NewSettings/hooks/useVersionLimitsPolling', () => ({
   useVersionLimitsPolling: () => mockPollVersionLimits,
+}));
+vi.mock('views/NewSettings/hooks/useSubscriptionChangePolling', () => ({
+  useSubscriptionChangePolling: () => mockRefreshPlan,
 }));
 vi.mock('../../Workspace/Billing/CancelSubscriptionDialog', () => ({
   default: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <div>Cancel subscription dialog</div> : null),
@@ -403,6 +407,8 @@ describe('Changing the plan of a subscriber', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    mockPollVersionLimits.mockReset().mockResolvedValue(undefined);
+    mockRefreshPlan.mockReset().mockResolvedValue(undefined);
     vi.spyOn(navigationService, 'push').mockImplementation(() => undefined);
     vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
     vi.spyOn(notificationsService, 'show').mockImplementation(() => 'toast');
@@ -475,6 +481,7 @@ describe('Changing the plan of a subscriber', () => {
       type: ToastType.Success,
     });
     expect(mockPollVersionLimits).toHaveBeenCalled();
+    expect(mockRefreshPlan).toHaveBeenCalled();
   });
 
   test('When refreshing the plan features fails after a change, then the error is reported and the change still succeeds', async () => {
@@ -544,6 +551,18 @@ describe('Changing the plan of a subscriber', () => {
     await openChangePlanDialog();
 
     expect(await screen.findByText(dialogText('scheduledCancellation'))).toBeInTheDocument();
+  });
+
+  test('When the user had a scheduled cancellation and chooses lifetime, then only the lifetime notice is shown', async () => {
+    mockPlanChange();
+    setCurrentPlan(YEARLY_ESSENTIAL_SUBSCRIBER, TB, { scheduledCancellation: true });
+    renderSection();
+    await openChangePlanDialog();
+
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('lifetime') }));
+
+    expect(screen.getByText(dialogText('lifetime'))).toBeInTheDocument();
+    expect(screen.queryByText(dialogText('scheduledCancellation'))).not.toBeInTheDocument();
   });
 
   test('When the user chooses lifetime, then they are told the subscription is cancelled with no refund and can continue to the checkout for that lifetime', async () => {
@@ -624,6 +643,20 @@ describe('Changing the plan of a subscriber', () => {
       expect(await screen.findByText(dialogText('unavailable'))).toBeInTheDocument();
       expect(
         screen.getByText(dialogText('commitmentLockedWithFee', { endDate: '30 Sep 2027', fee: '$89.91' })),
+      ).toBeInTheDocument();
+    });
+
+    test('When the early cancellation fee has more than two decimals, then it is rounded to the cent that is charged', async () => {
+      mockPlanChange();
+      setCurrentPlan(MONTHLY_COMMITMENT_SUBSCRIBER, TB, {
+        commitment: { ...COMMITMENT_ENDING_ON_30_SEP_2027, earlyCancellationFee: 9.949 },
+      });
+      renderSection();
+
+      await openChangePlanDialog();
+
+      expect(
+        await screen.findByText(dialogText('commitmentLockedWithFee', { endDate: '30 Sep 2027', fee: '$9.95' })),
       ).toBeInTheDocument();
     });
 
