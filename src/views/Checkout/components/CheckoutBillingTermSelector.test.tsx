@@ -24,7 +24,7 @@ const TERMS = [
   term({ priceId: 'price_lifetime', interval: 'lifetime', amount: 299 }),
 ];
 
-const renderSelector = (terms: BillingTerm[] = TERMS) => {
+const renderSelector = (terms: BillingTerm[] = TERMS, notice?: string) => {
   void i18next.init({ lng: 'en', resources: { en: { translation: enJson } }, initAsync: false });
   const onBillingTermSelected = vi.fn();
 
@@ -34,6 +34,7 @@ const renderSelector = (terms: BillingTerm[] = TERMS) => {
         <CheckoutBillingTermSelector
           terms={terms}
           selectedPriceId="price_3_years"
+          notice={notice}
           onBillingTermSelected={onBillingTermSelected}
         />
       </TranslationProvider>
@@ -69,5 +70,12 @@ describe('Billing term selector in the checkout', () => {
     fireEvent.click(lifetimeOption);
     expect(onBillingTermSelected).not.toHaveBeenCalled();
     expect(screen.getByText(/once your subscription can be cancelled/)).toBeInTheDocument();
+  });
+
+  test('When the screen explains why the terms are blocked, then only that explanation is shown', () => {
+    renderSelector([TERMS[0], { ...TERMS[2], isDisabled: true }], 'Your plan has a 12-month commitment.');
+
+    expect(screen.getByText('Your plan has a 12-month commitment.')).toBeInTheDocument();
+    expect(screen.queryByText(i18next.t('checkout.billingTermSelector.lifetimeBlocked'))).not.toBeInTheDocument();
   });
 });

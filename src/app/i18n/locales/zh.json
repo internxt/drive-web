@@ -256,7 +256,9 @@
       "lifetime": "终身",
       "lifetimeDescription": "一次性付款",
       "perMonth": "每月 {{price}}",
-      "lifetimeBlocked": "当您可以取消订阅时（12 个月承诺期结束或支付提前取消费用后），即可购买终身方案。"
+      "currentPlan": "当前套餐",
+      "lifetimeBlocked": "当您可以取消订阅时（12 个月承诺期结束或支付提前取消费用后），即可购买终身方案。",
+      "lifetimeReplaced": "您的终身套餐将被此订阅替换，您将失去已累积的存储空间。如果您之后取消订阅，将恢复为免费套餐。"
     },
     "productCard": {
       "renewalTitle": {
@@ -1946,6 +1948,28 @@
         "fromPerMonth": "每月 {{price}} 起",
         "oneTimePayment": "{{price}} 一次性付款",
         "loadError": "无法加载套餐，请稍后再试。",
+        "changePlanDialog": {
+          "title": "更改为 {{plan}}",
+          "expandWithFeatures": "您将额外获得 {{capacity}} 存储空间以及 {{plan}} 的功能。",
+          "expandStorageOnly": "您将额外获得 {{capacity}} 存储空间。您套餐的功能保持不变。",
+          "scheduledCancellation": "您的订阅已安排取消。更改套餐后，订阅将保持有效。",
+          "commitment": "此套餐有 12 个月的承诺期。前 30 天过后，在 12 个月结束前您将无法更改或取消，除非支付提前取消费用。",
+          "commitmentLocked": "您的套餐有 12 个月的承诺期，至 {{endDate}} 结束，之后将自动续订 12 个月。如需更换套餐，请在该日期前取消订阅，并在订阅结束后选择新套餐。",
+          "commitmentLockedWithFee": "您的套餐有 12 个月的承诺期，至 {{endDate}} 结束，之后将自动续订 12 个月。如需更换套餐，请在该日期前取消订阅，并在订阅结束后选择新套餐，或现在支付 {{fee}} 提前结束承诺期。",
+          "commitmentEnding": "您的订阅将于 {{endDate}} 结束，届时 12 个月的承诺期期满。之后您可以选择新套餐。",
+          "commitmentEndingWithFee": "您的订阅将于 {{endDate}} 结束，届时 12 个月的承诺期期满。之后您可以选择新套餐，或现在支付 {{fee}} 提前结束承诺期。",
+          "endCommitmentEarly": "提前结束承诺期",
+          "cancelSubscription": "取消订阅",
+          "lifetime": "如果您购买终身套餐，您的订阅将立即取消，剩余时间不予退款。",
+          "storageExceeded": "您已使用 {{usage}}，超过此套餐包含的 {{capacity}}。",
+          "unavailable": "无法加载此套餐的价格。请稍后再试。",
+          "cancel": "取消",
+          "changePlan": "更改套餐",
+          "payToday": "今天支付 {{price}}",
+          "continueToCheckout": "继续结账",
+          "success": "您的套餐已更新",
+          "error": "无法更改您的套餐。请稍后再试。"
+        },
         "freeForever": "永久免费",
         "billedAnnually": "/月 按年计费",
         "month": "月",

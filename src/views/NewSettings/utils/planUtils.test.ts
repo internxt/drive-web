@@ -6,6 +6,7 @@ import {
   getPlanInfo,
   getPlanName,
   getRenewalPeriod,
+  isHigherProduct,
   isSamePlan,
 } from './planUtils';
 import { DisplayPrice, RenewalPeriod, UserSubscription } from '@internxt/sdk/dist/drive/payments/types/types';
@@ -306,6 +307,38 @@ describe('planUtils', () => {
       });
 
       expect(result).toBe('downgrade');
+    });
+  });
+
+  describe('Comparing the plan of two products', () => {
+    const ONE_TB = 1099511627776;
+
+    test('When both products have a known plan, then the higher plan wins even with less storage', () => {
+      const ultimate = { planName: 'ultimate', bytes: ONE_TB };
+      const premium = { planName: 'premium', bytes: 5 * ONE_TB };
+
+      expect(isHigherProduct(ultimate, premium, 5 * ONE_TB)).toBe(true);
+      expect(isHigherProduct(premium, ultimate, ONE_TB)).toBe(false);
+    });
+
+    test('When both products have the same plan, then it is not higher', () => {
+      const premium = { planName: 'premium', bytes: 2 * ONE_TB };
+
+      expect(isHigherProduct(premium, { planName: 'premium', bytes: ONE_TB }, ONE_TB)).toBe(false);
+    });
+
+    test('When one of the plans is unknown, then the storage of both products is compared', () => {
+      const premium = { planName: 'premium', bytes: 2 * ONE_TB };
+
+      expect(isHigherProduct(premium, { planName: 'legacy', bytes: ONE_TB }, 10 * ONE_TB)).toBe(true);
+      expect(isHigherProduct(premium, { planName: 'legacy', bytes: 3 * ONE_TB }, ONE_TB)).toBe(false);
+    });
+
+    test('When the current product is not in the catalog, then the storage of the current plan is used', () => {
+      const premium = { planName: 'premium', bytes: 2 * ONE_TB };
+
+      expect(isHigherProduct(premium, undefined, ONE_TB)).toBe(true);
+      expect(isHigherProduct(premium, undefined, 4 * ONE_TB)).toBe(false);
     });
   });
 });

@@ -144,6 +144,19 @@ const getProductPlanAction = ({
   return 'changePlan';
 };
 
+const getPlanRank = (planName?: string): number | undefined => (planName ? PLAN_RANKS[planName] : undefined);
+
+const isHigherProduct = (
+  product: { planName?: string; bytes: number },
+  currentProduct: { planName?: string; bytes: number } | undefined,
+  currentPlanBytes: number,
+): boolean => {
+  const productRank = getPlanRank(product.planName);
+  const currentRank = getPlanRank(currentProduct?.planName);
+  if (productRank !== undefined && currentRank !== undefined) return productRank > currentRank;
+  return product.bytes > (currentProduct?.bytes ?? currentPlanBytes);
+};
+
 const getPlanName = (storagePlan: StoragePlan | null, limit?: number) => {
   if (storagePlan?.simpleName) return storagePlan?.simpleName;
   if (limit) return bytesToString(limit, false);
@@ -201,6 +214,7 @@ export {
   getPlanInfo,
   getPlanName,
   getProductPlanAction,
+  isHigherProduct,
   getRenewalPeriod,
   isSamePlan,
 };

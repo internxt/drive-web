@@ -258,7 +258,9 @@
       "lifetime": "Vitalício",
       "lifetimeDescription": "Pagamento único",
       "perMonth": "{{price}}/mês",
-      "lifetimeBlocked": "Os planos vitalícios ficam disponíveis quando puder cancelar a sua subscrição: no fim da fidelização de 12 meses ou depois de pagar a taxa de cancelamento antecipado."
+      "currentPlan": "Plano atual",
+      "lifetimeBlocked": "Os planos vitalícios ficam disponíveis quando puder cancelar a sua subscrição: no fim da fidelização de 12 meses ou depois de pagar a taxa de cancelamento antecipado.",
+      "lifetimeReplaced": "O seu plano vitalício será substituído por esta subscrição e perderá o armazenamento que acumulou. Se cancelar a subscrição mais tarde, voltará ao plano gratuito."
     },
     "productCard": {
       "renewalTitle": {
@@ -1958,6 +1960,28 @@
         "fromPerMonth": "A partir de {{price}}/mês",
         "oneTimePayment": "{{price}} pagamento único",
         "loadError": "Não foi possível carregar os planos. Tente novamente mais tarde.",
+        "changePlanDialog": {
+          "title": "Mudar para {{plan}}",
+          "expandWithFeatures": "Vais obter mais {{capacity}} de armazenamento e as funcionalidades do {{plan}}.",
+          "expandStorageOnly": "Vais obter mais {{capacity}} de armazenamento. As funcionalidades do teu plano mantêm-se.",
+          "scheduledCancellation": "A tua subscrição tem um cancelamento agendado. Se mudares de plano, ela continuará ativa.",
+          "commitment": "Este plano tem um compromisso de 12 meses. Após os primeiros 30 dias, não poderás mudá-lo nem cancelá-lo até terminarem os 12 meses, a menos que pagues a taxa de cancelamento antecipado.",
+          "commitmentLocked": "O teu plano tem um compromisso de 12 meses até {{endDate}} e depois renova-se por mais 12 meses. Para mudar de plano, cancela a tua subscrição antes dessa data e escolhe o novo plano quando terminar.",
+          "commitmentLockedWithFee": "O teu plano tem um compromisso de 12 meses até {{endDate}} e depois renova-se por mais 12 meses. Para mudar de plano, cancela a tua subscrição antes dessa data e escolhe o novo plano quando terminar, ou termina o compromisso agora pagando {{fee}}.",
+          "commitmentEnding": "A tua subscrição termina a {{endDate}}, quando acaba o compromisso de 12 meses. Nessa altura poderás escolher um novo plano.",
+          "commitmentEndingWithFee": "A tua subscrição termina a {{endDate}}, quando acaba o compromisso de 12 meses. Nessa altura poderás escolher um novo plano, ou terminar o compromisso agora pagando {{fee}}.",
+          "endCommitmentEarly": "Terminar o compromisso antecipadamente",
+          "cancelSubscription": "Cancelar subscrição",
+          "lifetime": "Se comprares o plano vitalício, a tua subscrição será cancelada de imediato e o tempo restante não será reembolsado.",
+          "storageExceeded": "Estás a usar {{usage}}, mais do que os {{capacity}} incluídos neste plano.",
+          "unavailable": "Não foi possível carregar os preços deste plano. Tenta novamente mais tarde.",
+          "cancel": "Cancelar",
+          "changePlan": "Mudar de plano",
+          "payToday": "Pagar {{price}} hoje",
+          "continueToCheckout": "Continuar para o pagamento",
+          "success": "O teu plano foi atualizado",
+          "error": "Não foi possível mudar o teu plano. Tenta novamente mais tarde."
+        },
         "freeForever": "Grátis para sempre",
         "billedAnnually": "/mês cobrado anualmente",
         "month": "Mês",

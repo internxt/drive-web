@@ -102,6 +102,7 @@ const CheckoutViewWrapper = () => {
     billingTerms,
     defaultTerm,
     selectedPlan: productSelectedPlan,
+    replacesLifetimePlan,
     isProductUnavailable,
   } = useProductBillingTerms({
     productId,
@@ -179,6 +180,7 @@ const CheckoutViewWrapper = () => {
   });
 
   const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
+  const termNotice = replacesLifetimePlan ? translate('checkout.billingTermSelector.lifetimeReplaced') : undefined;
   const { doRegister } = useSignUp('activate');
   const { handleUserPayment } = useUserPayment();
   const userAuthComponentRef = useRef<HTMLDivElement>(null);
@@ -570,6 +572,7 @@ const CheckoutViewWrapper = () => {
                 pendingAccountSetupEmail,
                 billingTerms,
                 selectedTermPriceId: productSelectedPlan?.price.id,
+                termNotice,
               }}
               userAuthComponentRef={userAuthComponentRef}
               showCouponCode={!paramMobileToken}

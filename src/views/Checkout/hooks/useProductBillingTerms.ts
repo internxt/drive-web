@@ -7,7 +7,6 @@ import {
   BillingTerm,
   getCheapestMonthlyBillingTerm,
   getBillingTermLengthInMonths,
-  isLifetimePrice,
   toBillingTerm,
   toPriceWithTax,
 } from '../utils';
@@ -30,7 +29,6 @@ interface UseProductBillingTermsProps {
 
 /**
  * Loads the billing terms of a product that the user can buy:
- * - a lifetime user can only buy lifetime, which adds storage to what they already have;
  * - a subscriber still in their commitment period sees lifetime disabled until they can cancel.
  * The default term is the cheapest per month, the same price the plan cards show as "From".
  * Prices already loaded for a coupon (or for none) are reused, so removing a coupon applied in the checkout shows the
@@ -91,13 +89,11 @@ export const useProductBillingTerms = ({
   const billingTerms = useMemo(() => {
     if (!loadedPrices) return undefined;
 
-    const isLifetimeUser = subscription?.type === 'lifetime';
     const hasActiveCommitment =
       subscription?.type === 'subscription' && !!commitment?.enabled && !commitment.isElegibleForCancellation;
 
     return loadedPrices.prices
       .filter((price) => !onlyPriceId || price.id === onlyPriceId)
-      .filter((price) => !isLifetimeUser || isLifetimePrice(price))
       .map((price) => toBillingTerm(price, hasActiveCommitment))
       .filter((term): term is BillingTerm => term !== undefined)
       .sort((a, b) => getBillingTermLengthInMonths(a) - getBillingTermLengthInMonths(b));
@@ -120,6 +116,8 @@ export const useProductBillingTerms = ({
   }, [selectedPlan]);
 
   const isProductUnavailable = loadedPrices ? purchasableTerms.length === 0 : hasFailedToLoad;
+  const replacesLifetimePlan =
+    subscription?.type === 'lifetime' && !!selectedPlan && selectedPlan.price.interval !== 'lifetime';
 
-  return { billingTerms, defaultTerm, selectedPlan, isProductUnavailable };
+  return { billingTerms, defaultTerm, selectedPlan, isProductUnavailable, replacesLifetimePlan };
 };
