@@ -6,6 +6,7 @@ import {
   getPlanInfo,
   getPlanName,
   getRenewalPeriod,
+  isHigherProduct,
   isSamePlan,
 } from './planUtils';
 import { DisplayPrice, RenewalPeriod, UserSubscription } from '@internxt/sdk/dist/drive/payments/types/types';
@@ -13,12 +14,6 @@ import { UsageResponseV2 } from '@internxt/sdk/dist/drive/storage/types';
 
 vi.mock('i18next', () => ({
   t: vi.fn((key: string) => key),
-}));
-
-vi.mock('views/Checkout/services', () => ({
-  currencyService: {
-    getCurrencySymbol: vi.fn((currency: string) => (currency === 'eur' ? '€' : '$')),
-  },
 }));
 
 vi.mock('app/drive/services/size.service', () => ({
@@ -59,10 +54,10 @@ describe('planUtils', () => {
 
   describe('getPlanInfo', () => {
     it('should format plan info for different intervals', () => {
-      const annualPlan = { price: 49.99, currency: 'eur', paymentInterval: RenewalPeriod.Annually } as any;
+      const annualPlan = { price: 49.99, currency: 'eur', renewalPeriod: RenewalPeriod.Annually } as any;
       expect(getPlanInfo(annualPlan)).toContain('49.99');
 
-      const monthlyPlan = { monthlyPrice: 9.99, currency: 'usd', paymentInterval: RenewalPeriod.Monthly } as any;
+      const monthlyPlan = { monthlyPrice: 9.99, currency: 'usd', renewalPeriod: RenewalPeriod.Monthly } as any;
       expect(getPlanInfo(monthlyPlan)).toContain('9.99');
 
       expect(getPlanInfo(null)).toBe('views.account.tabs.billing.cancelSubscriptionModal.infoBox.free');
@@ -312,6 +307,38 @@ describe('planUtils', () => {
       });
 
       expect(result).toBe('downgrade');
+    });
+  });
+
+  describe('Comparing the plan of two products', () => {
+    const ONE_TB = 1099511627776;
+
+    test('When both products have a known plan, then the higher plan wins even with less storage', () => {
+      const ultimate = { planName: 'ultimate', bytes: ONE_TB };
+      const premium = { planName: 'premium', bytes: 5 * ONE_TB };
+
+      expect(isHigherProduct(ultimate, premium, 5 * ONE_TB)).toBe(true);
+      expect(isHigherProduct(premium, ultimate, ONE_TB)).toBe(false);
+    });
+
+    test('When both products have the same plan, then it is not higher', () => {
+      const premium = { planName: 'premium', bytes: 2 * ONE_TB };
+
+      expect(isHigherProduct(premium, { planName: 'premium', bytes: ONE_TB }, ONE_TB)).toBe(false);
+    });
+
+    test('When one of the plans is unknown, then the storage of both products is compared', () => {
+      const premium = { planName: 'premium', bytes: 2 * ONE_TB };
+
+      expect(isHigherProduct(premium, { planName: 'legacy', bytes: ONE_TB }, 10 * ONE_TB)).toBe(true);
+      expect(isHigherProduct(premium, { planName: 'legacy', bytes: 3 * ONE_TB }, ONE_TB)).toBe(false);
+    });
+
+    test('When the current product is not in the catalog, then the storage of the current plan is used', () => {
+      const premium = { planName: 'premium', bytes: 2 * ONE_TB };
+
+      expect(isHigherProduct(premium, undefined, ONE_TB)).toBe(true);
+      expect(isHigherProduct(premium, undefined, 4 * ONE_TB)).toBe(false);
     });
   });
 });
