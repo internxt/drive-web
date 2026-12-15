@@ -51,6 +51,10 @@ const MONTHLY_WITH_COMMITMENT_TERM: BillingTerm = {
   isDisabled: false,
 };
 
+const MONTHLY_TERM: BillingTerm = { ...MONTHLY_WITH_COMMITMENT_TERM, hasCommitment: false };
+
+const ANNUAL_BILLED_MONTHLY_NOTICE = /^Annual plan, billed at/;
+
 const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
   void i18next.init({ lng: 'en', resources: { en: { translation: enJson } }, initAsync: false });
 
@@ -96,5 +100,24 @@ describe('Checkout summary of the plan being bought', () => {
 
     expect(screen.getByText(/annual$/)).toBeInTheDocument();
     expect(screen.getByText('Billed monthly')).toBeInTheDocument();
+  });
+
+  test('When the monthly term without commitment is chosen, then the summary does not present it as an annual plan', () => {
+    renderCard(MONTHLY_PLAN, MONTHLY_TERM);
+
+    expect(screen.getByText('Billed every month')).toBeInTheDocument();
+    expect(screen.queryByText(ANNUAL_BILLED_MONTHLY_NOTICE)).not.toBeInTheDocument();
+  });
+
+  test('When the monthly term with a commitment is chosen, then the summary explains it is an annual plan billed monthly', () => {
+    renderCard(MONTHLY_PLAN, MONTHLY_WITH_COMMITMENT_TERM);
+
+    expect(screen.getByText(ANNUAL_BILLED_MONTHLY_NOTICE)).toBeInTheDocument();
+  });
+
+  test('When a monthly price is bought from a link without choosing a term, then the summary still explains it is an annual plan billed monthly', () => {
+    renderCard(MONTHLY_PLAN);
+
+    expect(screen.getByText(ANNUAL_BILLED_MONTHLY_NOTICE)).toBeInTheDocument();
   });
 });

@@ -76,6 +76,7 @@ export const CheckoutProductCard = ({
   const renewalTitle = selectedTerm
     ? getBillingTermLabel(selectedTerm, translate)
     : translate(`checkout.productCard.renewalTitle.${priceData.interval}`);
+  const isAnnualPlanBilledMonthly = selectedTerm ? selectedTerm.hasCommitment : priceData.interval === 'month';
   const billedText = selectedTerm
     ? getBillingTermDescription(selectedTerm, translate)
     : translate(`checkout.productCard.billed.${priceData.interval}`);
@@ -216,7 +217,7 @@ export const CheckoutProductCard = ({
           </Button>
         </div>
       </div>
-      {priceData.interval === 'month' && (
+      {isAnnualPlanBilledMonthly && (
         <p className="text-gray-60 text-sm">
           {translate('checkout.productCard.annualBillingTemplate', {
             priceNow: totalAmountFormatted,

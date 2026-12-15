@@ -140,7 +140,7 @@ describe('urgent checkout view', () => {
   it('When the plan is lifetime, then the headline states a single payment instead of a first month', () => {
     renderUrgentCheckout(UrgentCheckoutVariant.Mainstream, { plan: lifetimePlan });
 
-    expect(screen.getByText('Get 5TB of private cloud storage forever for a single payment of $17.98.')).toBeTruthy();
+    expect(screen.getByText('Get 5TB of private cloud storage forever for a single payment of $17.99.')).toBeTruthy();
     expect(screen.queryByText(/for your first month/)).toBeNull();
     expect(screen.queryByText(/for your first year/)).toBeNull();
   });

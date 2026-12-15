@@ -46,7 +46,6 @@ const CancelSubscriptionDialog = ({
   onClose,
 }: CancelSubscriptionModalProps): JSX.Element => {
   const { translate } = useTranslationContext();
-  const [view, setView] = useState<View>('cancelPlan');
 
   const isBusiness = userType === UserType.Business;
   const isTaxEnabled = individualPlan?.tax.enabled;
@@ -72,15 +71,21 @@ const CancelSubscriptionDialog = ({
 
   const cancelLegacySubscriptionDescription = getSimpleCancellationDescription();
 
-  useEffect(() => {
-    if (shouldDisplayCancellationIncentiveDialog) {
-      setView('cancellationIncentive');
-    } else if (isBusiness || isElegibleForCancellation) {
-      setView('simpleCancelSub');
-    }
-  }, [isCommitmentEnabled, isCancellationTrialRedeemed, userType]);
+  const getFirstView = (): View => {
+    if (shouldDisplayCancellationIncentiveDialog) return 'cancellationIncentive';
+    if (isBusiness || !isCommitmentEnabled || isElegibleForCancellation) return 'simpleCancelSub';
+    return 'cancelPlan';
+  };
 
-  const isModalOpen = (currentView: View) => isOpen && view === currentView;
+  const firstView = getFirstView();
+  const [view, setView] = useState<View>(firstView);
+
+  useEffect(() => {
+    setView(firstView);
+  }, [firstView]);
+
+  const isPlanKnown = isBusiness || !!individualPlan;
+  const isModalOpen = (currentView: View) => isOpen && isPlanKnown && view === currentView;
 
   const onOpenCancelRenewalDialog = () => {
     setView('cancelRenewal');

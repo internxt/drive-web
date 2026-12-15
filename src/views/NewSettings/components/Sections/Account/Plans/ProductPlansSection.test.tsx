@@ -164,9 +164,9 @@ const renderSection = () => {
       </TranslationProvider>
     </I18nextProvider>
   );
-  const { rerender } = render(section());
+  const { container, rerender } = render(section());
 
-  return { onClosePreferences, rerender: () => rerender(section()) };
+  return { container, onClosePreferences, rerender: () => rerender(section()) };
 };
 
 const selectPlan = async (planName: string) => {
@@ -430,6 +430,15 @@ describe('Changing the plan of a subscriber', () => {
       screen.getAllByRole('radio').filter((option) => option.getAttribute('aria-checked') === 'true'),
     ).toHaveLength(0);
     expect(screen.getByRole('button', { name: dialogText('changePlan') })).toBeDisabled();
+  });
+
+  test('When a subscriber opens the dialog, then it is shown over Preferences instead of inside it', async () => {
+    mockPlanChange();
+    const { container } = renderSection();
+
+    const dialog = await openChangePlanDialog();
+
+    expect(container).not.toContainElement(dialog);
   });
 
   test('When the dialog shows the term the user already pays, then it is marked as the current plan and cannot be chosen', async () => {
