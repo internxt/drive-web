@@ -244,6 +244,20 @@
         "unknown": "We could not verify your details. Please check your email and password and try again."
       }
     },
+    "billingTermSelector": {
+      "title": "Choose your billing period",
+      "monthly": "Monthly",
+      "monthlyDescription": "Billed every month",
+      "monthlyCommitmentDescription": "Billed every month, 12-month commitment",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "yearsDescription_one": "Billed every year",
+      "yearsDescription_other": "Billed every {{count}} years",
+      "lifetime": "Lifetime",
+      "lifetimeDescription": "One-time payment",
+      "perMonth": "{{price}}/month",
+      "lifetimeBlocked": "Lifetime plans become available once your subscription can be cancelled: when its 12-month commitment ends or after paying the early cancellation fee."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "annual",
@@ -646,7 +660,9 @@
               "titleCurrent": "Current",
               "titleNew": "New",
               "year": "year",
+              "years": "{{count}} years",
               "month": "month",
+              "commitment": "12-month commitment",
               "free": "Free"
             },
             "options": {
@@ -1924,6 +1940,12 @@
         "downgrade": "Downgrade",
         "free": "Get up to 10 GB for free",
         "manageBilling": "Manage billing",
+        "changeTerm": "Change billing period",
+        "changePlan": "Change plan",
+        "expandStorage": "Add storage",
+        "fromPerMonth": "From {{price}}/month",
+        "oneTimePayment": "{{price}} one-time payment",
+        "loadError": "We couldn't load the plans. Please try again later.",
         "freeForever": "Free forever",
         "billedAnnually": "/mo billed annually",
         "month": "Month",

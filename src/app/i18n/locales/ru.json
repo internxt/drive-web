@@ -223,6 +223,24 @@
         "unknown": "Не удалось проверить ваши данные. Проверьте адрес электронной почты и пароль и попробуйте снова."
       }
     },
+    "billingTermSelector": {
+      "title": "Выберите период оплаты",
+      "monthly": "Ежемесячно",
+      "monthlyDescription": "Оплата каждый месяц",
+      "monthlyCommitmentDescription": "Оплата каждый месяц, минимальный срок 12 месяцев",
+      "years_one": "{{count}} год",
+      "years_few": "{{count}} года",
+      "years_many": "{{count}} лет",
+      "years_other": "{{count}} года",
+      "yearsDescription_one": "Оплата каждый год",
+      "yearsDescription_few": "Оплата каждые {{count}} года",
+      "yearsDescription_many": "Оплата каждые {{count}} лет",
+      "yearsDescription_other": "Оплата каждые {{count}} года",
+      "lifetime": "Навсегда",
+      "lifetimeDescription": "Единоразовый платёж",
+      "perMonth": "{{price}}/мес.",
+      "lifetimeBlocked": "Пожизненные планы станут доступны, когда вы сможете отменить подписку: по окончании 12-месячного срока или после оплаты досрочной отмены."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "ежегодный",
@@ -625,7 +643,9 @@
               "titleCurrent": "Текущий",
               "titleNew": "Новый",
               "year": "год",
+              "years": "{{count}} года",
               "month": "месяц",
+              "commitment": "обязательство на 12 месяцев",
               "free": "бесплатно"
             },
             "options": {
@@ -1903,6 +1923,12 @@
         "downgrade": "Понизить",
         "free": "Получите до 10 ГБ бесплатно",
         "manageBilling": "Управление платежами",
+        "changeTerm": "Изменить период",
+        "changePlan": "Изменить план",
+        "expandStorage": "Увеличить хранилище",
+        "fromPerMonth": "От {{price}}/мес.",
+        "oneTimePayment": "{{price}} единоразовый платёж",
+        "loadError": "Не удалось загрузить тарифы. Повторите попытку позже.",
         "freeForever": "Бесплатно навсегда",
         "billedAnnually": "/мес. при годовой оплате",
         "month": "Месяц",

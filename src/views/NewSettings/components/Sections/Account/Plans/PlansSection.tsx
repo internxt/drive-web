@@ -14,16 +14,9 @@ import { paymentService } from 'views/Checkout/services';
 import { RootState } from 'app/store';
 import { useAppDispatch } from 'app/store/hooks';
 import { PlanState, planThunks } from 'app/store/slices/plan';
-import {
-  fetchVersionLimitsThunk,
-  VERSION_LIMITS_POLL_MAX_ATTEMPTS,
-  VERSION_LIMITS_POLL_DELAYS,
-  fileVersionsSelectors,
-  fileVersionsActions,
-} from 'app/store/slices/fileVersions';
 import CancelSubscriptionDialog from '../../Workspace/Billing/CancelSubscriptionDialog';
 import { fetchPlanPrices } from '../../../../services/plansApi';
-import { useSubscriptionCancellation } from '../../../../hooks';
+import { useSubscriptionCancellation, useVersionLimitsPolling } from '../../../../hooks';
 import ChangePlanDialog from './components/ChangePlanDialog';
 import IntervalSwitch from './components/TabButton';
 import {
@@ -58,7 +51,7 @@ const PlansSection = ({ changeSection, onClosePreferences }: PlansSectionProps) 
   const selectedWorkspace = useSelector((state: RootState) => state.workspaces.selectedWorkspace);
   const plan = useSelector<RootState, PlanState>((state) => state.plan);
   const user = useSelector<RootState, UserSettings | undefined>((state) => state.user.user);
-  const versionLimits = useSelector(fileVersionsSelectors.getLimits);
+  const pollVersionLimitsUntilChanged = useVersionLimitsPolling();
 
   const { individualSubscription, businessSubscription } = plan;
   const nextBillingDate = getNextBillingDate(individualSubscription);
@@ -189,30 +182,6 @@ const PlansSection = ({ changeSection, onClosePreferences }: PlansSectionProps) 
   const showSuccessSubscriptionNotification = useCallback(
     () => notificationsService.show({ text: 'Subscription updated successfully', type: ToastType.Success }),
     [translate],
-  );
-
-  const pollVersionLimitsUntilChanged = useCallback(
-    async (attempt = 0, previousLimits = versionLimits) => {
-      if (attempt >= VERSION_LIMITS_POLL_MAX_ATTEMPTS) return;
-
-      const delay = VERSION_LIMITS_POLL_DELAYS[attempt] || VERSION_LIMITS_POLL_DELAYS.at(-1);
-      await new Promise((resolve) => setTimeout(resolve, delay));
-      const result = await dispatch(fetchVersionLimitsThunk({ isSilent: true })).unwrap();
-
-      const hasLimitsChanged =
-        previousLimits?.versioning.enabled !== result.limits.versioning.enabled ||
-        previousLimits?.versioning.maxFileSize !== result.limits.versioning.maxFileSize ||
-        previousLimits?.versioning.retentionDays !== result.limits.versioning.retentionDays ||
-        previousLimits?.versioning.maxVersions !== result.limits.versioning.maxVersions;
-
-      if (!hasLimitsChanged) {
-        await pollVersionLimitsUntilChanged(attempt + 1, previousLimits);
-        return;
-      }
-
-      dispatch(fileVersionsActions.clearAllCache());
-    },
-    [dispatch, versionLimits],
   );
 
   const handlePaymentSuccess = () => {

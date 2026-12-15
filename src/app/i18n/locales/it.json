@@ -244,6 +244,22 @@
         "unknown": "Non siamo riusciti a verificare i tuoi dati. Controlla la tua email e la tua password e riprova."
       }
     },
+    "billingTermSelector": {
+      "title": "Scegli il periodo di fatturazione",
+      "monthly": "Mensile",
+      "monthlyDescription": "Fatturato ogni mese",
+      "monthlyCommitmentDescription": "Fatturato ogni mese, vincolo di 12 mesi",
+      "years_one": "{{count}} anno",
+      "years_many": "{{count}} anni",
+      "years_other": "{{count}} anni",
+      "yearsDescription_one": "Fatturato ogni anno",
+      "yearsDescription_many": "Fatturato ogni {{count}} anni",
+      "yearsDescription_other": "Fatturato ogni {{count}} anni",
+      "lifetime": "A vita",
+      "lifetimeDescription": "Pagamento unico",
+      "perMonth": "{{price}}/mese",
+      "lifetimeBlocked": "I piani a vita saranno disponibili quando potrai annullare l'abbonamento: alla fine del vincolo di 12 mesi o dopo aver pagato la penale di recesso anticipato."
+    },
     "productCard": {
       "renewalTitle": {
         "month": "annuale",
@@ -646,7 +662,9 @@
               "titleCurrent": "Current",
               "titleNew": "New",
               "year": "anno",
+              "years": "{{count}} anni",
               "month": "mese",
+              "commitment": "impegno di 12 mesi",
               "free": "libero"
             },
             "options": {
@@ -1924,6 +1942,12 @@
         "downgrade": "Retrocedi",
         "free": "Ottieni fino a 10 GB gratis",
         "manageBilling": "Gestisci la fatturazione",
+        "changeTerm": "Cambia periodo",
+        "changePlan": "Cambia piano",
+        "expandStorage": "Aumenta lo spazio",
+        "fromPerMonth": "Da {{price}}/mese",
+        "oneTimePayment": "{{price}} pagamento unico",
+        "loadError": "Non è stato possibile caricare i piani. Riprova più tardi.",
         "freeForever": "Gratis per sempre",
         "billedAnnually": "/mese fatturato annualmente",
         "month": "Mese",

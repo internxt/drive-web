@@ -8,7 +8,7 @@ import { UsageResponseV2 } from '@internxt/sdk/dist/drive/storage/types';
 import { bytesToString } from 'app/drive/services/size.service';
 import { t } from 'i18next';
 import { FreeStoragePlan } from 'app/drive/types';
-import { currencyService as moneyService } from 'views/Checkout/services';
+import moneyService from 'views/Checkout/services/currency.service';
 import { ChangePlanType } from '../components/Sections/Account/Plans/components/PlanCard';
 
 function displayAmount(value: number, decimalPoints = 2) {
@@ -125,6 +125,25 @@ function getPlanChangeType(currentPlanRenewalInterval, selectedInterval) {
   }
 }
 
+const getProductPlanAction = ({
+  currentSubscription,
+  currentPlanBytes,
+  productId,
+  productBytes,
+}: {
+  currentSubscription: UserSubscription | null;
+  currentPlanBytes: number;
+  productId: string;
+  productBytes: number;
+}): ChangePlanType => {
+  if (!currentSubscription || currentSubscription.type === 'free') return 'upgrade';
+  if (currentSubscription.type === 'lifetime') return 'expandStorage';
+  if (currentSubscription.productId === productId) return 'changeTerm';
+  if (productBytes > currentPlanBytes) return 'upgrade';
+  if (productBytes < currentPlanBytes) return 'downgrade';
+  return 'changePlan';
+};
+
 const getPlanName = (storagePlan: StoragePlan | null, limit?: number) => {
   if (storagePlan?.simpleName) return storagePlan?.simpleName;
   if (limit) return bytesToString(limit, false);
@@ -140,33 +159,39 @@ const getRenewalPeriod = (interval?: RenewalPeriod): DisplayPrice['interval'] | 
   const mapping: { [key: string]: DisplayPrice['interval'] } = {
     monthly: 'month',
     annually: 'year',
+    biennially: 'year',
+    triennially: 'year',
     lifetime: 'lifetime',
   };
   return mapping[interval.toLowerCase()] ?? null;
 };
 
+const YEARS_BY_RENEWAL_PERIOD: Partial<Record<RenewalPeriod, number>> = {
+  [RenewalPeriod.Annually]: 1,
+  [RenewalPeriod.Biennially]: 2,
+  [RenewalPeriod.Triennially]: 3,
+};
+
 const getPlanInfo = (storagePlan: StoragePlan | null) => {
-  if (storagePlan) {
-    if (storagePlan.paymentInterval === RenewalPeriod.Annually) {
-      const priceTruncated = Math.trunc(storagePlan.price * 100) / 100;
-      return (
-        `${priceTruncated} ` +
-        moneyService.getCurrencySymbol(storagePlan.currency) +
-        '/' +
-        t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.year')
-      );
-    } else {
-      const priceTruncated = Math.trunc(storagePlan.monthlyPrice * 100) / 100;
-      return (
-        `${priceTruncated} ` +
-        moneyService.getCurrencySymbol(storagePlan.currency) +
-        '/' +
-        t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.month')
-      );
-    }
-  } else {
-    return t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.free');
+  if (!storagePlan) return t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.free');
+
+  const formatAmount = (amount: number) =>
+    `${Math.trunc(amount * 100) / 100} ${moneyService.getCurrencySymbol(storagePlan.currency)}`;
+  const perMonth = `${formatAmount(storagePlan.monthlyPrice)}/${t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.month')}`;
+
+  if (storagePlan.commitment?.enabled) {
+    return `${perMonth} · ${t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.commitment')}`;
   }
+
+  const years = YEARS_BY_RENEWAL_PERIOD[storagePlan.renewalPeriod];
+  if (!years) return perMonth;
+
+  const period =
+    years === 1
+      ? t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.year')
+      : t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.years', { count: years });
+
+  return `${formatAmount(storagePlan.price)}/${period}`;
 };
 
 export {
@@ -175,6 +200,7 @@ export {
   getCurrentUsage,
   getPlanInfo,
   getPlanName,
+  getProductPlanAction,
   getRenewalPeriod,
   isSamePlan,
 };
