@@ -15,8 +15,16 @@ function isProduction(): boolean {
   return checkIsProduction(import.meta.env.MODE, import.meta.env.REACT_APP_NODE_ENV);
 }
 
+/**
+ * Whether this deployment shows what is not released yet, so the team can try it with the real services.
+ */
+function isPreview(): boolean {
+  return getVariable('preview') === 'true';
+}
+
 const envService = {
   isProduction,
+  isPreview,
   getVariable,
 };
 const variableList = {
@@ -55,6 +63,7 @@ const variableList = {
   celloProductId: 'REACT_APP_CELLO_PRODUCT_ID',
   celloAssetsUrl: 'REACT_APP_CELLO_ASSETS_URL',
   maxPreviewableFileSize: 'REACT_APP_MAX_PREVIEWABLE_FILE_SIZE_IN_BYTES',
+  preview: 'REACT_APP_PREVIEW',
 };
 
 function getVariable(variable: keyof typeof variableList): string {
