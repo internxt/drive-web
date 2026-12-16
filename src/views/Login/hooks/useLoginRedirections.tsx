@@ -84,7 +84,9 @@ const useLoginRedirections = ({
         ? t('preferences.workspace.members.invitationFlow.declinedSuccessfully')
         : t('preferences.workspace.members.invitationFlow.acceptedSuccessfully');
       showNotification({ text: notificationText, isError: false });
-      wait(2000).then(() => dispatch(workspaceThunks.fetchWorkspaces()));
+      wait(2000)
+        .then(() => dispatch(workspaceThunks.fetchWorkspaces()))
+        .catch((error) => errorService.reportError(error));
     } catch (error) {
       errorService.reportError(error);
       const notificationText = isDeclineAction
