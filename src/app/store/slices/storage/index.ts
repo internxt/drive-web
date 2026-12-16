@@ -424,7 +424,8 @@ export const storageSlice = createSlice({
       state.driveItemsOrder = action.payload;
     },
   },
-  extraReducers: storageExtraReducers,
+  // Read lazily: storage.thunks imports this slice, so it may not be initialised yet when the slice is created.
+  extraReducers: (builder) => storageExtraReducers(builder),
 });
 
 export const {
