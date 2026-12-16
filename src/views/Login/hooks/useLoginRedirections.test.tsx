@@ -21,6 +21,8 @@ vi.mock('app/store/slices/workspaces/workspacesStore', () => ({
 
 vi.mock('utils/timeUtils', () => ({ wait: vi.fn().mockResolvedValue(undefined) }));
 
+const INVITATION_ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
 describe('Invitations answered from an email link', () => {
   const processInvitation = vi.fn();
   const processWorkspaceInvitation = vi.fn();
@@ -39,18 +41,18 @@ describe('Invitations answered from an email link', () => {
     vi.clearAllMocks();
     processInvitation.mockResolvedValue(undefined);
     processWorkspaceInvitation.mockResolvedValue(undefined);
-    vi.mocked(workspacesService.validateWorkspaceInvitation).mockResolvedValue({ uuid: 'invitation-id' });
+    vi.mocked(workspacesService.validateWorkspaceInvitation).mockResolvedValue({ uuid: INVITATION_ID });
   });
 
   test.each([
     { action: 'accept', isDecline: false },
     { action: 'decline', isDecline: true },
   ])('When the link is to $action a shared item, then the invitation is answered', async ({ action, isDecline }) => {
-    const { handleShareInvitation } = openLink(`?sharingId=sharing-id&action=${action}`);
+    const { handleShareInvitation } = openLink(`?sharingId=${INVITATION_ID}&action=${action}`);
 
     await handleShareInvitation();
 
-    expect(processInvitation).toHaveBeenCalledWith(isDecline, 'sharing-id');
+    expect(processInvitation).toHaveBeenCalledWith(isDecline, INVITATION_ID);
     expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ isError: false }));
   });
 
@@ -58,25 +60,25 @@ describe('Invitations answered from an email link', () => {
     { action: 'accept', isDecline: false },
     { action: 'decline', isDecline: true },
   ])('When the link is to $action a workspace, then the invitation is answered', async ({ action, isDecline }) => {
-    const { handleWorkspaceInvitation } = openLink(`?invitationId=invitation-id&action=${action}`);
+    const { handleWorkspaceInvitation } = openLink(`?invitationId=${INVITATION_ID}&action=${action}`);
 
     await handleWorkspaceInvitation(dispatch);
 
-    expect(processWorkspaceInvitation).toHaveBeenCalledWith(isDecline, 'invitation-id');
+    expect(processWorkspaceInvitation).toHaveBeenCalledWith(isDecline, INVITATION_ID);
     expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ isError: false }));
   });
 
   test('When an old link still includes a token, then the token is ignored', async () => {
-    const { handleShareInvitation } = openLink('?sharingId=sharing-id&action=accept&token=old-token');
+    const { handleShareInvitation } = openLink(`?sharingId=${INVITATION_ID}&action=accept&token=old-token`);
 
     await handleShareInvitation();
 
-    expect(processInvitation).toHaveBeenCalledWith(false, 'sharing-id');
+    expect(processInvitation).toHaveBeenCalledWith(false, INVITATION_ID);
   });
 
   test('When the invitation can not be answered, then an error is shown', async () => {
     processInvitation.mockRejectedValue(new Error('Forbidden'));
-    const { handleShareInvitation } = openLink('?sharingId=sharing-id&action=accept');
+    const { handleShareInvitation } = openLink(`?sharingId=${INVITATION_ID}&action=accept`);
 
     await handleShareInvitation();
 
@@ -84,6 +86,26 @@ describe('Invitations answered from an email link', () => {
       text: 'modals.shareModal.invite.error.acceptedError',
       isError: true,
     });
+  });
+
+  test.each([
+    { id: '../../storage/trash/all', action: 'decline' },
+    { id: `../../files/${INVITATION_ID}`, action: 'decline' },
+    { id: `${INVITATION_ID}/../../../files`, action: 'decline' },
+    { id: `${INVITATION_ID}?param=`, action: 'accept' },
+    { id: INVITATION_ID, action: 'other' },
+  ])('When the link is manipulated ($id, $action), then no request is made', async ({ id, action }) => {
+    const encodedId = encodeURIComponent(id);
+    const { handleShareInvitation, handleWorkspaceInvitation } = openLink(
+      `?sharingId=${encodedId}&invitationId=${encodedId}&action=${action}`,
+    );
+
+    await handleShareInvitation();
+    await handleWorkspaceInvitation(dispatch);
+
+    expect(processInvitation).not.toHaveBeenCalled();
+    expect(workspacesService.validateWorkspaceInvitation).not.toHaveBeenCalled();
+    expect(processWorkspaceInvitation).not.toHaveBeenCalled();
   });
 
   test('When there is no invitation in the link, then nothing is answered', async () => {

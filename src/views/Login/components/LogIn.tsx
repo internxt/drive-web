@@ -73,7 +73,6 @@ export default function LogIn(): JSX.Element {
 
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
-  // Invitations are answered with the session of the user, so this needs to run once there is one
   const answerInvitation = async () => {
     await handleShareInvitation();
     await handleWorkspaceInvitation(dispatch);
