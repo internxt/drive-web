@@ -1219,9 +1219,6 @@
     "fetchingFolderContent": "Errore nel recupero del contenuto della cartella",
     "togglingFavorite": "Si è verificato un errore durante l'aggiornamento dei preferiti",
     "togglingSomeFavorites": "Non è stato possibile aggiornare alcuni preferiti",
-    "uploadingFolder": "Errore nel caricamento della cartella",
-    "uploadingFile": "Errore nel caricamento del file: {{reason}}",
-    "uploadingItems": "Non è stato possibile caricare alcuni elementi",
     "downloadingFile": "Errore nel download del file: {{message}}",
     "downloadingFolder": "Errore nel download della cartella: {{message}}",
     "movingItemInsideItself": "Non è possibile spostare una cartella al suo interno",
@@ -1463,7 +1460,6 @@
       "folder-removal-failed": "Impossibile rimuovere la cartella caricata"
     },
     "generalErrorMessages": {
-      "retryUploadFailed": "Qualcosa è andato storto nel riprovare a caricare. Prova a caricare di nuovo",
       "retryDownloadFailed": "Qualcosa è andato storto nel tentativo di ripetere il download. Riprova il download.",
       "openUploadedFileFailed": "Qualcosa è andato storto nel tentativo di aprire il file",
       "openUploadedFolderFailed": "Qualcosa è andato storto nel tentativo di navigare nella cartella"
@@ -1543,7 +1539,6 @@
     "upgradeNow": "Aggiornare ora",
     "upgrade": "Acquista",
     "buyStorage": "Aggiornare ora",
-    "buy": "Acquista",
     "cancel": "Annulla",
     "create": "Crea",
     "save": "Salva",
@@ -1942,7 +1937,6 @@
         "current": "Attuale",
         "upgrade": "Aggiorna",
         "downgrade": "Retrocedi",
-        "free": "Ottieni fino a 10 GB gratis",
         "manageBilling": "Gestisci la fatturazione",
         "changeTerm": "Cambia periodo",
         "changePlan": "Cambia piano",
@@ -2043,47 +2037,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} di spazio di archiviazione cloud crittografato", "VPN Crittografata"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1TB di archiviazione crittografata per utente",
-              "Crittografia post-quantistica",
-              "Crittografia zero-knowledge",
-              "Autenticazione a due fattori",
-              "Backup del computer",
-              "Condivisione file protetta da password",
-              "Invita, condividi e collabora",
-              "Conformità al GDPR",
-              "CLI e WebDAV",
-              "Gestione dell'organizzazione",
-              "VPN crittografata",
-              "Antivirus",
-              "Pulizia"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2TB di archiviazione crittografata per utente",
-              "Crittografia post-quantistica",
-              "Crittografia zero-knowledge",
-              "Autenticazione a due fattori",
-              "Cronologia versioni file",
-              "Backup del computer",
-              "Condivisione file protetta da password",
-              "Invita, condividi e collabora",
-              "Conformità al GDPR",
-              "Supporto per CLI, WebDAV, Rclone e NAS",
-              "Gestione dell'organizzazione",
-              "VPN crittografata",
-              "Antivirus",
-              "Pulizia",
-              "Meet",
-              "Email"
-            ]
-          }
         }
       },
       "security": {
@@ -2105,7 +2058,6 @@
   },
   "workspaces": {
     "workspaces": "Spazi di lavoro",
-    "workspace": "Spazio di lavoro",
     "workspaceTypes": {
       "personal": "Spazio di lavoro personale",
       "business": "Spazio di lavoro aziendale"

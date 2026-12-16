@@ -1196,9 +1196,6 @@
     "fetchingFolderContent": "Fehler beim Abrufen des Ordnerinhalts",
     "togglingFavorite": "Beim Aktualisieren der Favoriten ist ein Fehler aufgetreten",
     "togglingSomeFavorites": "Einige Favoriten konnten nicht aktualisiert werden",
-    "uploadingFolder": "Fehler beim Hochladen des Ordners",
-    "uploadingFile": "Fehler beim Hochladen der Datei: {{reason}}",
-    "uploadingItems": "Einige Elemente konnten nicht hochgeladen werden",
     "downloadingFile": "Fehler beim Herunterladen der Datei: {{message}}",
     "downloadingFolder": "Fehler beim Herunterladen des Ordners: {{message}}",
     "movingItemInsideItself": "Du kannst einen Ordner nicht in sich selbst verschieben",
@@ -1437,7 +1434,6 @@
       "folder-removal-failed": "Der hochgeladene Ordner konnte nicht entfernt werden"
     },
     "generalErrorMessages": {
-      "retryUploadFailed": "Beim erneuten Hochladen ist etwas schiefgegangen. Versuche es erneut",
       "retryDownloadFailed": "Etwas ist schief gelaufen beim erneuten Versuch des Downloads. Versuche den Download erneut.",
       "openUploadedFileFailed": "Etwas ist schief gelaufen beim Versuch, die Datei zu öffnen",
       "openUploadedFolderFailed": "Etwas ist schief gelaufen beim Versuch, zum Ordner zu navigieren"
@@ -1517,7 +1513,6 @@
     "upgradeNow": "Upgrade jetzt",
     "upgrade": "Upgrade",
     "buyStorage": "Upgrade jetzt",
-    "buy": "Kaufen",
     "cancel": "Abbrechen",
     "create": "Erstelle",
     "save": "Sichern",
@@ -1916,7 +1911,6 @@
         "current": "Aktuell",
         "upgrade": "Upgrade",
         "downgrade": "Downgrade",
-        "free": "Erhalten Sie bis zu 10 GB kostenlos",
         "manageBilling": "Abrechnung verwalten",
         "changeTerm": "Abrechnungszeitraum ändern",
         "changePlan": "Plan ändern",
@@ -2017,47 +2011,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} verschlüsselter Cloud-Speicher", "Verschlüsseltes VPN"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1 TB verschlüsselter Cloud-Speicherplatz pro Benutzer",
-              "Post-Quanten-Verschlüsselung",
-              "Zero-Knowledge-Verschlüsselung",
-              "Zwei-Faktor-Authentifizierung",
-              "Computer-Backup",
-              "Passwortgeschützte Dateifreigabe",
-              "Einladen, teilen & zusammenarbeiten",
-              "DSGVO-Konformität",
-              "CLI & WebDAV",
-              "Organisationsverwaltung",
-              "Verschlüsseltes VPN",
-              "Antivirus",
-              "Cleaner"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2 TB verschlüsselter Cloud-Speicherplatz pro Benutzer",
-              "Post-Quanten-Verschlüsselung",
-              "Zero-Knowledge-Verschlüsselung",
-              "Zwei-Faktor-Authentifizierung",
-              "Dateiversionierung",
-              "Computer-Backup",
-              "Passwortgeschützte Dateifreigabe",
-              "Einladen, teilen & zusammenarbeiten",
-              "DSGVO-Konformität",
-              "Unterstützung für CLI, WebDAV, Rclone & NAS",
-              "Organisationsverwaltung",
-              "Verschlüsseltes VPN",
-              "Antivirus",
-              "Cleaner",
-              "Meet",
-              "Mail"
-            ]
-          }
         }
       },
       "security": {
@@ -2079,7 +2032,6 @@
   },
   "workspaces": {
     "workspaces": "Arbeitsbereiche",
-    "workspace": "Arbeitsbereich",
     "workspaceTypes": {
       "personal": "Persönlicher Arbeitsbereich",
       "business": "Geschäftsarbeitsbereich"

@@ -9,20 +9,6 @@ import { store } from 'app/store';
 import { storageActions } from 'app/store/slices/storage';
 import { LocalStorageItem } from 'app/core/types';
 
-const getTrash = async (): Promise<void> => {
-  const trashClient = SdkFactory.getNewApiInstance().createTrashClient();
-  const itemsInTrash = await trashClient.getTrash();
-  for (const folder of itemsInTrash.children) {
-    Object.assign(folder, { isFolder: true });
-  }
-  const items: DriveItemData[] = [
-    ...(itemsInTrash.files as DriveItemData[]),
-    ...(itemsInTrash.children as DriveItemData[]),
-  ];
-  store.dispatch(storageActions.clearSelectedItems());
-  store.dispatch(storageActions.setItemsOnTrash(items));
-};
-
 function processTrashItems(
   items: Array<{ plainName: string }>,
   type: 'files' | 'folders',
@@ -97,4 +83,4 @@ const getWorkspaceTrashPaginated = async (
     return handleTrashError(error);
   }
 };
-export { getTrash, getTrashPaginated, getWorkspaceTrashPaginated };
+export { getTrashPaginated, getWorkspaceTrashPaginated };
