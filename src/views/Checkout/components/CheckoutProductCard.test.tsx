@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import i18next from 'i18next';
 import { I18nextProvider } from 'react-i18next';
-import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
+import { CouponCodeData, UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { TranslationProvider } from 'app/i18n/provider/TranslationProvider';
 import enJson from 'app/i18n/locales/en.json';
@@ -57,7 +57,7 @@ const MONTHLY_TERM: BillingTerm = { ...MONTHLY_WITH_COMMITMENT_TERM, hasCommitme
 
 const ANNUAL_BILLED_MONTHLY_NOTICE = /^Annual plan, billed at/;
 
-const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
+const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm, couponCodeData?: CouponCodeData) => {
   void i18next.init({ lng: 'en', resources: { en: { translation: enJson } }, initAsync: false });
 
   render(
@@ -69,6 +69,7 @@ const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
           onRemoveAppliedCouponCode={vi.fn()}
           onCouponInputChange={vi.fn()}
           selectedTerm={selectedTerm}
+          couponCodeData={couponCodeData}
         />
       </TranslationProvider>
     </I18nextProvider>,
@@ -76,6 +77,20 @@ const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
 };
 
 describe('Checkout summary of the plan being bought', () => {
+  test('When a coupon is applied, then the summary shows the price, taxes and total charged by the backend', () => {
+    const monthlyWithCoupon: PriceWithTax = {
+      ...MONTHLY_PLAN,
+      taxes: { tax: 63, decimalTax: 0.63, amountWithTax: 363, decimalAmountWithTax: 3.63 },
+    };
+
+    renderCard(monthlyWithCoupon, MONTHLY_TERM, { codeId: 'promo', codeName: '70OFF', percentOff: 70 });
+
+    expect(screen.getByText('€3')).toBeInTheDocument();
+    expect(screen.getByText('€0.63')).toBeInTheDocument();
+    expect(screen.getByText('€3.63')).toBeInTheDocument();
+    expect(screen.queryByText('€2.99')).not.toBeInTheDocument();
+  });
+
   test('When the plan is billed every few years, then the summary names the term and says how often it is billed', () => {
     renderCard(YEARLY_PLAN, THREE_YEARS_TERM);
 

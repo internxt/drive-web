@@ -4,7 +4,7 @@ import { bytesToString } from 'app/drive/services/size.service';
 import { Translate } from 'app/i18n/types';
 import { HIDDEN_COUPON_CODES } from 'views/Checkout/constants';
 import { Currency } from 'views/Checkout/types';
-import { formatPrice, getPlanTitle, getProductAmount } from 'views/Checkout/utils';
+import { formatPrice, getPlanTitle } from 'views/Checkout/utils';
 
 export interface UrgentCheckoutPlanSummary {
   storage: string;
@@ -51,9 +51,9 @@ export const getUrgentCheckoutPlanSummary = (
 
   const storage = bytesToString(price.bytes);
   const normalAmount = price.decimalAmount;
-  const discountedAmount = Number(getProductAmount(normalAmount, 1, couponCodeData));
-  const totalAmount = Number(formatPrice(taxes.decimalAmountWithTax));
-  const taxAmount = Math.max(0, totalAmount - discountedAmount);
+  const discountedAmount = (taxes.amountWithTax - taxes.tax) / 100;
+  const totalAmount = taxes.decimalAmountWithTax;
+  const taxAmount = taxes.decimalTax;
   const savingsAmount = Math.max(0, normalAmount - discountedAmount);
   const isHiddenCoupon = HIDDEN_COUPON_CODES.includes(couponCodeData?.codeName ?? '');
 

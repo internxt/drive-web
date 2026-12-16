@@ -51,7 +51,7 @@ describe('Billing term selector in the checkout', () => {
 
     expect(screen.getByRole('radiogroup', { name: 'Choose your billing period' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Monthly €9.99' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /^Triennial €199\.99.*€5\.55\/month$/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Triennial\s*€199\.99\s*·\s*€5\.55\/month$/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Lifetime €299' })).not.toBeChecked();
     expect(screen.queryByText(/Billed every|One-time payment/)).not.toBeInTheDocument();
   });
@@ -76,7 +76,7 @@ describe('Billing term selector in the checkout', () => {
     ]);
 
     expect(screen.getByRole('radio', { name: 'Monthly €7.99' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /^Triennial €0.*€0\/month$/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Triennial\s*€0\s*·\s*€0\/month$/ })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Lifetime €239.20' })).toBeInTheDocument();
   });
 

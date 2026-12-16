@@ -60,13 +60,14 @@ export const CheckoutBillingTermSelector = ({
                   </span>
                 )}
               </span>
-              <div className="flex flex-col items-end">
+              <div className="whitespace-nowrap">
                 <span className="font-semibold text-gray-100">
                   {currencySymbol}
                   {formatPrice(term.amountWithDiscount)}
                 </span>
                 {showMonthlyAmount && (
                   <span className="text-sm text-gray-60">
+                    {' · '}
                     {translate('checkout.billingTermSelector.perMonth', {
                       price: `${currencySymbol}${formatPrice(monthlyAmountWithDiscount)}`,
                     })}
