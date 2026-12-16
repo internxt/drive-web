@@ -73,10 +73,11 @@ export default function LogIn(): JSX.Element {
 
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
-  useEffect(() => {
-    handleShareInvitation();
-    handleWorkspaceInvitation(dispatch);
-  }, []);
+  // Invitations are answered with the session of the user, so this needs to run once there is one
+  const answerInvitation = async () => {
+    await handleShareInvitation();
+    await handleWorkspaceInvitation(dispatch);
+  };
 
   useEffect(() => {
     if (autoSubmit.enabled && autoSubmit.credentials) {
@@ -88,6 +89,7 @@ export default function LogIn(): JSX.Element {
     if (user && mnemonic && !isOAuthFlow) {
       (async () => {
         await dispatch(userThunks.setUserThunk(user));
+        await answerInvitation();
         redirectWithCredentials(
           user,
           mnemonic,
@@ -174,7 +176,7 @@ export default function LogIn(): JSX.Element {
     }
   };
 
-  const handleSuccessfulAuth = (user: UserSettings, mnemonic: string): void => {
+  const handleSuccessfulAuth = async (user: UserSettings, mnemonic: string): Promise<void> => {
     const newToken = encryptedStorageService.getToken();
 
     if (!newToken) {
@@ -202,6 +204,7 @@ export default function LogIn(): JSX.Element {
       vpnAuthService.logIn(newToken);
     }
 
+    await answerInvitation();
     redirectWithCredentials(user, mnemonic, { universalLinkMode: isUniversalLinkMode, isSharingInvitation });
   };
 
@@ -227,7 +230,7 @@ export default function LogIn(): JSX.Element {
         };
 
         const { user, mnemonic } = await authenticateUser(authParams);
-        handleSuccessfulAuth(user, mnemonic);
+        await handleSuccessfulAuth(user, mnemonic);
       } else {
         setShowTwoFactor(true);
         setLoginError([]);

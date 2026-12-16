@@ -14,8 +14,8 @@ const useLoginRedirections = ({
   showNotification,
 }: {
   navigateTo: (viewId: AppView, queryMap?: Record<string, unknown>) => void;
-  processInvitation: (isDeclineAction: boolean, sharingId: string, sharingToken: string) => Promise<void>;
-  processWorkspaceInvitation: (isDeclineAction: boolean, invitationId: string, token: string) => Promise<void>;
+  processInvitation: (isDeclineAction: boolean, sharingId: string) => Promise<void>;
+  processWorkspaceInvitation: (isDeclineAction: boolean, invitationId: string) => Promise<void>;
   showNotification: ({ text, isError }: { text: string; isError: boolean }) => void;
 }) => {
   const urlParams = new URLSearchParams(globalThis.location.search);
@@ -24,7 +24,6 @@ const useLoginRedirections = ({
   const folderuuidToRedirect = urlParams.get('folderuuid');
   const workspaceInvitationId = urlParams.get('invitationId');
 
-  const token = urlParams.get('token');
   const sharingAction = urlParams.get('action');
 
   const redirectUri = urlParams.get('redirectUri');
@@ -33,59 +32,58 @@ const useLoginRedirections = ({
   const isUniversalLinkMode = urlParams.get('universalLink') === 'true';
   const isAuthOrigin = urlParams.get('authOrigin');
 
-  const handleShareInvitation = () => {
-    if (isSharingInvitation && sharingId && token) {
-      const isDeclineAction = sharingAction === 'decline';
+  const handleShareInvitation = async () => {
+    if (!sharingId || !sharingAction) return;
 
-      processInvitation(isDeclineAction, sharingId, token)
-        .then(() => {
-          navigateTo(AppView.Login);
-          const notificationText = isDeclineAction
-            ? t('modals.shareModal.invite.declinedSuccessfully')
-            : t('modals.shareModal.invite.acceptedSuccessfully');
-          showNotification({ text: notificationText, isError: false });
-        })
-        .catch(() => {
-          const notificationText = isDeclineAction
-            ? t('modals.shareModal.invite.error.declinedError')
-            : t('modals.shareModal.invite.error.acceptedError');
-          showNotification({ text: notificationText, isError: true });
-        });
+    const isDeclineAction = sharingAction === 'decline';
+
+    try {
+      await processInvitation(isDeclineAction, sharingId);
+
+      const notificationText = isDeclineAction
+        ? t('modals.shareModal.invite.declinedSuccessfully')
+        : t('modals.shareModal.invite.acceptedSuccessfully');
+      showNotification({ text: notificationText, isError: false });
+    } catch (error) {
+      errorService.reportError(error);
+      const notificationText = isDeclineAction
+        ? t('modals.shareModal.invite.error.declinedError')
+        : t('modals.shareModal.invite.error.acceptedError');
+      showNotification({ text: notificationText, isError: true });
     }
   };
 
   const handleWorkspaceInvitation = async (dispatch: AppDispatch) => {
-    if (workspaceInvitationId && token) {
-      const isDeclineAction = sharingAction === 'decline';
-      try {
-        await workspacesService.validateWorkspaceInvitation(workspaceInvitationId);
-      } catch (error) {
-        errorService.reportError(error);
-        showNotification({
-          text: t('linkExpired.title'),
-          isError: true,
-        });
+    if (!workspaceInvitationId || !sharingAction) return;
 
-        return;
-      }
+    const isDeclineAction = sharingAction === 'decline';
 
-      try {
-        await processWorkspaceInvitation(isDeclineAction, workspaceInvitationId, token);
+    try {
+      await workspacesService.validateWorkspaceInvitation(workspaceInvitationId);
+    } catch (error) {
+      errorService.reportError(error);
+      showNotification({
+        text: t('linkExpired.title'),
+        isError: true,
+      });
 
-        navigateTo(AppView.Login);
-        const notificationText = isDeclineAction
-          ? t('preferences.workspace.members.invitationFlow.declinedSuccessfully')
-          : t('preferences.workspace.members.invitationFlow.acceptedSuccessfully');
-        showNotification({ text: notificationText, isError: false });
-        await wait(2000);
-        dispatch(workspaceThunks.fetchWorkspaces());
-      } catch (error) {
-        console.error('ERROR WHILE ACCEPTING OR DECLINING WORKSPACE INVITATION: ', error);
-        const notificationText = isDeclineAction
-          ? t('preferences.workspace.members.invitationFlow.error.declinedError')
-          : t('preferences.workspace.members.invitationFlow.error.acceptedError');
-        showNotification({ text: notificationText, isError: true });
-      }
+      return;
+    }
+
+    try {
+      await processWorkspaceInvitation(isDeclineAction, workspaceInvitationId);
+
+      const notificationText = isDeclineAction
+        ? t('preferences.workspace.members.invitationFlow.declinedSuccessfully')
+        : t('preferences.workspace.members.invitationFlow.acceptedSuccessfully');
+      showNotification({ text: notificationText, isError: false });
+      wait(2000).then(() => dispatch(workspaceThunks.fetchWorkspaces()));
+    } catch (error) {
+      errorService.reportError(error);
+      const notificationText = isDeclineAction
+        ? t('preferences.workspace.members.invitationFlow.error.declinedError')
+        : t('preferences.workspace.members.invitationFlow.error.acceptedError');
+      showNotification({ text: notificationText, isError: true });
     }
   };
 
