@@ -184,6 +184,7 @@
     "readdir-glob/minimatch": "5.1.8",
     "readdir-glob/minimatch/brace-expansion": "2.1.4",
     "babel-plugin-macros/yaml": "1.10.3",
-    "xlsx-preview/exceljs/uuid": "^11.1.1"
+    "xlsx-preview/exceljs/uuid": "^11.1.1",
+    "xlsx-preview/exceljs/unzipper": "0.12.5"
   }
 }

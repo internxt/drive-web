@@ -10,6 +10,7 @@ import {
 vi.mock('services/env.service', () => ({
   default: {
     isProduction: vi.fn(),
+    isPreview: vi.fn(),
     getVariable: vi.fn(),
   },
 }));
@@ -17,6 +18,7 @@ vi.mock('services/env.service', () => ({
 import envService from 'services/env.service';
 const mockEnvService = envService as {
   isProduction: ReturnType<typeof vi.fn>;
+  isPreview: ReturnType<typeof vi.fn>;
   getVariable: ReturnType<typeof vi.fn>;
 };
 
