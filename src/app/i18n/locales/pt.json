@@ -1553,7 +1553,6 @@
     "upgradeNow": "Fazer upgrade agora",
     "upgrade": "Fazer upgrade",
     "buyStorage": "Fazer upgrade agora",
-    "buy": "Comprar",
     "cancel": "Cancelar",
     "create": "Criar",
     "save": "Salvar",
@@ -1952,7 +1951,6 @@
         "current": "Atual",
         "upgrade": "Fazer upgrade",
         "downgrade": "Fazer downgrade",
-        "free": "Ganhe até 10 GB grátis",
         "manageBilling": "Gerenciar cobrança",
         "changeTerm": "Alterar período",
         "changePlan": "Alterar plano",
@@ -2053,47 +2051,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} de armazenamento criptografado", "VPN criptografada"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1TB de armazenamento em nuvem criptografado por usuário",
-              "Criptografia pós-quântica",
-              "Criptografia de conhecimento zero",
-              "Autenticação de dois fatores",
-              "Backup do seu computador",
-              "Compartilhamento de arquivos protegido por senha",
-              "Convide, compartilhe e colabore",
-              "Conformidade com o GDPR",
-              "CLI e WebDav",
-              "Gestão da organização",
-              "VPN criptografada",
-              "Antivirus",
-              "Cleaner"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2TB de armazenamento em nuvem criptografado por usuário",
-              "Criptografia pós-quântica",
-              "Criptografia de conhecimento zero",
-              "Autenticação de dois fatores",
-              "Backup do seu computador",
-              "Versionamento de arquivos",
-              "Compartilhamento de arquivos protegido por senha",
-              "Convide, compartilhe e colabore",
-              "Conformidade com o GDPR",
-              "Suporte a CLI, WebDav, Rclone e NAS",
-              "Gestão da organização",
-              "VPN criptografada",
-              "Antivirus",
-              "Cleaner",
-              "Meet",
-              "Mail"
-            ]
-          }
         }
       },
       "security": {
@@ -2115,7 +2072,6 @@
   },
   "workspaces": {
     "workspaces": "Espaços de trabalho",
-    "workspace": "Espaço de trabalho",
     "workspaceTypes": {
       "personal": "Espaço de trabalho pessoal",
       "business": "Espaço de trabalho empresarial"

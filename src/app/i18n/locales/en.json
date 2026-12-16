@@ -1541,7 +1541,6 @@
     "upgradeNow": "Upgrade now",
     "upgrade": "Upgrade",
     "buyStorage": "Upgrade now",
-    "buy": "Buy",
     "cancel": "Cancel",
     "create": "Create",
     "save": "Save",
@@ -1940,7 +1939,6 @@
         "current": "Current",
         "upgrade": "Upgrade",
         "downgrade": "Downgrade",
-        "free": "Get up to 10 GB for free",
         "manageBilling": "Manage billing",
         "changeTerm": "Change billing period",
         "changePlan": "Change plan",
@@ -2041,47 +2039,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} of encrypted storage", "Encrypted VPN"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1TB encrypted cloud storage per user",
-              "Post-quantum encryption",
-              "Zero-knowledge encryption",
-              "Two-factor authentication",
-              "Backup your computer",
-              "Password-protected file sharing",
-              "Invite, share & collaborate",
-              "GDPR compliance",
-              "CLI & WebDav",
-              "Organization management",
-              "Encrypted VPN",
-              "Antivirus",
-              "Cleaner"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2TB encrypted cloud storage per user",
-              "Post-quantum encryption",
-              "Zero-knowledge encryption",
-              "Two-factor authentication",
-              "Backup your computer",
-              "File Versioning",
-              "Password-protected file sharing",
-              "Invite, share & collaborate",
-              "GDPR compliance",
-              "CLI, WebDav, Rclone & NAS support",
-              "Organization management",
-              "Encrypted VPN",
-              "Antivirus",
-              "Cleaner",
-              "Meet",
-              "Mail"
-            ]
-          }
         }
       },
       "security": {
@@ -2103,7 +2060,6 @@
   },
   "workspaces": {
     "workspaces": "Workspaces",
-    "workspace": "Workspace",
     "workspaceTypes": {
       "personal": "Personal Workspace",
       "business": "Business Workspace"

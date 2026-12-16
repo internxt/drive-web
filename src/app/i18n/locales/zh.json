@@ -1541,7 +1541,6 @@
     "upgradeNow": "购买储存空间",
     "upgrade": "购买储存空间",
     "buyStorage": "购买储存空间",
-    "buy": "购买",
     "cancel": "取消",
     "create": "创建",
     "save": "保存",
@@ -1940,7 +1939,6 @@
         "current": "当前",
         "upgrade": "升级",
         "downgrade": "降级",
-        "free": "免费获取最多 10GB",
         "manageBilling": "管理账单",
         "changeTerm": "更改计费周期",
         "changePlan": "更改套餐",
@@ -2041,47 +2039,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} 加密云存储空间", "加密 VPN"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "标准版",
-            "features": [
-              "每个用户 1TB 加密云存储空间",
-              "后量子加密",
-              "零知识加密",
-              "双重身份验证",
-              "备份您的计算机",
-              "受密码保护的文件共享",
-              "邀请、共享与协作",
-              "符合 GDPR 标准",
-              "CLI 与 WebDAV",
-              "组织管理",
-              "加密 VPN",
-              "防病毒",
-              "清理工具"
-            ]
-          },
-          "2TB": {
-            "title": "专业版",
-            "features": [
-              "每个用户 2TB 加密云存储空间",
-              "后量子加密",
-              "零知识加密",
-              "双重身份验证",
-              "文件版本控制",
-              "备份您的计算机",
-              "受密码保护的文件共享",
-              "邀请、共享与协作",
-              "符合 GDPR 标准",
-              "支持 CLI、WebDAV、Rclone 和 NAS",
-              "组织管理",
-              "加密 VPN",
-              "防病毒",
-              "清理工具",
-              "Meet",
-              "邮件"
-            ]
-          }
         }
       },
       "security": {
@@ -2103,7 +2060,6 @@
   },
   "workspaces": {
     "workspaces": "工作区",
-    "workspace": "工作区",
     "workspaceTypes": {
       "personal": "个人工作区",
       "business": "商务工作区"
