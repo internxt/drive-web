@@ -446,7 +446,7 @@ describe('Changing the plan of a subscriber', () => {
     renderSection();
     await openChangePlanDialog();
 
-    const currentTerm = await screen.findByRole('radio', { name: termOption('years', { count: 1 }) });
+    const currentTerm = await screen.findByRole('radio', { name: termOption('annual') });
 
     expect(currentTerm).toHaveTextContent(i18next.t('checkout.billingTermSelector.currentPlan'));
     expect(currentTerm).toBeDisabled();
@@ -467,7 +467,7 @@ describe('Changing the plan of a subscriber', () => {
     renderSection();
     await openChangePlanDialog();
 
-    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('triennial') }));
 
     expect(screen.getByRole('button', { name: payTodayButton('$199.99') })).toBeEnabled();
   });
@@ -477,7 +477,7 @@ describe('Changing the plan of a subscriber', () => {
     renderSection();
     await openChangePlanDialog();
 
-    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('triennial') }));
     fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -500,7 +500,7 @@ describe('Changing the plan of a subscriber', () => {
     renderSection();
     await openChangePlanDialog();
 
-    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('triennial') }));
     fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     await waitFor(() =>
@@ -515,15 +515,12 @@ describe('Changing the plan of a subscriber', () => {
     const { updateSubscriptionPrice } = mockPlanChange();
     const { rerender } = renderSection();
     await openChangePlanDialog();
-    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('triennial') }));
 
     setCurrentPlan({ ...YEARLY_ESSENTIAL_SUBSCRIBER, priceId: 'price_essential_year_3' } as UserSubscription, TB);
     rerender();
 
-    expect(screen.getByRole('radio', { name: termOption('years', { count: 3 }) })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
+    expect(screen.getByRole('radio', { name: termOption('triennial') })).toHaveAttribute('aria-checked', 'false');
     const confirmButton = screen.getByRole('button', { name: dialogText('changePlan') });
     expect(confirmButton).toBeDisabled();
     fireEvent.click(confirmButton);
@@ -537,7 +534,7 @@ describe('Changing the plan of a subscriber', () => {
     renderSection();
     await openChangePlanDialog();
 
-    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('triennial') }));
     fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -549,7 +546,7 @@ describe('Changing the plan of a subscriber', () => {
     renderSection();
     await openChangePlanDialog();
 
-    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('triennial') }));
     fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     expect(await screen.findByText('Your card was declined.')).toBeInTheDocument();
@@ -565,7 +562,7 @@ describe('Changing the plan of a subscriber', () => {
     renderSection();
     await openChangePlanDialog();
 
-    fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+    fireEvent.click(await screen.findByRole('radio', { name: termOption('triennial') }));
     fireEvent.click(screen.getByRole('button', { name: payTodayButton('$199.99') }));
 
     expect(await screen.findByText('Authentication failed.')).toBeInTheDocument();
@@ -775,7 +772,7 @@ describe('Changing the plan of a subscriber', () => {
       renderSection();
       await openChangePlanDialog();
 
-      fireEvent.click(await screen.findByRole('radio', { name: termOption('years', { count: 3 }) }));
+      fireEvent.click(await screen.findByRole('radio', { name: termOption('triennial') }));
 
       expect(screen.getByRole('button', { name: payTodayButton('$199.99') })).toBeEnabled();
       expect(screen.queryByRole('button', { name: dialogText('cancelSubscription') })).not.toBeInTheDocument();

@@ -226,6 +226,9 @@
     "billingTermSelector": {
       "title": "Выберите период оплаты",
       "monthly": "Ежемесячно",
+      "annual": "Ежегодно",
+      "biennial": "Раз в 2 года",
+      "triennial": "Раз в 3 года",
       "monthlyDescription": "Оплата каждый месяц",
       "monthlyCommitmentDescription": "Оплата каждый месяц, минимальный срок 12 месяцев",
       "years_one": "{{count}} год",

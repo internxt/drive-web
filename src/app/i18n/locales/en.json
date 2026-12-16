@@ -247,6 +247,9 @@
     "billingTermSelector": {
       "title": "Choose your billing period",
       "monthly": "Monthly",
+      "annual": "Annual",
+      "biennial": "Biennial",
+      "triennial": "Triennial",
       "monthlyDescription": "Billed every month",
       "monthlyCommitmentDescription": "Billed every month, 12-month commitment",
       "years_one": "{{count}} year",

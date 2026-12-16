@@ -37,6 +37,7 @@ const THREE_YEARS_TERM: BillingTerm = {
   intervalCount: 3,
   hasCommitment: false,
   amount: 199.99,
+  amountWithDiscount: 199.99,
   currency: 'eur',
   isDisabled: false,
 };
@@ -47,6 +48,7 @@ const MONTHLY_WITH_COMMITMENT_TERM: BillingTerm = {
   intervalCount: 1,
   hasCommitment: true,
   amount: 9.99,
+  amountWithDiscount: 9.99,
   currency: 'eur',
   isDisabled: false,
 };
@@ -74,10 +76,10 @@ const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
 };
 
 describe('Checkout summary of the plan being bought', () => {
-  test('When the plan is billed every few years, then the summary says how many years it covers', () => {
+  test('When the plan is billed every few years, then the summary names the term and says how often it is billed', () => {
     renderCard(YEARLY_PLAN, THREE_YEARS_TERM);
 
-    expect(screen.getByText((text) => text.endsWith(' 3 years') && !text.startsWith('Billed'))).toBeInTheDocument();
+    expect(screen.getByText((text) => text.endsWith(' Triennial'))).toBeInTheDocument();
     expect(screen.getByText('Billed every 3 years')).toBeInTheDocument();
   });
 

@@ -247,6 +247,9 @@
     "billingTermSelector": {
       "title": "Escolha o período de faturação",
       "monthly": "Mensal",
+      "annual": "Anual",
+      "biennial": "Bienal",
+      "triennial": "Trienal",
       "monthlyDescription": "Cobrado todos os meses",
       "monthlyCommitmentDescription": "Cobrado todos os meses, fidelização de 12 meses",
       "years_one": "{{count}} ano",

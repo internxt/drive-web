@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
-import { BillingTerm, getBillingTermDescription, getBillingTermLabel } from '../utils';
+import { BillingTerm, getBillingTermLabel, getBillingTermLengthInMonths } from '../utils';
 import { Currency } from '../types';
 import { formatPrice } from '../utils/formatPrice';
 
@@ -38,6 +38,7 @@ export const CheckoutBillingTermSelector = ({
           const isSelected = term.priceId === selectedPriceId;
           const isCurrentPlan = term.priceId === currentPriceId;
           const showMonthlyAmount = term.monthlyAmount !== undefined && term.interval !== 'month';
+          const monthlyAmountWithDiscount = term.amountWithDiscount / getBillingTermLengthInMonths(term);
 
           return (
             <button
@@ -51,26 +52,23 @@ export const CheckoutBillingTermSelector = ({
                 isSelected ? 'border-primary bg-primary/3 dark:bg-primary/10' : 'border-gray-10 hover:bg-highlight/5'
               } disabled:cursor-not-allowed disabled:opacity-50`}
             >
-              <div className="flex flex-col">
-                <span className="font-medium text-gray-100">
-                  {getBillingTermLabel(term, translate)}
-                  {isCurrentPlan && (
-                    <span className="ml-2 rounded-md bg-gray-5 px-1.5 py-0.5 text-xs font-medium text-gray-60">
-                      {translate('checkout.billingTermSelector.currentPlan')}
-                    </span>
-                  )}
-                </span>
-                <span className="text-sm text-gray-60">{getBillingTermDescription(term, translate)}</span>
-              </div>
+              <span className="font-medium text-gray-100">
+                {getBillingTermLabel(term, translate)}
+                {isCurrentPlan && (
+                  <span className="ml-2 rounded-md bg-gray-5 px-1.5 py-0.5 text-xs font-medium text-gray-60">
+                    {translate('checkout.billingTermSelector.currentPlan')}
+                  </span>
+                )}
+              </span>
               <div className="flex flex-col items-end">
                 <span className="font-semibold text-gray-100">
                   {currencySymbol}
-                  {formatPrice(term.amount)}
+                  {formatPrice(term.amountWithDiscount)}
                 </span>
                 {showMonthlyAmount && (
                   <span className="text-sm text-gray-60">
                     {translate('checkout.billingTermSelector.perMonth', {
-                      price: `${currencySymbol}${formatPrice(term.monthlyAmount as number)}`,
+                      price: `${currencySymbol}${formatPrice(monthlyAmountWithDiscount)}`,
                     })}
                   </span>
                 )}

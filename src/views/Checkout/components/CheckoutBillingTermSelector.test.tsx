@@ -16,6 +16,7 @@ const term = (overrides: Partial<BillingTerm>): BillingTerm => ({
   currency: 'eur',
   isDisabled: false,
   ...overrides,
+  amountWithDiscount: overrides.amountWithDiscount ?? overrides.amount ?? 0,
 });
 
 const TERMS = [
@@ -45,13 +46,38 @@ const renderSelector = (terms: BillingTerm[] = TERMS, notice?: string) => {
 };
 
 describe('Billing term selector in the checkout', () => {
-  test('When the terms are shown, then each one has its length, total and price per month', () => {
+  test('When the terms are shown, then each one has its name, total and price per month', () => {
     renderSelector();
 
     expect(screen.getByRole('radiogroup', { name: 'Choose your billing period' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Monthly.*12-month commitment.*€9\.99/ })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /3 years.*Billed every 3 years.*€199\.99.*€5\.55\/month/ })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /Lifetime.*One-time payment.*€299/ })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Monthly €9.99' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Triennial €199\.99.*€5\.55\/month$/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Lifetime €299' })).not.toBeChecked();
+    expect(screen.queryByText(/Billed every|One-time payment/)).not.toBeInTheDocument();
+  });
+
+  test('When the terms last one, two or three years, then they are called annual, biennial and triennial', () => {
+    renderSelector([
+      term({ priceId: 'price_1_year', amount: 99.99, monthlyAmount: 99.99 / 12 }),
+      term({ priceId: 'price_2_years', intervalCount: 2, amount: 149.99, monthlyAmount: 149.99 / 24 }),
+      TERMS[1],
+    ]);
+
+    expect(screen.getByRole('radio', { name: /^Annual/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Biennial/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Triennial/ })).toBeInTheDocument();
+  });
+
+  test('When a coupon is applied, then each term shows its total and price per month with the discount', () => {
+    renderSelector([
+      { ...TERMS[0], amountWithDiscount: 7.99 },
+      { ...TERMS[1], amountWithDiscount: 0 },
+      { ...TERMS[2], amountWithDiscount: 239.2 },
+    ]);
+
+    expect(screen.getByRole('radio', { name: 'Monthly €7.99' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Triennial €0.*€0\/month$/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Lifetime €239.20' })).toBeInTheDocument();
   });
 
   test('When the user picks another term, then that price is selected', () => {

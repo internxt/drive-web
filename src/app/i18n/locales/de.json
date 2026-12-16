@@ -226,6 +226,9 @@
     "billingTermSelector": {
       "title": "Wähle deinen Abrechnungszeitraum",
       "monthly": "Monatlich",
+      "annual": "Jährlich",
+      "biennial": "Zweijährlich",
+      "triennial": "Dreijährlich",
       "monthlyDescription": "Monatliche Abrechnung",
       "monthlyCommitmentDescription": "Monatliche Abrechnung, 12 Monate Mindestlaufzeit",
       "years_one": "{{count}} Jahr",
