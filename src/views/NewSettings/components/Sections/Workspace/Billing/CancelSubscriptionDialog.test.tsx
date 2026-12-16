@@ -7,7 +7,7 @@ import { TranslationProvider } from 'app/i18n/provider/TranslationProvider';
 import enJson from 'app/i18n/locales/en.json';
 import CancelSubscriptionDialog from './CancelSubscriptionDialog';
 
-const CANCELLATION_DATE = '2027-12-15T00:00:00.000Z';
+const CANCELLATION_DATE = '2027-12-15T00:00:00';
 
 const individualPlan = (commitment: Partial<StoragePlan['commitment']>): StoragePlan =>
   ({
