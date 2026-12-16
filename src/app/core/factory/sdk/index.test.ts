@@ -3,7 +3,8 @@ import { SdkFactory } from './index';
 import { LocalStorageService } from 'services/local-storage.service';
 import { userThunks } from '../../../store/slices/user';
 import { LocalStorageItem } from '../../types';
-import { Photos, Share, Users } from '@internxt/sdk/dist/drive';
+import { Payments, Photos, Share, Users } from '@internxt/sdk/dist/drive';
+import { Checkout } from '@internxt/sdk/dist/payments';
 import packageJson from '../../../../../package.json';
 import { Auth } from '@internxt/sdk/dist/auth';
 import { Location } from '@internxt/sdk';
@@ -34,6 +35,9 @@ vi.mock('@internxt/sdk/dist/drive', () => ({
   Photos: {
     client: vi.fn(),
   },
+  Payments: {
+    client: vi.fn(),
+  },
 }));
 
 vi.mock('app/notifications/services/notifications.service', () => ({
@@ -47,6 +51,12 @@ vi.mock('app/notifications/services/notifications.service', () => ({
 
 vi.mock('@internxt/sdk/dist/auth', () => ({
   Auth: {
+    client: vi.fn(),
+  },
+}));
+
+vi.mock('@internxt/sdk/dist/payments', () => ({
+  Checkout: {
     client: vi.fn(),
   },
 }));
@@ -69,6 +79,7 @@ vi.mock('services/date.service', () => ({
 
 vi.mock('services/env.service', () => ({
   default: {
+    isPreview: vi.fn(() => false),
     getVariable: vi.fn((key: string) => {
       if (key === 'newApi') return MOCKED_NEW_API;
       if (key === 'payments') return MOCKED_PAYMENTS;
@@ -483,6 +494,33 @@ describe('SdkFactory', () => {
           },
           expect.objectContaining({ token: 'test-token' }),
         );
+      });
+    });
+
+    describe('Creating the payments clients', () => {
+      const defaultAppDetails = { clientName: packageJson.name, clientVersion: packageJson.version };
+
+      test('When the deployment is a preview, then every payments client asks for what is not released yet', async () => {
+        vi.mocked(envService.isPreview).mockReturnValue(true);
+        const previewAppDetails = { ...defaultAppDetails, customHeaders: { 'internxt-preview': 'true' } };
+        const instance = SdkFactory.getNewApiInstance();
+
+        await instance.createPaymentsClient();
+        await instance.createCheckoutClient();
+        instance.createCheckoutClientWithoutSession();
+
+        expect(Payments.client).toHaveBeenCalledWith(MOCKED_PAYMENTS, previewAppDetails, expect.anything());
+        expect(Checkout.client).toHaveBeenNthCalledWith(1, MOCKED_PAYMENTS, previewAppDetails, expect.anything());
+        expect(Checkout.client).toHaveBeenNthCalledWith(2, MOCKED_PAYMENTS, previewAppDetails, { token: '' });
+      });
+
+      test('When the deployment is not a preview, then the payments clients use the default app details', async () => {
+        vi.mocked(envService.isPreview).mockReturnValue(false);
+        const instance = SdkFactory.getNewApiInstance();
+
+        await instance.createCheckoutClient();
+
+        expect(Checkout.client).toHaveBeenCalledWith(MOCKED_PAYMENTS, defaultAppDetails, expect.anything());
       });
     });
 
