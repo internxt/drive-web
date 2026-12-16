@@ -190,6 +190,14 @@ describe('workspace service', () => {
       },
     );
 
+    it('should not answer an invitation without a session', async () => {
+      vi.mocked(encryptedStorageService.getToken).mockReturnValue(undefined);
+
+      await expect(workspaceService.processInvitation(false, mockIds.invitationId)).rejects.toThrow();
+
+      expect(mockWorkspacesClient.acceptInvitation).not.toHaveBeenCalled();
+    });
+
     it.each([
       {
         name: 'workspace invitation',

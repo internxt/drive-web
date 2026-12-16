@@ -1,4 +1,4 @@
-import { auth } from '@internxt/lib';
+import { auth, TokenStatus } from '@internxt/lib';
 import QueryString from 'qs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -35,6 +35,16 @@ const showNotification = ({ text, isError }: { text: string; isError: boolean })
     text,
     type: isError ? ToastType.Error : ToastType.Success,
   });
+};
+
+const hasActiveSession = () => {
+  const token = encryptedStorageService.getToken();
+  if (!token) {
+    return false;
+  }
+
+  const tokenStatus = auth.validateTokenAndCheckExpiration(token);
+  return tokenStatus !== TokenStatus.INVALID && tokenStatus !== TokenStatus.EXPIRED;
 };
 
 export default function LogIn(): JSX.Element {
@@ -85,7 +95,7 @@ export default function LogIn(): JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (user && mnemonic && !isOAuthFlow) {
+    if (user && mnemonic && !isOAuthFlow && hasActiveSession()) {
       (async () => {
         await dispatch(userThunks.setUserThunk(user));
         await answerInvitation();
@@ -115,9 +125,9 @@ export default function LogIn(): JSX.Element {
     mode: 'onChange',
     defaultValues: autoSubmit.enabled
       ? {
-          email: autoSubmit.credentials?.email,
-          password: autoSubmit.credentials?.password,
-        }
+        email: autoSubmit.credentials?.email,
+        password: autoSubmit.credentials?.password,
+      }
       : undefined,
   });
 
