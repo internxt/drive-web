@@ -36,6 +36,7 @@ describe('Check that env variables are loaded correctly', () => {
     expect(envService.getVariable('dontUseProxy')).toBe(process.env.REACT_APP_DONT_USE_PROXY);
 
     expect(envService.getVariable('gaId')).toBe(process.env.REACT_APP_GA_ID);
+    expect(envService.getVariable('postbackUrlS42mf2')).toBe(process.env.REACT_APP_POSTBACK_URL_S42MF2);
     expect(envService.getVariable('fbId')).toBe(process.env.REACT_APP_META_PIXEL);
     expect(envService.getVariable('gaBlogId')).toBe(process.env.REACT_APP_GA_BLOG_ID);
     expect(envService.getVariable('errorReportingKey')).toBe(process.env.REACT_APP_ANALYTICS_ERROR_REPORTING_WRITE_KEY);
