@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../helper/fixtures';
 import { INVALID_EMAIL, mockAuthRoutes } from '../helper/authRouteMocks';
 import { getUserCredentials } from '../helper/getUser';
 import { staticData } from '../helper/staticData';

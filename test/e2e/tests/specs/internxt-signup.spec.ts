@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
-import { expect, Request, Route, test } from '@playwright/test';
+import { Request, Route } from '@playwright/test';
+import { expect, test } from '../helper/fixtures';
 import { getUser, getUserCredentials } from '../helper/getUser';
 import { staticData } from '../helper/staticData';
 import { SignUpPage } from '../pages/signUpPage';

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../helper/fixtures';
 import { buildExistingFile } from '../helper/driveRouteMocks';
 import { buildUploadFile, openMockedDrive } from '../helper/mockedDrive';
 import { staticData } from '../helper/staticData';
