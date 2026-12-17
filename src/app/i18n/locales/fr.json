@@ -1519,7 +1519,6 @@
     "upgradeNow": "Acheter de l'espace",
     "upgrade": "Acheter",
     "buyStorage": "Acheter de l'espace",
-    "buy": "Acheter",
     "cancel": "Annuler",
     "create": "Créer",
     "save": "Enregistrer",
@@ -1918,7 +1917,6 @@
         "current": "Actuel",
         "upgrade": "Améliorer",
         "downgrade": "Rétrograder",
-        "free": "Obtenez jusqu'à 10 Go gratuitement",
         "manageBilling": "Gérer la facturation",
         "changeTerm": "Changer de période",
         "changePlan": "Changer de forfait",
@@ -2019,47 +2017,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} de stockage cloud chiffré", "VPN Chiffré"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1 To de stockage cloud chiffré par utilisateur",
-              "Chiffrement post-quantique",
-              "Chiffrement à connaissance nulle",
-              "Authentification à deux facteurs",
-              "Sauvegarde de l'ordinateur",
-              "Partage de fichiers protégé par mot de passe",
-              "Inviter, partager et collaborer",
-              "Conformité RGPD",
-              "CLI et WebDAV",
-              "Gestion de l'organisation",
-              "VPN chiffré",
-              "Antivirus",
-              "Nettoyeur"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2 To de stockage cloud chiffré par utilisateur",
-              "Chiffrement post-quantique",
-              "Chiffrement à connaissance nulle",
-              "Authentification à deux facteurs",
-              "Historique des versions de fichiers",
-              "Sauvegarde de l'ordinateur",
-              "Partage de fichiers protégé par mot de passe",
-              "Inviter, partager et collaborer",
-              "Conformité RGPD",
-              "Prise en charge CLI, WebDAV, Rclone et NAS",
-              "Gestion de l'organisation",
-              "VPN chiffré",
-              "Antivirus",
-              "Nettoyeur",
-              "Meet",
-              "Mail"
-            ]
-          }
         }
       },
       "security": {
@@ -2081,7 +2038,6 @@
   },
   "workspaces": {
     "workspaces": "Espaces de travail",
-    "workspace": "Espace de travail",
     "workspaceTypes": {
       "personal": "Espace de travail personnel",
       "business": "Espace de travail professionnel"

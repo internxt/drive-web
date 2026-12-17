@@ -1519,7 +1519,6 @@
     "upgradeNow": "Comprar espacio",
     "upgrade": "Ampliar",
     "buyStorage": "Comprar espacio",
-    "buy": "Comprar",
     "cancel": "Cancelar",
     "create": "Crear",
     "save": "Guardar",
@@ -1918,7 +1917,6 @@
         "current": "Actual",
         "upgrade": "Incrementar",
         "downgrade": "Degradar",
-        "free": "Obtenga hasta 10 GB gratis",
         "manageBilling": "Gestionar facturación",
         "changeTerm": "Cambiar periodo",
         "changePlan": "Cambiar plan",
@@ -2019,47 +2017,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} de almacenamiento en la nube cifrado", "VPN cifrada"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Estándar",
-            "features": [
-              "1TB de almacenamiento en la nube cifrado por usuario",
-              "Cifrado poscuántico",
-              "Cifrado de conocimiento cero",
-              "Autenticación de dos factores",
-              "Copia de seguridad del ordenador",
-              "Intercambio de archivos protegido por contraseña",
-              "Invitar, compartir y colaborar",
-              "Cumplimiento del RGPD",
-              "CLI y WebDAV",
-              "Gestión de la organización",
-              "VPN cifrada",
-              "Antivirus",
-              "Limpiador"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2TB de almacenamiento en la nube cifrado por usuario",
-              "Cifrado poscuántico",
-              "Cifrado de conocimiento cero",
-              "Autenticación de dos factores",
-              "Versionado de archivos",
-              "Copia de seguridad del ordenador",
-              "Intercambio de archivos protegido por contraseña",
-              "Invitar, compartir y colaborar",
-              "Cumplimiento del RGPD",
-              "Soporte para CLI, WebDAV, Rclone y NAS",
-              "Gestión de la organización",
-              "VPN cifrada",
-              "Antivirus",
-              "Limpiador",
-              "Meet",
-              "Correo"
-            ]
-          }
         }
       },
       "security": {
@@ -2081,7 +2038,6 @@
   },
   "workspaces": {
     "workspaces": "Espacios de trabajo",
-    "workspace": "Espacio de trabajo",
     "workspaceTypes": {
       "personal": "Espacio de trabajo personal",
       "business": "Espacio de trabajo empresarial"

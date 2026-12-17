@@ -1539,7 +1539,6 @@
     "upgradeNow": "Aggiornare ora",
     "upgrade": "Acquista",
     "buyStorage": "Aggiornare ora",
-    "buy": "Acquista",
     "cancel": "Annulla",
     "create": "Crea",
     "save": "Salva",
@@ -1938,7 +1937,6 @@
         "current": "Attuale",
         "upgrade": "Aggiorna",
         "downgrade": "Retrocedi",
-        "free": "Ottieni fino a 10 GB gratis",
         "manageBilling": "Gestisci la fatturazione",
         "changeTerm": "Cambia periodo",
         "changePlan": "Cambia piano",
@@ -2039,47 +2037,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} di spazio di archiviazione cloud crittografato", "VPN Crittografata"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1TB di archiviazione crittografata per utente",
-              "Crittografia post-quantistica",
-              "Crittografia zero-knowledge",
-              "Autenticazione a due fattori",
-              "Backup del computer",
-              "Condivisione file protetta da password",
-              "Invita, condividi e collabora",
-              "Conformità al GDPR",
-              "CLI e WebDAV",
-              "Gestione dell'organizzazione",
-              "VPN crittografata",
-              "Antivirus",
-              "Pulizia"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2TB di archiviazione crittografata per utente",
-              "Crittografia post-quantistica",
-              "Crittografia zero-knowledge",
-              "Autenticazione a due fattori",
-              "Cronologia versioni file",
-              "Backup del computer",
-              "Condivisione file protetta da password",
-              "Invita, condividi e collabora",
-              "Conformità al GDPR",
-              "Supporto per CLI, WebDAV, Rclone e NAS",
-              "Gestione dell'organizzazione",
-              "VPN crittografata",
-              "Antivirus",
-              "Pulizia",
-              "Meet",
-              "Email"
-            ]
-          }
         }
       },
       "security": {
@@ -2101,7 +2058,6 @@
   },
   "workspaces": {
     "workspaces": "Spazi di lavoro",
-    "workspace": "Spazio di lavoro",
     "workspaceTypes": {
       "personal": "Spazio di lavoro personale",
       "business": "Spazio di lavoro aziendale"
