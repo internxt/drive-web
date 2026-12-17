@@ -1,15 +1,13 @@
 import { expect, Page, test } from '@playwright/test';
 import { UPLOAD_IDLE_TIMEOUT_MS } from '../../../../src/app/network/networkConstants';
-import { getUserCredentials } from '../helper/getUser';
+import { logInThroughUI } from '../helper/authRouteMocks';
+import { buildUploadFile } from '../helper/mockedDrive';
 import { staticData } from '../helper/staticData';
 import { DrivePage } from '../pages/drivePage';
-import { LoginPage } from '../pages/loginPage';
 
 const STALL_DETECTION_TIMEOUT = UPLOAD_IDLE_TIMEOUT_MS + 15000;
 const STALLED_ATTEMPT_LOG = 'Attempt 1 of 3 failed: Error: Upload stalled';
 const LOCAL_ORIGIN = 'http://localhost:3000';
-
-const textFile = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(`content of ${name}`) });
 
 const configuredApiUrls = [
   process.env.REACT_APP_DRIVE_NEW_API_URL,
@@ -63,16 +61,6 @@ const watchForStalledAttempt = (page: Page) => {
   return { hasStalledAttempt: () => hasStalledAttempt };
 };
 
-const logIn = async (page: Page) => {
-  const credentials = getUserCredentials();
-  const loginPage = new LoginPage(page);
-
-  await page.goto(staticData.driveURL);
-  await loginPage.typeEmail(credentials.email);
-  await loginPage.typePassword(credentials.password);
-  expect(await loginPage.clickLogIn()).toEqual(staticData.driveTitle);
-};
-
 test.describe('Internxt upload stall recovery', () => {
   test.setTimeout(STALL_DETECTION_TIMEOUT + 60000);
   test.skip(
@@ -82,7 +70,7 @@ test.describe('Internxt upload stall recovery', () => {
 
   test.beforeEach('Logging in', async ({ page }) => {
     await allowApiCallsFromLocalhost(page);
-    await logIn(page);
+    await logInThroughUI(page);
   });
 
   test.afterEach(async ({ page }) => {
@@ -96,7 +84,7 @@ test.describe('Internxt upload stall recovery', () => {
     const storageHost = await holdFirstStoragePut(page);
     const stallWatcher = watchForStalledAttempt(page);
 
-    await drivePage.uploadFiles([textFile(`stalled-upload-${Date.now()}.txt`)]);
+    await drivePage.uploadFiles([buildUploadFile(`stalled-upload-${Date.now()}.txt`)]);
     await drivePage.expectUploadWidgetStatus(staticData.uploadInProgress, 10000);
     await expect.poll(storageHost.putCount, { timeout: 30000 }).toBe(1);
 

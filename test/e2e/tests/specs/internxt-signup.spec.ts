@@ -1,15 +1,15 @@
 import { faker } from '@faker-js/faker';
 import { Request, Route } from '@playwright/test';
+import { BASE_API_URL, INVALID_EMAIL } from '../helper/authRouteMocks';
 import { mockDriveRoutes } from '../helper/driveRouteMocks';
 import { expect, test } from '../helper/fixtures';
 import { getUser, getUserCredentials } from '../helper/getUser';
 import { staticData } from '../helper/staticData';
 import { SignUpPage } from '../pages/signUpPage';
-const BASE_API_URL = process.env.REACT_APP_DRIVE_NEW_API_URL;
 
 const credentialsFile = getUserCredentials();
 const user = getUser();
-const invalidEmail = 'invalid@internxt.com';
+const invalidEmail = INVALID_EMAIL;
 
 const mockedCall = async (route: Route, request: Request) => {
   const { email } = request.postDataJSON();
