@@ -14,6 +14,8 @@ const INVITATION_ACTIONS = ['accept', 'decline'];
 const isInvitationLinkValid = (invitationId: string | null, action: string | null): invitationId is string =>
   isUuid(invitationId ?? '') && INVITATION_ACTIONS.includes(action ?? '');
 
+const isSessionExpiredError = (error: unknown): boolean => (error as { status?: number })?.status === 401;
+
 const useLoginRedirections = ({
   navigateTo,
   processInvitation,
@@ -39,8 +41,10 @@ const useLoginRedirections = ({
   const isUniversalLinkMode = urlParams.get('universalLink') === 'true';
   const isAuthOrigin = urlParams.get('authOrigin');
 
-  const handleShareInvitation = async () => {
-    if (!isInvitationLinkValid(sharingId, sharingAction)) return;
+  const handleShareInvitation = async (): Promise<{ isSessionExpired: boolean }> => {
+    if (!isInvitationLinkValid(sharingId, sharingAction)) {
+      return { isSessionExpired: false };
+    }
 
     const isDeclineAction = sharingAction === 'decline';
 
@@ -52,16 +56,24 @@ const useLoginRedirections = ({
         : t('modals.shareModal.invite.acceptedSuccessfully');
       showNotification({ text: notificationText, isError: false });
     } catch (error) {
+      if (isSessionExpiredError(error)) {
+        return { isSessionExpired: true };
+      }
+
       errorService.reportError(error);
       const notificationText = isDeclineAction
         ? t('modals.shareModal.invite.error.declinedError')
         : t('modals.shareModal.invite.error.acceptedError');
       showNotification({ text: notificationText, isError: true });
     }
+
+    return { isSessionExpired: false };
   };
 
-  const handleWorkspaceInvitation = async (dispatch: AppDispatch) => {
-    if (!isInvitationLinkValid(workspaceInvitationId, sharingAction)) return;
+  const handleWorkspaceInvitation = async (dispatch: AppDispatch): Promise<{ isSessionExpired: boolean }> => {
+    if (!isInvitationLinkValid(workspaceInvitationId, sharingAction)) {
+      return { isSessionExpired: false };
+    }
 
     const isDeclineAction = sharingAction === 'decline';
 
@@ -74,7 +86,7 @@ const useLoginRedirections = ({
         isError: true,
       });
 
-      return;
+      return { isSessionExpired: false };
     }
 
     try {
@@ -88,12 +100,18 @@ const useLoginRedirections = ({
         .then(() => dispatch(workspaceThunks.fetchWorkspaces()))
         .catch((error) => errorService.reportError(error));
     } catch (error) {
+      if (isSessionExpiredError(error)) {
+        return { isSessionExpired: true };
+      }
+
       errorService.reportError(error);
       const notificationText = isDeclineAction
         ? t('preferences.workspace.members.invitationFlow.error.declinedError')
         : t('preferences.workspace.members.invitationFlow.error.acceptedError');
       showNotification({ text: notificationText, isError: true });
     }
+
+    return { isSessionExpired: false };
   };
 
   const redirectWithCredentials = (

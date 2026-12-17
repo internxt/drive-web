@@ -83,9 +83,10 @@ export default function LogIn(): JSX.Element {
 
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
-  const answerInvitation = async () => {
-    await handleShareInvitation();
-    await handleWorkspaceInvitation(dispatch);
+  const answerInvitation = async (): Promise<{ isSessionExpired: boolean }> => {
+    const shareInvitation = await handleShareInvitation();
+    const workspaceInvitation = await handleWorkspaceInvitation(dispatch);
+    return { isSessionExpired: shareInvitation.isSessionExpired || workspaceInvitation.isSessionExpired };
   };
 
   useEffect(() => {
@@ -98,7 +99,11 @@ export default function LogIn(): JSX.Element {
     if (user && mnemonic && !isOAuthFlow && hasActiveSession()) {
       (async () => {
         await dispatch(userThunks.setUserThunk(user));
-        await answerInvitation();
+        const { isSessionExpired } = await answerInvitation();
+        if (isSessionExpired) {
+          return;
+        }
+
         redirectWithCredentials(
           user,
           mnemonic,
@@ -125,9 +130,9 @@ export default function LogIn(): JSX.Element {
     mode: 'onChange',
     defaultValues: autoSubmit.enabled
       ? {
-        email: autoSubmit.credentials?.email,
-        password: autoSubmit.credentials?.password,
-      }
+          email: autoSubmit.credentials?.email,
+          password: autoSubmit.credentials?.password,
+        }
       : undefined,
   });
 
@@ -213,7 +218,11 @@ export default function LogIn(): JSX.Element {
       vpnAuthService.logIn(newToken);
     }
 
-    await answerInvitation();
+    const { isSessionExpired } = await answerInvitation();
+    if (isSessionExpired) {
+      return;
+    }
+
     redirectWithCredentials(user, mnemonic, { universalLinkMode: isUniversalLinkMode, isSharingInvitation });
   };
 

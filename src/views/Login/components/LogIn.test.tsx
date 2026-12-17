@@ -187,6 +187,21 @@ describe('Login', () => {
       await waitFor(() => expect(navigationService.push).toHaveBeenCalledWith(AppView.Shared, undefined));
     });
 
+    test('When the server rejects the session, then the invitation is accepted after logging in again', async () => {
+      session.user = ACCOUNT;
+      session.loginResult = { user: ACCOUNT, mnemonic: ACCOUNT.mnemonic };
+      acceptSharedFolderInvite.mockRejectedValueOnce(backendError(401, {}));
+
+      const { container } = openInvitationLink();
+      await waitFor(() => expect(acceptSharedFolderInvite).toHaveBeenCalledOnce());
+      await act(async () => undefined);
+      expect(navigationService.push).not.toHaveBeenCalled();
+      submitCredentials(container, 'user@example.com');
+
+      await waitFor(() => expect(acceptSharedFolderInvite).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(navigationService.push).toHaveBeenCalledWith(AppView.Shared, undefined));
+    });
+
     test('When the session has expired, then the invitation waits for the user to log in', async () => {
       session.user = ACCOUNT;
       session.loginResult = { user: ACCOUNT, mnemonic: ACCOUNT.mnemonic };

@@ -79,6 +79,21 @@ describe('Invitations answered from an email link', () => {
     });
   });
 
+  test('When the server rejects the session, then no error is shown and the session is reported as expired', async () => {
+    processInvitation.mockRejectedValue({ status: 401 });
+    processWorkspaceInvitation.mockRejectedValue({ status: 401 });
+    const { handleShareInvitation, handleWorkspaceInvitation } = openLink(
+      `?sharingId=${INVITATION_ID}&invitationId=${INVITATION_ID}&action=accept`,
+    );
+
+    const shareInvitation = await handleShareInvitation();
+    const workspaceInvitation = await handleWorkspaceInvitation(dispatch);
+
+    expect(shareInvitation.isSessionExpired).toBe(true);
+    expect(workspaceInvitation.isSessionExpired).toBe(true);
+    expect(showNotification).not.toHaveBeenCalled();
+  });
+
   test.each([
     { id: '../../storage/trash/all', action: 'decline' },
     { id: `../../files/${INVITATION_ID}`, action: 'decline' },
