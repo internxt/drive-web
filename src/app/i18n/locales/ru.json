@@ -1200,9 +1200,6 @@
     "fetchingFolderContent": "Ошибка при получении содержимого папки",
     "togglingFavorite": "Произошла ошибка при обновлении избранного",
     "togglingSomeFavorites": "Не удалось обновить некоторые элементы избранного",
-    "uploadingFolder": "Ошибка при загрузке папки",
-    "uploadingFile": "Ошибка при загрузке файла: {{reason}}",
-    "uploadingItems": "Некоторые элементы не удалось загрузить",
     "downloadingFile": "Ошибка при загрузке файла: {{message}}",
     "downloadingFolder": "Ошибка при загрузке папки: {{message}}",
     "movingItemInsideItself": "Вы не можете переместить папку внутрь самой себя",
@@ -1444,7 +1441,6 @@
       "folder-removal-failed": "Не удалось удалить загруженную папку"
     },
     "generalErrorMessages": {
-      "retryUploadFailed": "Что-то пошло не так при повторной попытке загрузки. Попробуйте загрузить снова",
       "retryDownloadFailed": "Что-то пошло не так при повторной попытке загрузки. Повторите попытку загрузки.",
       "openUploadedFileFailed": "Что-то пошло не так при попытке открыть файл",
       "openUploadedFolderFailed": "Что-то пошло не так при попытке перейти к папке"
