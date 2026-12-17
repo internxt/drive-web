@@ -178,17 +178,12 @@ describe('workspace service', () => {
     it.each([
       { isDecline: false, expectedMethod: 'acceptInvitation' },
       { isDecline: true, expectedMethod: 'declineInvitation' },
-    ])(
-      'should process invitation with the session of the user when decline is $isDecline',
-      async ({ isDecline, expectedMethod }) => {
-        mockWorkspacesClient[expectedMethod].mockResolvedValue(undefined);
-        vi.mocked(encryptedStorageService.getToken).mockReturnValue(mockIds.token);
-
-        await workspaceService.processInvitation(isDecline, mockIds.invitationId);
-
-        expect(mockWorkspacesClient[expectedMethod]).toHaveBeenCalledWith(mockIds.invitationId, mockIds.token);
-      },
-    );
+    ])('should process invitation correctly when decline is $isDecline', async ({ isDecline, expectedMethod }) => {
+      mockWorkspacesClient[expectedMethod].mockResolvedValue(undefined);
+      vi.mocked(encryptedStorageService.getToken).mockReturnValue(mockIds.token);
+      await workspaceService.processInvitation(isDecline, mockIds.invitationId);
+      expect(mockWorkspacesClient[expectedMethod]).toHaveBeenCalledWith(mockIds.invitationId, mockIds.token);
+    });
 
     it('should not answer an invitation without a session', async () => {
       vi.mocked(encryptedStorageService.getToken).mockReturnValue(undefined);

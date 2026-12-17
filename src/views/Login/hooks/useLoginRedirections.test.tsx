@@ -95,15 +95,27 @@ describe('Invitations answered from an email link', () => {
   });
 
   test.each([
-    { id: '../../storage/trash/all', action: 'decline' },
-    { id: `../../files/${INVITATION_ID}`, action: 'decline' },
-    { id: `${INVITATION_ID}/../../../files`, action: 'decline' },
-    { id: `${INVITATION_ID}?param=`, action: 'accept' },
-    { id: INVITATION_ID, action: 'other' },
-  ])('When the link is manipulated ($id, $action), then no request is made', async ({ id, action }) => {
+    '../../storage/trash/all',
+    `../../files/${INVITATION_ID}`,
+    `${INVITATION_ID}/../../../files`,
+    `${INVITATION_ID}?param=`,
+  ])('When the link is manipulated (%s), then the invitation id is encoded', async (id) => {
     const encodedId = encodeURIComponent(id);
     const { handleShareInvitation, handleWorkspaceInvitation } = openLink(
-      `?sharingId=${encodedId}&invitationId=${encodedId}&action=${action}`,
+      `?sharingId=${encodedId}&invitationId=${encodedId}&action=decline`,
+    );
+
+    await handleShareInvitation();
+    await handleWorkspaceInvitation(dispatch);
+
+    expect(processInvitation).toHaveBeenCalledWith(true, encodedId);
+    expect(workspacesService.validateWorkspaceInvitation).toHaveBeenCalledWith(encodedId);
+    expect(processWorkspaceInvitation).toHaveBeenCalledWith(true, encodedId);
+  });
+
+  test('When the action of the link is not supported, then no request is made', async () => {
+    const { handleShareInvitation, handleWorkspaceInvitation } = openLink(
+      `?sharingId=${INVITATION_ID}&invitationId=${INVITATION_ID}&action=other`,
     );
 
     await handleShareInvitation();

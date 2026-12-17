@@ -75,44 +75,40 @@ const useLoginRedirections = ({
   };
 
   const handleWorkspaceInvitation = async (dispatch: AppDispatch): Promise<{ isSessionExpired: boolean }> => {
-    if (!isInvitationLinkValid(workspaceInvitationId, sharingAction)) {
-      return { isSessionExpired: false };
-    }
+    if (isInvitationLinkValid(workspaceInvitationId, sharingAction)) {
+      const isDeclineAction = sharingAction === 'decline';
+      try {
+        await workspacesService.validateWorkspaceInvitation(workspaceInvitationId);
+      } catch (error) {
+        errorService.reportError(error);
+        showNotification({
+          text: t('linkExpired.title'),
+          isError: true,
+        });
 
-    const isDeclineAction = sharingAction === 'decline';
-
-    try {
-      await workspacesService.validateWorkspaceInvitation(workspaceInvitationId);
-    } catch (error) {
-      errorService.reportError(error);
-      showNotification({
-        text: t('linkExpired.title'),
-        isError: true,
-      });
-
-      return { isSessionExpired: false };
-    }
-
-    try {
-      await processWorkspaceInvitation(isDeclineAction, workspaceInvitationId);
-
-      const notificationText = isDeclineAction
-        ? t('preferences.workspace.members.invitationFlow.declinedSuccessfully')
-        : t('preferences.workspace.members.invitationFlow.acceptedSuccessfully');
-      showNotification({ text: notificationText, isError: false });
-      wait(2000)
-        .then(() => dispatch(workspaceThunks.fetchWorkspaces()))
-        .catch((error) => errorService.reportError(error));
-    } catch (error) {
-      if (isSessionExpiredError(error)) {
-        return { isSessionExpired: true };
+        return { isSessionExpired: false };
       }
 
-      errorService.reportError(error);
-      const notificationText = isDeclineAction
-        ? t('preferences.workspace.members.invitationFlow.error.declinedError')
-        : t('preferences.workspace.members.invitationFlow.error.acceptedError');
-      showNotification({ text: notificationText, isError: true });
+      try {
+        await processWorkspaceInvitation(isDeclineAction, workspaceInvitationId);
+
+        const notificationText = isDeclineAction
+          ? t('preferences.workspace.members.invitationFlow.declinedSuccessfully')
+          : t('preferences.workspace.members.invitationFlow.acceptedSuccessfully');
+        showNotification({ text: notificationText, isError: false });
+        wait(2000)
+          .then(() => dispatch(workspaceThunks.fetchWorkspaces()))
+          .catch((error) => errorService.reportError(error));
+      } catch (error) {
+        if (isSessionExpiredError(error)) {
+          return { isSessionExpired: true };
+        }
+        errorService.reportError(error);
+        const notificationText = isDeclineAction
+          ? t('preferences.workspace.members.invitationFlow.error.declinedError')
+          : t('preferences.workspace.members.invitationFlow.error.acceptedError');
+        showNotification({ text: notificationText, isError: true });
+      }
     }
 
     return { isSessionExpired: false };

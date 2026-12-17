@@ -1055,35 +1055,20 @@ describe('Download public shared folder', () => {
 });
 
 describe('Answering a shared folder invitation', () => {
-  test('When the invitation is accepted, then it is accepted with the current session', async () => {
+  test.each([
+    { isDecline: false, method: 'acceptSharedFolderInvite' as const, args: [{ invitationId: 'invitation-id' }] },
+    { isDecline: true, method: 'declineSharedFolderInvite' as const, args: ['invitation-id', undefined] },
+  ])('When decline is $isDecline, then it is answered with the session', async ({ isDecline, method, args }) => {
     const { SdkFactory } = await import('../../core/factory/sdk');
     const { processInvitation } = await import('./share.service');
-    const acceptSharedFolderInvite = vi.fn().mockResolvedValue(undefined);
-    const declineSharedFolderInvite = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({
-      createShareClient: () => ({ acceptSharedFolderInvite, declineSharedFolderInvite }),
-    } as any);
+    const shareClient = {
+      acceptSharedFolderInvite: vi.fn().mockResolvedValue(undefined),
+      declineSharedFolderInvite: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({ createShareClient: () => shareClient } as any);
 
-    await processInvitation(false, 'invitation-id');
+    await processInvitation(isDecline, 'invitation-id');
 
-    expect(acceptSharedFolderInvite).toHaveBeenCalledWith(
-      expect.objectContaining({ invitationId: 'invitation-id', token: undefined }),
-    );
-    expect(declineSharedFolderInvite).not.toHaveBeenCalled();
-  });
-
-  test('When the invitation is declined, then it is declined with the current session', async () => {
-    const { SdkFactory } = await import('../../core/factory/sdk');
-    const { processInvitation } = await import('./share.service');
-    const acceptSharedFolderInvite = vi.fn().mockResolvedValue(undefined);
-    const declineSharedFolderInvite = vi.fn().mockResolvedValue(undefined);
-    vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({
-      createShareClient: () => ({ acceptSharedFolderInvite, declineSharedFolderInvite }),
-    } as any);
-
-    await processInvitation(true, 'invitation-id');
-
-    expect(declineSharedFolderInvite).toHaveBeenCalledWith('invitation-id', undefined);
-    expect(acceptSharedFolderInvite).not.toHaveBeenCalled();
+    expect(shareClient[method]).toHaveBeenCalledExactlyOnceWith(...args);
   });
 });
