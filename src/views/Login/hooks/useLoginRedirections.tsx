@@ -6,13 +6,17 @@ import referralService from 'services/referral.service';
 import { workspaceThunks } from 'app/store/slices/workspaces/workspacesStore';
 import { AppDispatch } from 'app/store';
 import { wait } from 'utils/timeUtils';
-import { validate as isUuid } from 'uuid';
 
 const INVITATION_ACTIONS = ['accept', 'decline'];
 
-// The id ends up in the path of a request made with the session of the user, so a crafted link could reach other endpoints
 const isInvitationLinkValid = (invitationId: string | null, action: string | null): invitationId is string =>
-  isUuid(invitationId ?? '') && INVITATION_ACTIONS.includes(action ?? '');
+  !!invitationId && INVITATION_ACTIONS.includes(action ?? '');
+
+// The id ends up in the path of a request made with the session of the user, so a crafted link could reach other endpoints
+const getInvitationIdFromLink = (urlParams: URLSearchParams, param: string): string | null => {
+  const invitationId = urlParams.get(param);
+  return invitationId ? encodeURIComponent(invitationId) : null;
+};
 
 const isSessionExpiredError = (error: unknown): boolean => (error as { status?: number })?.status === 401;
 
@@ -29,9 +33,9 @@ const useLoginRedirections = ({
 }) => {
   const urlParams = new URLSearchParams(globalThis.location.search);
 
-  const sharingId = urlParams.get('sharingId');
+  const sharingId = getInvitationIdFromLink(urlParams, 'sharingId');
   const folderuuidToRedirect = urlParams.get('folderuuid');
-  const workspaceInvitationId = urlParams.get('invitationId');
+  const workspaceInvitationId = getInvitationIdFromLink(urlParams, 'invitationId');
 
   const sharingAction = urlParams.get('action');
 
