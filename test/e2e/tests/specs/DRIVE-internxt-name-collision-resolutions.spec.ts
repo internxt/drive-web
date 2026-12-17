@@ -6,7 +6,6 @@ import {
   buildExistingFile,
   buildExistingFolder,
   buildTrashedFile,
-  failMovesOf,
   MoveRequest,
   ROOT_FOLDER_UUID,
   TrashedFile,
@@ -305,8 +304,8 @@ test.describe('Internxt name collision resolutions', () => {
       const { drivePage, collisionDialog, requests } = await openMockedDrive(page, {
         ...driveWithTrash,
         trashedFiles: [trashedReport, trashedOther],
+        failingMoveUuids: [trashedOther.uuid],
       });
-      const rejectedMoves = await failMovesOf(page, trashedOther);
 
       await drivePage.openTrash();
       await expect(drivePage.fileRow('report.txt')).toHaveCount(1);
@@ -321,7 +320,7 @@ test.describe('Internxt name collision resolutions', () => {
 
       await collisionDialog.expectClosed();
       await expect
-        .poll(() => rejectedMoves, { timeout: 10000 })
+        .poll(() => requests.rejectedMoves, { timeout: 10000 })
         .toEqual([{ uuid: trashedOther.uuid, destinationFolder: archive.uuid, name: 'other (1)' }]);
       await drivePage.expectListedItems(['other.txt']);
       expect(requests.moves).toEqual([
