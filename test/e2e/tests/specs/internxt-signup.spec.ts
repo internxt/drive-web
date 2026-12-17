@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { Request, Route } from '@playwright/test';
+import { mockDriveRoutes } from '../helper/driveRouteMocks';
 import { expect, test } from '../helper/fixtures';
 import { getUser, getUserCredentials } from '../helper/getUser';
 import { staticData } from '../helper/staticData';
@@ -28,6 +29,7 @@ const mockedCall = async (route: Route, request: Request) => {
 
 test.describe('Internxt SignUp', async () => {
   test.beforeEach('Visiting Internxt Sign Up Page', async ({ page }) => {
+    await mockDriveRoutes(page);
     await page.route(`${BASE_API_URL}/users`, mockedCall);
 
     await page.goto(staticData.signUpURL);

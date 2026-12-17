@@ -1,5 +1,6 @@
 import { expect, test } from '../helper/fixtures';
-import { INVALID_EMAIL, mockAuthRoutes } from '../helper/authRouteMocks';
+import { INVALID_EMAIL } from '../helper/authRouteMocks';
+import { mockDriveRoutes } from '../helper/driveRouteMocks';
 import { getUserCredentials } from '../helper/getUser';
 import { staticData } from '../helper/staticData';
 import { LoginPage } from '../pages/loginPage';
@@ -9,7 +10,7 @@ const invalidEmail = INVALID_EMAIL;
 
 test.describe('internxt login', async () => {
   test.beforeEach('Visiting Internxt', async ({ page }) => {
-    await mockAuthRoutes(page);
+    await mockDriveRoutes(page);
 
     await page.goto('/');
     await expect(page).toHaveURL('http://localhost:3000/login');
