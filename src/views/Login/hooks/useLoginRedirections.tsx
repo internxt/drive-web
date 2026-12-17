@@ -12,7 +12,7 @@ const INVITATION_ACTIONS = ['accept', 'decline'];
 const isInvitationLinkValid = (invitationId: string | null, action: string | null): invitationId is string =>
   !!invitationId && INVITATION_ACTIONS.includes(action ?? '');
 
-// The id ends up in the path of a request made with the session of the user, so a crafted link could reach other endpoints
+// Encoded so a crafted link can't change the path of a request made with the user session
 const getInvitationIdFromLink = (urlParams: URLSearchParams, param: string): string | null => {
   const invitationId = urlParams.get(param);
   return invitationId ? encodeURIComponent(invitationId) : null;
