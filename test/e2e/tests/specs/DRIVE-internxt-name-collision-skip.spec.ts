@@ -17,8 +17,6 @@ const allOptions = [
 ];
 
 test.describe('Internxt name collision skip option', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   let drive: Awaited<ReturnType<typeof openMockedDrive>>;
 
   test.beforeEach('Logging in with existing files in Drive', async ({ page }) => {

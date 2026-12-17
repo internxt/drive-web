@@ -89,8 +89,6 @@ const createPhotosDirectory = () => {
 };
 
 test.describe('Internxt name collision resolutions', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   test('TC1: Validate that keeping both on a duplicated file uploads it under a numbered name', async ({ page }) => {
     const { drivePage, collisionDialog, requests } = await openMockedDrive(page, existingDrive);
 

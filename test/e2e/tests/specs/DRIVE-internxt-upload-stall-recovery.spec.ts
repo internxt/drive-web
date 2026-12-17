@@ -74,7 +74,6 @@ const logIn = async (page: Page) => {
 };
 
 test.describe('Internxt upload stall recovery', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
   test.setTimeout(STALL_DETECTION_TIMEOUT + 60000);
   test.skip(
     ({ browserName }) => browserName !== 'chromium',

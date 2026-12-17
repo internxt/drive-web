@@ -39,22 +39,15 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
-      name: 'setup',
-      testMatch: /.*\.setup\.ts/,
-      testDir: './test/e2e/tests/specs',
-    },
-    {
       name: 'Internxt E2E tests on chromium',
       testDir: './test/e2e/tests/specs',
-      use: { ...devices['Desktop Chrome'], storageState: './test/e2e/tests/specs/playwright/auth/user.json' },
-      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'Internxt E2E tests on firefox',
       testDir: './test/e2e/tests/specs',
-      use: { ...devices['Desktop Firefox'], storageState: './test/e2e/tests/specs/playwright/auth/user.json' },
-      dependencies: ['setup'],
+      use: { ...devices['Desktop Firefox'] },
     },
 
     // {

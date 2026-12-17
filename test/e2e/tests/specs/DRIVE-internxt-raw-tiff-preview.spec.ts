@@ -106,7 +106,6 @@ const uploadAndOpen = async (page: Page, file: UploadFile, options?: MockedDrive
 };
 
 test.describe('Internxt RAW/TIFF image preview', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
   test.skip(({ browserName }) => browserName !== 'chromium', 'bridge relay (upload worker PUT) is Chromium-only');
 
   test('when a TIFF file is uploaded and opened, then the viewer shows the converted image', async ({ page }) => {

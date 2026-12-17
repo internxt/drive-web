@@ -26,7 +26,6 @@ const mockedCall = async (route: Route, request: Request) => {
 };
 
 test.describe('Internxt SignUp', async () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
   test.beforeEach('Visiting Internxt Sign Up Page', async ({ page }) => {
     await page.route(`${BASE_API_URL}/users`, mockedCall);
 

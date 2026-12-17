@@ -8,8 +8,6 @@ const credentialsFile = getUserCredentials();
 const invalidEmail = INVALID_EMAIL;
 
 test.describe('internxt login', async () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   test.beforeEach('Visiting Internxt', async ({ page }) => {
     await mockAuthRoutes(page);
 
