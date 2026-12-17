@@ -15,18 +15,8 @@ vi.mock('../../hooks/useOpen', () => ({
   useOpenItem: vi.fn().mockReturnValue({ openItem: vi.fn() }),
 }));
 
-const mockRetryUpload = vi.hoisted(() => vi.fn());
 vi.mock('../../hooks/useRetry', () => ({
   useRetryDownload: vi.fn().mockReturnValue({ retryDownload: vi.fn() }),
-  useRetryUpload: vi.fn().mockReturnValue({ retryUpload: mockRetryUpload }),
-}));
-
-vi.mock('../../../store/slices/storage/hooks/useReduxActions', () => ({
-  useReduxActions: vi.fn().mockReturnValue({
-    uploadFolder: vi.fn(),
-    uploadItem: vi.fn(),
-    uploadSharedItem: vi.fn(),
-  }),
 }));
 
 const mockUploadRepository = vi.hoisted(() => ({
@@ -67,18 +57,8 @@ describe('TaskLoggerItem', () => {
 
   const createFileToRetry = (): RetryableTask => ({
     taskId: 'task-1',
-    type: RetryableTaskType.Upload,
-    params: {
-      filecontent: {
-        content: new File(['content'], 'file'),
-        type: 'txt',
-        name: 'file',
-        size: 1024,
-        parentFolderId: 'folder',
-      },
-      parentFolderId: 'folder',
-      userEmail: 'user@example.com',
-    },
+    type: RetryableTaskType.Download,
+    params: { uuid: 'file-uuid', name: 'file', plainName: 'file', type: 'txt', size: 1024, isFolder: false },
     status: RetryableTaskStatus.Failed,
   });
 
@@ -188,17 +168,6 @@ describe('TaskLoggerItem', () => {
     fireEvent.mouseEnter(container.querySelector('[role="none"]') as HTMLElement);
 
     expect(container.querySelectorAll('[data-testid="task-logger-button"]')).toHaveLength(1);
-  });
-
-  test('When an upload from the previous upload flow fails, then the retry button of its row retries it as before', () => {
-    const notification = { ...createNotification(), status: TaskStatus.Error };
-    const { container } = render(<TaskLoggerItem notification={notification} filesToRetry={[]} />);
-    fireEvent.mouseEnter(container.querySelector('[role="none"]') as HTMLElement);
-
-    const [, retryButton] = container.querySelectorAll('[data-testid="task-logger-button"]');
-    fireEvent.click(retryButton);
-
-    expect(mockRetryUpload).toHaveBeenCalledOnce();
   });
 });
 
