@@ -95,11 +95,12 @@ describe('Invitations answered from an email link', () => {
   });
 
   test.each([
+    '..',
     '../../storage/trash/all',
     `../../files/${INVITATION_ID}`,
     `${INVITATION_ID}/../../../files`,
     `${INVITATION_ID}?param=`,
-  ])('When the link is manipulated (%s), then the invitation id is encoded', async (id) => {
+  ])('When the invitation id of the link is not a uuid (%s), then no request is made', async (id) => {
     const encodedId = encodeURIComponent(id);
     const { handleShareInvitation, handleWorkspaceInvitation } = openLink(
       `?sharingId=${encodedId}&invitationId=${encodedId}&action=decline`,
@@ -108,9 +109,9 @@ describe('Invitations answered from an email link', () => {
     await handleShareInvitation();
     await handleWorkspaceInvitation(dispatch);
 
-    expect(processInvitation).toHaveBeenCalledWith(true, encodedId);
-    expect(workspacesService.validateWorkspaceInvitation).toHaveBeenCalledWith(encodedId);
-    expect(processWorkspaceInvitation).toHaveBeenCalledWith(true, encodedId);
+    expect(processInvitation).not.toHaveBeenCalled();
+    expect(workspacesService.validateWorkspaceInvitation).not.toHaveBeenCalled();
+    expect(processWorkspaceInvitation).not.toHaveBeenCalled();
   });
 
   test('When the action of the link is not supported, then no request is made', async () => {
