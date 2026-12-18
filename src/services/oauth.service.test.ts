@@ -44,8 +44,6 @@ describe('OAuth authentication service', () => {
   let mockWindowClose: any;
 
   beforeEach(() => {
-    vi.resetModules();
-
     mockWindowClose = vi.fn();
     vi.stubGlobal('close', mockWindowClose);
 

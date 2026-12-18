@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import { describe, expect, it, Mock, vi } from 'vitest';
 import newStorageService from 'app/drive/services/new-storage.service';
 import { DriveFolderData } from 'app/drive/types';
 
@@ -10,13 +10,10 @@ vi.mock('app/drive/services/new-storage.service', () => ({
     checkDuplicatedFolders: vi.fn(),
   },
 }));
+vi.mock('./renameFolderIfNeeded', { spy: true });
 
 describe('getUniqueFolderName', () => {
   const parentFolderId = 'parent123';
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   it('should return the original name if no duplicates exist', async () => {
     const folderName = 'TestFolder';
@@ -24,7 +21,6 @@ describe('getUniqueFolderName', () => {
 
     (newStorageService.checkDuplicatedFolders as Mock).mockResolvedValue({ existentFolders: [] });
 
-    vi.mock('./renameFolderIfNeeded', { spy: true });
     const result = await getUniqueFolderName(folderName, duplicatedFolders, parentFolderId);
 
     expect(result).toBe(folderName);
@@ -39,7 +35,6 @@ describe('getUniqueFolderName', () => {
     (newStorageService.checkDuplicatedFolders as Mock)
       .mockResolvedValueOnce({ existentFolders: [{ plainName: 'TestFolder' }] })
       .mockResolvedValueOnce({ existentFolders: [] });
-    vi.mock('./renameFolderIfNeeded', { spy: true });
     const result = await getUniqueFolderName(folderName, duplicatedFolders, parentFolderId);
 
     expect(result).toBe('TestFolder (1)');
@@ -59,8 +54,6 @@ describe('getUniqueFolderName', () => {
       .mockResolvedValueOnce({ existentFolders: [{ plainName: 'TestFolder' }] })
       .mockResolvedValueOnce({ existentFolders: [{ plainName: 'TestFolder (1)' }] })
       .mockResolvedValueOnce({ existentFolders: [] });
-
-    vi.mock('./renameFolderIfNeeded', { spy: true });
 
     const result = await getUniqueFolderName(folderName, duplicatedFolders, parentFolderId);
 

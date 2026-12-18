@@ -12,12 +12,10 @@ describe('fetchFavorites services', () => {
     { uuid: 'file-uuid-1', plainName: 'file1.txt' },
     { uuid: 'file-uuid-2', plainName: 'file2.txt' },
   ];
-  const mockGetFavorites = vi
-    .fn()
-    .mockImplementation((type: 'file' | 'folder') => [
-      Promise.resolve(type === 'folder' ? mockFolders : mockFiles),
-      { cancel: () => null },
-    ]);
+  const mockGetFavorites = vi.fn((type: 'file' | 'folder') => [
+    Promise.resolve(type === 'folder' ? mockFolders : mockFiles),
+    { cancel: () => null },
+  ]);
 
   beforeEach(() => {
     const mockStorageClient = { getFavorites: mockGetFavorites };

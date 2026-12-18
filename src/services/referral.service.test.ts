@@ -5,6 +5,7 @@ import { loadExternalScript } from 'utils/loadExternalScript';
 import type referralServiceType from './referral.service';
 import localStorageService from 'services/local-storage.service';
 import { LocalStorageItem } from 'app/core/types';
+import { importFresh } from 'testUtils/importFresh';
 
 vi.mock('./env.service', () => ({
   default: {
@@ -18,14 +19,14 @@ vi.mock('./date.service', () => ({
   },
 }));
 
-const mockRefreshUser = vi.fn().mockResolvedValue({ user: { emailVerified: true } });
+const mockRefreshUser = vi.fn(async () => ({ user: { emailVerified: true } }));
 
 vi.mock('app/core/factory/sdk', () => ({
   SdkFactory: {
     getNewApiInstance: vi.fn(() => ({
       createReferralsClient: vi.fn(() => ({
-        createReferralToken: vi.fn().mockResolvedValue({ token: 'mock-token' }),
-        isReferralEnabled: vi.fn().mockResolvedValue({ isEnabled: true }),
+        createReferralToken: vi.fn(async () => ({ token: 'mock-token' })),
+        isReferralEnabled: vi.fn(async () => ({ isEnabled: true })),
       })),
       createUsersClient: vi.fn(() => ({
         refreshUser: mockRefreshUser,
@@ -35,7 +36,7 @@ vi.mock('app/core/factory/sdk', () => ({
 }));
 
 vi.mock('utils/loadExternalScript', () => ({
-  loadExternalScript: vi.fn().mockResolvedValue(undefined),
+  loadExternalScript: vi.fn(async () => undefined),
 }));
 
 const BANNER_SESSION_COUNTED_KEY = 'referral_banner_session_counted';
@@ -86,8 +87,9 @@ const setupCelloBootFlow = () => {
 };
 
 const importFreshReferralService = async (): Promise<typeof referralServiceType> => {
-  vi.resetModules();
-  const module = await import('./referral.service');
+  const module = await importFresh<typeof import('./referral.service')>(
+    new URL('./referral.service.ts', import.meta.url),
+  );
   return module.default;
 };
 

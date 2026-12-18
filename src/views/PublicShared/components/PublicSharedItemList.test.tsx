@@ -13,7 +13,7 @@ vi.mock('app/drive/services/thumbnail.service', () => ({
 vi.mock('services/error.service', () => ({
   default: {
     reportError: vi.fn(),
-    castError: vi.fn().mockImplementation((e) => ({ message: e.message ?? 'error' })),
+    castError: vi.fn((e) => ({ message: e.message ?? 'error' })),
   },
 }));
 
@@ -165,6 +165,7 @@ describe('PublicSharedItemList', () => {
   });
 
   test('When the item name is clicked, then onItemDoubleClicked receives the item', () => {
+    vi.mocked(downloadPublicThumbnail).mockResolvedValue(new Blob());
     const item = createItem();
     const { getByTitle, onItemDoubleClicked } = renderList([item]);
 
