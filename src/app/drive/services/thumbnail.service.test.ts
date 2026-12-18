@@ -89,6 +89,10 @@ const createMockCanvas = (blobContent: Blob | null = new Blob(['fake-image'], { 
 };
 
 describe('Thumbnail Service', () => {
+  beforeEach(() => {
+    (Resizer as any).imageFileResizer = vi.fn();
+  });
+
   describe('Get Video Thumbnail', () => {
     let mockVideoElement: ReturnType<typeof createMockVideoElement>;
     let mockCanvas: ReturnType<typeof createMockCanvas>;
@@ -228,7 +232,6 @@ describe('Thumbnail Service', () => {
     let mockImage: { onload: (() => void) | null; onerror: (() => void) | null };
 
     beforeEach(() => {
-      (Resizer as any).imageFileResizer = vi.fn();
       URL.createObjectURL = vi.fn(() => 'blob:mock-url');
 
       mockImage = { onload: null, onerror: null };

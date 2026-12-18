@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import i18next from 'i18next';
 import toast, { Toaster } from 'react-hot-toast';
-import { afterEach, beforeAll, beforeEach, describe, expect, Mock, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, Mock, onTestFinished, test, vi } from 'vitest';
 import { getDatabasePhotoThumbnail, updateDatabasePhotoThumbnail } from 'app/drive/services/database.service';
 import fetchFileBlob from 'app/drive/services/download.service/fetchFileBlob';
 import errorService from 'services/error.service';
@@ -1360,12 +1360,14 @@ describe('Photos view', () => {
           scrollGalleryTo('middle');
           unmount();
           (fetchFileBlob as Mock).mockClear();
+          const nextDownload = new AbortController();
+          onTestFinished(() => nextDownload.abort());
 
           PhotoThumbnailsService.instance
             .getThumbnail(
               { uuid: 'IMG_NEXT', updatedAt: '2025-11-03T09:00:00Z' } as Photo,
               { bucket_id: 'photos-bucket', bucket_file: 'thumbnail-IMG_NEXT' },
-              new AbortController(),
+              nextDownload,
             )
             .catch(() => undefined);
 

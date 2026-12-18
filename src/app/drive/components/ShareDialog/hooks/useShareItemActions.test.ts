@@ -55,6 +55,7 @@ describe('Share Item Actions', () => {
   } as SharingMeta;
 
   beforeEach(() => {
+    vi.mocked(copyTextToClipboard).mockReset();
     mockUseShareDialogContext.mockReturnValue({
       state: {
         accessMode: 'restricted',
