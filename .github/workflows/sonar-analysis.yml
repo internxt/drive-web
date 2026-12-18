@@ -11,17 +11,17 @@ permissions:
   pull-requests: read # allows SonarCloud to decorate PRs with analysis results
 
 jobs:
-  unit-tests:
+  Analysis:
     runs-on: ubuntu-24.04
     strategy:
-      fail-fast: false
       matrix:
         node-version: [24.x]
-        shard: [1, 2, 3]
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # Shallow clones should be disabled for a better relevancy of analysis
 
       - name: Setup Node ${{ matrix.node-version }}
         uses: actions/setup-node@v6
@@ -50,48 +50,8 @@ jobs:
       - name: Install Playwright Chromium
         run: yarn playwright install --with-deps chromium
 
-      - name: Unit test run (shard ${{ matrix.shard }}/3)
-        run: yarn vitest run --coverage --shard=${{ matrix.shard }}/3 --reporter=default --reporter=blob
-
-      - name: Upload test report
-        uses: actions/upload-artifact@v4
-        with:
-          name: blob-report-${{ matrix.shard }}
-          path: .vitest-reports/*
-          include-hidden-files: true
-          retention-days: 1
-
-  Analysis:
-    needs: unit-tests
-    runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        node-version: [24.x]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0 # Shallow clones should be disabled for a better relevancy of analysis
-
-      - name: Setup Node ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'yarn'
-
-      - name: Install
-        run: yarn install
-
-      - name: Download test reports
-        uses: actions/download-artifact@v4
-        with:
-          pattern: blob-report-*
-          path: .vitest-reports
-          merge-multiple: true
-
-      - name: Merge test reports and coverage
-        run: yarn vitest run --merge-reports --coverage
+      - name: Unit test run
+        run: yarn test:coverage
 
       # Analyze with SonarCloud
       - name: Analyze with SonarCloud
