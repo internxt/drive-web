@@ -6,14 +6,13 @@ const WorkspacesRedirect = () => {
   const history = useHistory();
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.search).get('token');
     const invitationId = params?.invitationId;
     const action = params?.action;
 
     let redirectURL;
 
     if (action) {
-      redirectURL = `/login?invitationId=${invitationId}&action=${action}&token=${token}`;
+      redirectURL = `/login?invitationId=${invitationId}&action=${action}`;
     }
     history.push(redirectURL);
   }, [params, history]);

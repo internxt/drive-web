@@ -1098,6 +1098,23 @@ describe('logOut', () => {
       });
     });
 
+    it('When the session ends while answering an invitation, then the invitation is kept in the login page', async () => {
+      mockCurrentPath(AppView.Login);
+      globalThis.history.replaceState(
+        {},
+        '',
+        '/login?sharingId=sharing&invitationId=invitation&action=accept&token=old',
+      );
+
+      await authService.logOut();
+
+      expect(navigationService.push).toHaveBeenCalledWith(AppView.Login, {
+        sharingId: 'sharing',
+        invitationId: 'invitation',
+        action: 'accept',
+      });
+    });
+
     it('should give priority to the given login params over the preserved url params', async () => {
       mockCurrentPath(AppView.Drive);
       globalThis.history.replaceState({}, '', '/?redirectUri=/preserved&authOrigin=web');

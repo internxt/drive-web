@@ -1053,3 +1053,22 @@ describe('Download public shared folder', () => {
     ).rejects.toThrow('No Credentials!');
   });
 });
+
+describe('Answering a shared folder invitation', () => {
+  test.each([
+    { isDecline: false, method: 'acceptSharedFolderInvite' as const, args: [{ invitationId: 'invitation-id' }] },
+    { isDecline: true, method: 'declineSharedFolderInvite' as const, args: ['invitation-id', undefined] },
+  ])('When decline is $isDecline, then it is answered with the session', async ({ isDecline, method, args }) => {
+    const { SdkFactory } = await import('../../core/factory/sdk');
+    const { processInvitation } = await import('./share.service');
+    const shareClient = {
+      acceptSharedFolderInvite: vi.fn().mockResolvedValue(undefined),
+      declineSharedFolderInvite: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({ createShareClient: () => shareClient } as any);
+
+    await processInvitation(isDecline, 'invitation-id');
+
+    expect(shareClient[method]).toHaveBeenCalledExactlyOnceWith(...args);
+  });
+});
