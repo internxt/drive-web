@@ -88,7 +88,6 @@ const renderTerms = (props: Partial<BillingTermsProps> = {}) =>
 
 describe('Billing terms of a product in the checkout', () => {
   beforeEach(() => {
-    vi.restoreAllMocks();
     mockPlanState.individualSubscription = { type: 'free' };
     mockPlanState.individualPlan = null;
   });

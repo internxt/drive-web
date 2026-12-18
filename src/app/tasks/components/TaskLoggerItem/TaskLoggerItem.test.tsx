@@ -205,7 +205,6 @@ describe('Pausing an upload from the tasks list', () => {
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
     tasksService.clearTasks();
   });
 
