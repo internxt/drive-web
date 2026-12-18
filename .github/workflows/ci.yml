@@ -15,46 +15,6 @@ env:
   CI: false
 
 jobs:
-  tests:
-    runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        node-version: [24.x]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Node ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
-        with:
-          node-version: ${{ matrix.node-version }}
-      - run: echo REACT_APP_CRYPTO_SECRET=${{ secrets.REACT_APP_CRYPTO_SECRET }} >> ./.env
-      - run: echo REACT_APP_STRIPE_PK=${{ secrets.REACT_APP_STRIPE_PK }} >> ./.env
-      - run: echo REACT_APP_STRIPE_TEST_PK=${{ secrets.REACT_APP_STRIPE_TEST_PK }} >> ./.env
-      - run: echo REACT_APP_SEGMENT_KEY=${{ secrets.REACT_APP_SEGMENT_KEY }} >> ./.env
-      - run: echo GENERATE_SOURCEMAP=${{ secrets.GENERATE_SOURCEMAP }} >> ./.env
-      - run: echo REACT_APP_RECAPTCHA_V3=${{ secrets.REACT_APP_RECAPTCHA_V3 }} >> ./.env
-      - run: echo REACT_APP_TURNSTILE_SITE_KEY=${{ secrets.REACT_APP_TURNSTILE_SITE_KEY }} >> ./.env
-      - run: echo REACT_APP_TURNSTILE_ENABLED=${{ secrets.REACT_APP_TURNSTILE_ENABLED }} >> ./.env
-      - run: echo REACT_APP_STORJ_BRIDGE=${{ secrets.REACT_APP_STORJ_BRIDGE }} >> ./.env
-      - run: echo REACT_APP_HOSTNAME=${{ secrets.REACT_APP_HOSTNAME }} >> ./.env
-      - run: echo REACT_APP_PROXY=${{ secrets.REACT_APP_PROXY }} >> ./.env
-      - run: echo REACT_APP_DONT_USE_PROXY=${{ secrets.REACT_APP_DONT_USE_PROXY }} >> ./.env
-      - run: echo REACT_APP_PAYMENTS_API_URL=${{ secrets.REACT_APP_PAYMENTS_API_URL }} >> ./.env
-      - run: echo REACT_APP_DRIVE_NEW_API_URL=${{ secrets.REACT_APP_DRIVE_NEW_API_URL }} >> ./.env
-      - run: echo REACT_APP_CELLO_PRODUCT_ID=${{ secrets.REACT_APP_CELLO_PRODUCT_ID }} >> ./.env
-      - run: echo REACT_APP_CELLO_ASSETS_URL=${{ secrets.REACT_APP_CELLO_ASSETS_URL }} >> ./.env
-      - run: echo REACT_APP_NODE_ENV=production >> ./.env
-
-      - name: Install
-        run: yarn
-
-      - name: Install Playwright Browsers
-        run: yarn playwright install --with-deps
-
-      - name: Unit test run
-        run: yarn test
-
   typecheck:
     runs-on: ubuntu-24.04
     strategy:

@@ -45,3 +45,6 @@ debug.log
 .vscode/settings.json
 
 tsconfig.tsbuildinfo
+
+# vitest blob reports
+.vitest-reports
