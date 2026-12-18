@@ -22,7 +22,6 @@ describe('desktopService', () => {
 
   beforeEach(() => {
     vi.stubGlobal('fetch', mockFetch);
-    vi.resetModules();
   });
 
   describe('getDownloadAppUrl', () => {

@@ -37,7 +37,7 @@ vi.mock('app/store/slices/storage/storage.thunks/renameItemsThunk', () => ({
 }));
 
 vi.mock('services/drag-and-drop.service', () => ({
-  transformDraggedItems: vi.fn().mockResolvedValue({ rootList: [], files: [] }),
+  transformDraggedItems: vi.fn(async () => ({ rootList: [], files: [] })),
 }));
 
 const createMockBreadcrumbItem = (overrides?: Partial<BreadcrumbItemData>): BreadcrumbItemData => ({

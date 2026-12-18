@@ -68,10 +68,10 @@ vi.mock('app/drive/services/download.service/downloadFile', () => ({
 }));
 
 vi.mock('services/zip.service', () => ({
-  FlatFolderZip: vi.fn().mockImplementation(function () {
+  FlatFolderZip: vi.fn(function () {
     return {
       addFile: vi.fn(),
-      close: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn(async () => undefined),
     };
   }),
   createFolderWithFilesWritable: vi.fn(),
@@ -93,7 +93,7 @@ vi.mock('../../core/factory/sdk', () => ({
 }));
 vi.mock('services/error.service', () => ({
   default: {
-    castError: vi.fn().mockImplementation((e) => ({
+    castError: vi.fn((e) => ({
       message: typeof e === 'string' ? e : e.message || 'Default error message',
       requestId: 'test-request-id',
     })),
@@ -116,10 +116,6 @@ vi.mock('./DomainManager', () => ({ domainManager: { getDomainsList: vi.fn() } }
 describe('Encryption and Decryption', () => {
   beforeAll(() => {
     globalThis.Buffer = Buffer;
-  });
-
-  beforeEach(() => {
-    vi.resetModules();
   });
 
   it('should return the same UUID if the input is a valid UUIDv4', () => {

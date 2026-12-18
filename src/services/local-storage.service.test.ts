@@ -8,6 +8,7 @@ const localStorageKey = LocalStorageItem.Language;
 const localStorageValue = 'item-exists';
 
 beforeEach(() => {
+  localStorage.clear();
   localStorage.setItem(localStorageKey, localStorageValue);
   localStorage.setItem(LocalStorageItem.UserUUID, userUUID);
   localStorage.setItem(LocalStorageItem.Theme, 'starwars');
