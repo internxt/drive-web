@@ -23,10 +23,10 @@ const mockResendEndpoint = (resendAccountSetupEmail: ReturnType<typeof vi.fn>) =
 
 describe('Pending account setup notice', () => {
   beforeEach(() => {
-    globalThis.grecaptcha = {
+    vi.stubGlobal('grecaptcha', {
       ready: (callback: () => void) => callback(),
       execute: async () => 'captcha-token',
-    } as unknown as typeof globalThis.grecaptcha;
+    } as unknown as typeof globalThis.grecaptcha);
     mockResendEndpoint(vi.fn().mockResolvedValue(undefined));
   });
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
+import { describe, it, expect, vi, Mock } from 'vitest';
 import { currencyService, paymentService } from 'views/Checkout/services';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import { userLocation } from 'utils/userLocation';
@@ -9,7 +9,7 @@ vi.mock('views/Checkout/services', () => ({
     getPrices: vi.fn(),
   },
   currencyService: {
-    getCurrencyForLocation: vi.fn().mockReturnValue('eur'),
+    getCurrencyForLocation: vi.fn(() => 'eur'),
   },
 }));
 
@@ -18,10 +18,6 @@ vi.mock('utils/userLocation', () => ({
 }));
 
 describe('Fetching the prices', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   it('When user location is US, then it fetches prices in USD', async () => {
     const currencyForLocationSpy = vi.spyOn(currencyService, 'getCurrencyForLocation').mockReturnValue('usd');
 

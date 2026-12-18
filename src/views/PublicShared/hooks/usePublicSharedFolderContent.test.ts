@@ -12,7 +12,7 @@ vi.mock('app/share/services/share.service', () => ({
 vi.mock('services/error.service', () => ({
   default: {
     reportError: vi.fn(),
-    castError: vi.fn().mockImplementation((e) => ({ message: e.message ?? 'Default error message' })),
+    castError: vi.fn((e) => ({ message: e.message ?? 'Default error message' })),
   },
 }));
 

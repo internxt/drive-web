@@ -6,9 +6,7 @@ import notificationsService, { ToastType } from 'app/notifications/services/noti
 import { checkoutService } from '../services';
 
 vi.mock('app/i18n/provider/TranslationProvider', () => ({
-  useTranslationContext: vi.fn().mockReturnValue({
-    translate: vi.fn().mockImplementation((key: string) => key),
-  }),
+  useTranslationContext: () => ({ translate: (key: string) => key }),
 }));
 
 const mockPromoCodeData = {

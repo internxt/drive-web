@@ -4,6 +4,7 @@ import paymentService from './payment.service';
 import { envService } from 'services';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import { mockSdkFactory } from 'testUtils/sdk.mock';
+import { importFresh } from 'testUtils/importFresh';
 
 vi.mock('@stripe/stripe-js/pure');
 vi.mock('axios');
@@ -48,7 +49,10 @@ describe('paymentService', () => {
       vi.spyOn(envService, 'isProduction').mockReturnValue(true);
       vi.spyOn(envService, 'getVariable').mockReturnValue('pk_live_test');
 
-      const stripe = await paymentService.getStripe();
+      const { default: freshPaymentService } = await importFresh<typeof import('./payment.service')>(
+        new URL('./payment.service.ts', import.meta.url),
+      );
+      const stripe = await freshPaymentService.getStripe();
 
       expect(loadStripe).toHaveBeenCalledWith('pk_live_test');
       expect(stripe).toBe(mockStripe);

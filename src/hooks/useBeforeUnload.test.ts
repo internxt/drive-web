@@ -9,7 +9,7 @@ vi.mock('../app/tasks/services/tasks.service', () => ({
 }));
 
 vi.mock('i18next', () => ({
-  t: vi.fn().mockReturnValue('reload-page-message'),
+  t: vi.fn(() => 'reload-page-message'),
 }));
 
 import tasksService from '../app/tasks/services/tasks.service';

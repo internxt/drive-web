@@ -2,8 +2,8 @@ import { describe, test, expect, vi } from 'vitest';
 import { moveItem } from './index';
 import { getDriveItemData } from 'testUtils/fixtures/drive.fixtures';
 
-const mockMoveFileByUuid = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-const mockMoveFolderByUuid = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mockMoveFileByUuid = vi.hoisted(() => vi.fn(async () => undefined));
+const mockMoveFolderByUuid = vi.hoisted(() => vi.fn(async () => undefined));
 
 vi.mock('app/drive/services/file.service', () => ({
   default: {

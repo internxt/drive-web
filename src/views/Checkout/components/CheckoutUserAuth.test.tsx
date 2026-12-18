@@ -56,10 +56,10 @@ const CheckoutUserAuthForm = ({
 
 describe('Checkout account details', () => {
   beforeEach(() => {
-    globalThis.grecaptcha = {
+    vi.stubGlobal('grecaptcha', {
       ready: (callback: () => void) => callback(),
       execute: vi.fn().mockResolvedValue('captcha_token'),
-    } as unknown as typeof globalThis.grecaptcha;
+    } as unknown as typeof globalThis.grecaptcha);
     mockSdkFactory({ createAuthClient: { resendAccountSetupEmail } });
   });
 
