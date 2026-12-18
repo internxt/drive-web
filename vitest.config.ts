@@ -41,6 +41,7 @@ export default defineConfig({
     },
   },
   test: {
+    testTimeout: 30000,
     clearMocks: true,
     restoreMocks: true,
     unstubGlobals: true,
@@ -60,8 +61,6 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'browser',
-          testTimeout: 30000,
-          retry: 3,
           globals: true,
           setupFiles: resolve(__dirname, 'src/setupTests.ts'),
           include: ['src/**/*.test.{ts,tsx,js,jsx}', 'test/unit/**/*.test.{ts,tsx,js,jsx}'],
@@ -70,7 +69,6 @@ export default defineConfig({
             provider: playwright(),
             enabled: true,
             headless: true,
-            fileParallelism: false,
             instances: [{ browser: 'chromium' }],
             screenshotFailures: false,
           },
