@@ -1,30 +1,19 @@
 // vpnAuthService.test.ts
-import { describe, it, expect, afterAll, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { logIn, logOut, postMessageToVpn } from './vpnAuth.service';
 import envService from 'services/env.service';
 
 const mockHostname = 'https://example.com';
 
 describe('Tests for VPN auth', () => {
-  const originalPostMessage = window.postMessage;
   let postMessageSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     postMessageSpy = vi.spyOn(globalThis, 'postMessage').mockImplementation(() => {});
-    vi.clearAllMocks();
-    vi.resetModules();
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
       if (key === 'hostname') return mockHostname;
       else return 'no implementation';
     });
-  });
-
-  afterEach(() => {
-    postMessageSpy.mockRestore();
-  });
-
-  afterAll(() => {
-    window.postMessage = originalPostMessage;
   });
 
   describe('Posting messages to the VPN', () => {

@@ -1,36 +1,50 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import path from 'path';
+import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
+import { nodePolyfills } from 'vite-plugin-node-polyfills';
+import svgr from 'vite-plugin-svgr';
 import { defineConfig } from 'vitest/config';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  plugins: [react(), nodePolyfills(), svgr()],
+  server: {
+    warmup: {
+      clientFiles: ['src/**/*.{ts,tsx}'],
+    },
+  },
   resolve: {
-    conditions: ['import', 'module', 'browser', 'default'],
     alias: {
-      app: path.resolve(__dirname, './src/app'),
-      components: path.resolve(__dirname, './src/components'),
-      hooks: path.resolve(__dirname, './src/hooks'),
-      services: path.resolve(__dirname, './src/services'),
-      utils: path.resolve(__dirname, './src/utils'),
-      views: path.resolve(__dirname, './src/views'),
-      testUtils: path.resolve(__dirname, './src/testUtils'),
+      app: resolve(__dirname, './src/app'),
+      components: resolve(__dirname, './src/components'),
+      assets: resolve(__dirname, './src/assets'),
+      use_cases: resolve(__dirname, './src/use_cases'),
+      hooks: resolve(__dirname, './src/hooks'),
+      services: resolve(__dirname, './src/services'),
+      utils: resolve(__dirname, './src/utils'),
+      views: resolve(__dirname, './src/views'),
+      testUtils: resolve(__dirname, './src/testUtils'),
       crypto: 'crypto-browserify',
       stream: 'stream-browserify',
       path: 'path-browserify',
     },
   },
-  test: {
-    isolate: true,
-    sequence: {
-      concurrent: false,
-      shuffle: false,
+  optimizeDeps: {
+    include: ['@internxt/sdk/dist/shared/types/userSettings'],
+    exclude: ['openpgp'],
+    esbuildOptions: {
+      define: {
+        global: 'globalThis',
+      },
     },
-    mockReset: true,
-    restoreMocks: true,
+  },
+  test: {
     testTimeout: 30000,
+    clearMocks: true,
+    restoreMocks: true,
+    unstubGlobals: true,
     coverage: {
       provider: 'istanbul',
       reporter: ['text', 'lcov'],
@@ -44,18 +58,9 @@ export default defineConfig({
     },
     projects: [
       {
-        extends: './vitest.shared.ts',
+        extends: true,
         test: {
-          isolate: true,
-          sequence: {
-            concurrent: false,
-            shuffle: false,
-          },
-          testTimeout: 30000,
-          retry: 3,
           name: 'browser',
-          clearMocks: true,
-          environment: 'jsdom',
           globals: true,
           setupFiles: resolve(__dirname, 'src/setupTests.ts'),
           include: ['src/**/*.test.{ts,tsx,js,jsx}', 'test/unit/**/*.test.{ts,tsx,js,jsx}'],
@@ -64,7 +69,6 @@ export default defineConfig({
             provider: playwright(),
             enabled: true,
             headless: true,
-            fileParallelism: false,
             instances: [{ browser: 'chromium' }],
             screenshotFailures: false,
           },
@@ -84,7 +88,7 @@ export default defineConfig({
         },
       },
       {
-        extends: './vitest.shared.ts',
+        extends: true,
         test: {
           name: 'node',
           environment: 'node',
@@ -92,19 +96,5 @@ export default defineConfig({
         },
       },
     ],
-  },
-  optimizeDeps: {
-    include: [
-      '@internxt/sdk/dist/shared/types/userSettings',
-      '@internxt/ui',
-      '@internxt/ui > @phosphor-icons/react',
-      '@internxt/ui > lodash',
-    ],
-    exclude: ['openpgp'],
-    esbuildOptions: {
-      define: {
-        global: 'globalThis',
-      },
-    },
   },
 });

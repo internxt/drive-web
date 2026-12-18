@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import { describe, expect, it, Mock, vi } from 'vitest';
 import newStorageService from 'app/drive/services/new-storage.service';
 import { DriveFolderData } from 'app/drive/types';
 
@@ -13,10 +13,6 @@ vi.mock('app/drive/services/new-storage.service', () => ({
 
 describe('getUniqueFolderName', () => {
   const parentFolderId = 'parent123';
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   it('should return the original name if no duplicates exist', async () => {
     const folderName = 'TestFolder';

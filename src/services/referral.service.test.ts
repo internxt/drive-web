@@ -79,7 +79,7 @@ const setupCelloBootFlow = () => {
     const autoExecCmd = {
       push: (fn: (cello: { boot: typeof mockBoot }) => void) => fn({ boot: mockBoot }),
     };
-    globalThis.cello = { cmd: autoExecCmd as unknown as typeof globalThis.cello.cmd };
+    vi.stubGlobal('cello', { cmd: autoExecCmd as unknown as typeof globalThis.cello.cmd });
   });
 
   return { mockBoot };
@@ -317,7 +317,7 @@ describe('referralService', () => {
   describe('getCustomLauncherLabel', () => {
     it('when the Cello widget is loaded, then the custom launcher label is returned', async () => {
       const mockCello = vi.fn().mockResolvedValue({ customLauncher: 'Give 85% off' });
-      globalThis.Cello = mockCello;
+      vi.stubGlobal('Cello', mockCello);
 
       const label = await referralService.getCustomLauncherLabel();
 
@@ -326,7 +326,7 @@ describe('referralService', () => {
     });
 
     it('when the Cello widget is not available, then undefined is returned', async () => {
-      delete globalThis.Cello;
+      vi.stubGlobal('Cello', undefined);
 
       const label = await referralService.getCustomLauncherLabel();
 
@@ -337,7 +337,7 @@ describe('referralService', () => {
   describe('changeLanguage', () => {
     it('when the referral widget is loaded, then the language is updated', async () => {
       const mockCello = vi.fn().mockResolvedValue(undefined);
-      globalThis.Cello = mockCello;
+      vi.stubGlobal('Cello', mockCello);
 
       await referralService.changeLanguage('es');
 
@@ -348,7 +348,7 @@ describe('referralService', () => {
   describe('captureUcc', () => {
     it('when the attribution script returns a UCC, then it is stored and returned', async () => {
       vi.mocked(envService.getVariable).mockReturnValue('https://assets.example.com');
-      globalThis.CelloAttribution = vi.fn().mockResolvedValue('attribution-ucc');
+      vi.stubGlobal('CelloAttribution', vi.fn().mockResolvedValue('attribution-ucc'));
 
       const result = await referralService.captureUcc();
 
@@ -432,7 +432,7 @@ describe('referralService', () => {
     it('when the panel is opened, then the referral modal is marked as opened', async () => {
       setupCelloBootFlow();
       const mockCello = vi.fn().mockResolvedValue(undefined);
-      globalThis.Cello = mockCello;
+      vi.stubGlobal('Cello', mockCello);
 
       await referralService.openPanel(mockUser);
 
@@ -442,7 +442,7 @@ describe('referralService', () => {
 
     it('when the Cello widget is not available after boot, then the panel does not open', async () => {
       setupCelloBootFlow();
-      delete globalThis.Cello;
+      vi.stubGlobal('Cello', undefined);
 
       await referralService.openPanel(mockUser);
 
@@ -453,7 +453,7 @@ describe('referralService', () => {
     it('when the API returns emailVerified true but the passed-in value is false, then the panel opens', async () => {
       setupCelloBootFlow();
       const mockCello = vi.fn().mockResolvedValue(undefined);
-      globalThis.Cello = mockCello;
+      vi.stubGlobal('Cello', mockCello);
       mockRefreshUser.mockResolvedValueOnce({ user: { emailVerified: true } });
 
       const unverifiedUser = { ...mockUser, emailVerified: false };
@@ -473,7 +473,7 @@ describe('referralService', () => {
 
     it('when email is already verified, then the panel opens', async () => {
       const mockCello = vi.fn().mockResolvedValue(undefined);
-      globalThis.Cello = mockCello;
+      vi.stubGlobal('Cello', mockCello);
       mockRefreshUser.mockResolvedValueOnce({ user: { emailVerified: false } });
 
       await referralService.openPanel(mockUser);

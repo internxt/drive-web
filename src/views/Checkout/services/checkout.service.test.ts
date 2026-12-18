@@ -146,10 +146,6 @@ const getPaymentMethodsFor = async (plan: ReturnType<typeof buildPlan>) => {
 };
 
 describe('Checkout Service tests', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   describe('Get Customer ID function', () => {
     it('When the customer Id is requested, then the customer ID and the user token are returned', async () => {
       const getCustomerPayload: CreateCustomerPayload = {

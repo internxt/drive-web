@@ -31,7 +31,6 @@ describe('user thunks', () => {
   let setUserThunkSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    vi.restoreAllMocks();
     const state: Partial<RootState> = {
       user: {
         isAuthenticated: true,

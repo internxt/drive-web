@@ -53,7 +53,6 @@ vi.mock('utils', () => ({
 
 describe('userService', () => {
   beforeEach(() => {
-    vi.resetModules();
     vi.spyOn(encryptedStorageService, 'getToken').mockReturnValue(testToken);
   });
 

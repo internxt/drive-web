@@ -60,10 +60,10 @@ const renderLogin = () =>
 describe('Login', () => {
   beforeEach(() => {
     globalThis.history.replaceState({}, '', '/login');
-    globalThis.grecaptcha = {
+    vi.stubGlobal('grecaptcha', {
       ready: (callback: () => void) => callback(),
       execute: async () => 'captcha-token',
-    } as unknown as typeof globalThis.grecaptcha;
+    } as unknown as typeof globalThis.grecaptcha);
   });
 
   test('When the email has a paid account whose setup is not finished, then the user is asked to finish the setup instead of seeing an error', async () => {

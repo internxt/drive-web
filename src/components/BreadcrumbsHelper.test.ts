@@ -88,10 +88,8 @@ const createMockDriveItem = (overrides?: Partial<DriveItemData>): DriveItemData 
 const mockDispatch = vi.fn() as unknown as AppDispatch;
 
 beforeEach(() => {
-  vi.clearAllMocks();
   vi.spyOn(notificationsService, 'show').mockReturnValue(undefined as never);
   vi.spyOn(errorService, 'reportError').mockReturnValue();
-  vi.resetModules();
 });
 
 describe('getItemsToMove', () => {

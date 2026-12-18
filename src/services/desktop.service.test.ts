@@ -21,7 +21,7 @@ describe('desktopService', () => {
   };
 
   beforeEach(() => {
-    globalThis.fetch = mockFetch;
+    vi.stubGlobal('fetch', mockFetch);
     vi.resetModules();
   });
 

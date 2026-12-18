@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { configureStore } from '@reduxjs/toolkit';
 import userReducer, { getUserTierFeaturesThunk } from './index';
 import { ProductService } from 'views/Checkout/services';
@@ -26,11 +26,6 @@ describe('User reducer', () => {
 
   beforeEach(() => {
     store = createTestStore();
-    vi.clearAllMocks();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe.skip('Get user tier thunk', () => {

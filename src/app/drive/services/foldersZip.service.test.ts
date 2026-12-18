@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { FlatFolderZip } from 'services/zip.service';
 import { addAllFoldersToZip, addAllSharedFoldersToZip } from './foldersZip.service';
 
@@ -17,10 +17,6 @@ class MockFlatFolderZip {
 }
 
 describe('foldersZip', () => {
-  afterEach(() => {
-    vi.resetModules();
-  });
-
   describe('addAllSharedFoldersToZip', () => {
     const foldersPage1 = [{ name: 'folder1' }, { name: 'folder2' }];
     const foldersPage2 = [{ name: 'folder3' }, { name: 'folder4' }];

@@ -1,4 +1,4 @@
-import { describe, expect, vi, beforeEach, test, afterEach } from 'vitest';
+import { describe, expect, vi, beforeEach, test } from 'vitest';
 import { DownloadWorker } from './downloadWorker';
 import createFileDownloadStream from 'app/drive/services/download.service/createFileDownloadStream';
 import { binaryStreamToBlob } from 'services/stream.service';
@@ -54,10 +54,6 @@ describe('Download Worker', () => {
     };
 
     vi.spyOn(console, 'log').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('Singleton pattern', () => {

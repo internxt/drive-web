@@ -64,8 +64,6 @@ describe('handlePrivateSharedFolderAccess', () => {
   };
 
   beforeEach(() => {
-    vi.resetModules();
-
     history = createMemoryHistory();
     navigateToFolder = vi.fn();
     onError = vi.fn();

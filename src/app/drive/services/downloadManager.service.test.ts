@@ -9,7 +9,7 @@ import {
 } from 'app/drive/services/downloadManager.service';
 import { ErrorMessages } from 'app/core/constants';
 import { v7 as uuidV7 } from 'uuid';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, Mock, MockInstance, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, Mock, MockInstance, test, vi } from 'vitest';
 import { DriveFileData, DriveFolderData, DriveItemData } from '../types';
 import {
   checkIfCachedSourceIsOlder,
@@ -638,11 +638,6 @@ describe('downloadManagerService', () => {
     describe('Safari downloads', () => {
       beforeEach(() => {
         vi.spyOn(deviceService, 'isSafari').mockReturnValue(true);
-      });
-
-      afterEach(() => {
-        vi.unstubAllGlobals();
-        vi.clearAllMocks();
       });
 
       test('When the file has type, then the download is done with the default method', async () => {
@@ -1381,7 +1376,7 @@ describe('downloadManagerService', () => {
     let setTimeoutSpy: MockInstance;
     let clearTimeoutSpy: MockInstance;
 
-    beforeAll(() => {
+    beforeEach(() => {
       vi.useFakeTimers();
       navigatorOnLineSpy = vi.spyOn(navigator, 'onLine', 'get');
       addEventListenerSpy = vi.spyOn(window, 'addEventListener');
@@ -1390,13 +1385,8 @@ describe('downloadManagerService', () => {
       clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
     });
 
-    afterAll(() => {
+    afterEach(() => {
       vi.useRealTimers();
-      navigatorOnLineSpy.mockRestore();
-      addEventListenerSpy.mockRestore();
-      removeEventListenerSpy.mockRestore();
-      setTimeoutSpy.mockRestore();
-      clearTimeoutSpy.mockRestore();
     });
 
     describe('checkAndHandleConnectionLost', () => {
@@ -1489,10 +1479,6 @@ describe('downloadManagerService', () => {
         userAgent: 'Mozilla/5.0 (Chrome)',
       });
       vi.spyOn(console, 'log').mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
     });
 
     test('When the download is started, then the worker is started and the handler should be called correctly', async () => {
