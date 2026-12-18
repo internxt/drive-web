@@ -9,7 +9,7 @@ import {
 } from 'app/drive/services/downloadManager.service';
 import { ErrorMessages } from 'app/core/constants';
 import { v7 as uuidV7 } from 'uuid';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, Mock, MockInstance, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, Mock, MockInstance, test, vi } from 'vitest';
 import { DriveFileData, DriveFolderData, DriveItemData } from '../types';
 import {
   checkIfCachedSourceIsOlder,
@@ -1381,7 +1381,7 @@ describe('downloadManagerService', () => {
     let setTimeoutSpy: MockInstance;
     let clearTimeoutSpy: MockInstance;
 
-    beforeAll(() => {
+    beforeEach(() => {
       vi.useFakeTimers();
       navigatorOnLineSpy = vi.spyOn(navigator, 'onLine', 'get');
       addEventListenerSpy = vi.spyOn(window, 'addEventListener');
@@ -1390,13 +1390,8 @@ describe('downloadManagerService', () => {
       clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
     });
 
-    afterAll(() => {
+    afterEach(() => {
       vi.useRealTimers();
-      navigatorOnLineSpy.mockRestore();
-      addEventListenerSpy.mockRestore();
-      removeEventListenerSpy.mockRestore();
-      setTimeoutSpy.mockRestore();
-      clearTimeoutSpy.mockRestore();
     });
 
     describe('checkAndHandleConnectionLost', () => {

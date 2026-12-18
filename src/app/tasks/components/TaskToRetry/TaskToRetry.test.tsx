@@ -1,5 +1,5 @@
 import { render, fireEvent } from '@testing-library/react';
-import { describe, test, vi, expect, beforeEach, afterEach } from 'vitest';
+import { describe, test, vi, expect, beforeEach, afterEach, MockInstance } from 'vitest';
 import TaskToRetry from './TaskToRetry';
 import { useRetryManagerFailedItems } from './useRetryManagerFailedItems';
 import RetryManager, { RetryableTask, RetryableTaskStatus, RetryableTaskType } from '../../../network/RetryManager';
@@ -153,7 +153,7 @@ describe('Retrying the failed items kept in the retry manager', () => {
     return <TaskToRetry isOpen failedItems={failedItems} isUpload={false} onClose={mockOnClose} />;
   };
 
-  const mockChangeStatus = vi.spyOn(RetryManager, 'changeStatus');
+  let mockChangeStatus: MockInstance<typeof RetryManager.changeStatus>;
 
   const getRetryAllButton = (container: HTMLElement): HTMLElement | null =>
     container.querySelector('[data-cy="retry-all-taskRetry-button"]');
@@ -189,6 +189,7 @@ describe('Retrying the failed items kept in the retry manager', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockChangeStatus = vi.spyOn(RetryManager, 'changeStatus');
     mockDownloadItem.mockResolvedValue(undefined);
   });
 
