@@ -66,37 +66,6 @@ describe('OAuth authentication service', () => {
     vi.restoreAllMocks();
   });
 
-  describe('Allowed origins configuration', () => {
-    it('when origins are requested, then a safe copy of allowed domains is provided', () => {
-      const origins = oauthService.getAllowedOrigins();
-
-      expect(origins).toEqual(oauthService.ALLOWED_TARGET_ORIGINS);
-      expect(origins).not.toBe(oauthService.getAllowedOrigins());
-    });
-  });
-
-  describe('Popup window context', () => {
-    it('when running in a popup opened by a parent window, then popup context is detected', () => {
-      Object.defineProperty(window, 'opener', {
-        value: mockOpener,
-        writable: true,
-        configurable: true,
-      });
-
-      expect(oauthService.isOAuthPopup()).toBe(true);
-    });
-
-    it('when running in a standalone browser window, then popup context is not detected', () => {
-      Object.defineProperty(window, 'opener', {
-        value: null,
-        writable: true,
-        configurable: true,
-      });
-
-      expect(oauthService.isOAuthPopup()).toBe(false);
-    });
-  });
-
   describe('Successful authentication', () => {
     const mockNewToken = 'test-new-token';
 

@@ -1,19 +1,7 @@
-import { VideoExtensions, AudioExtensions } from 'app/drive/types/file-types';
+import { AudioExtensions } from 'app/drive/types/file-types';
 import envService from './env.service';
 
-type VideoTypes = Record<keyof VideoExtensions, string>;
 type AudioTypes = Record<keyof AudioExtensions, string>;
-
-export const videoTypes: Partial<VideoTypes> = {
-  webm: 'video/webm',
-  mkv: 'video/x-matroska',
-  mov: 'video/quicktime',
-  qt: 'video/quicktime',
-  mp4: 'video/mp4',
-  mpg4: 'video/mp4',
-  m4v: 'video/mp4',
-  '3gp': 'video/3gpp',
-};
 
 export const audioTypes: Partial<AudioTypes> = {
   aac: 'audio/aac',
@@ -37,9 +25,4 @@ export function getMaxPreviewableFileSizeInBytes(): number {
 
 export function isFileSizePreviewable(size: number): boolean {
   return size > 0 && size < getMaxPreviewableFileSizeInBytes();
-}
-
-export function getVideoMimeType(fileType: string): string {
-  const extension = fileType.toLowerCase() as keyof VideoExtensions;
-  return videoTypes[extension] || 'video/mp4';
 }

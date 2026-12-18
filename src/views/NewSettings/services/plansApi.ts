@@ -1,5 +1,3 @@
-import { Stripe, loadStripe } from '@stripe/stripe-js';
-import envService from 'services/env.service';
 import { paymentService, currencyService } from 'views/Checkout/services';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import { userLocation } from 'utils/userLocation';
@@ -24,16 +22,4 @@ const fetchPlanPrices = async (userType: UserType) => {
   }
 };
 
-const getStripe = async (stripe): Promise<Stripe> => {
-  if (!stripe) {
-    stripe = (await loadStripe(
-      envService.isProduction()
-        ? envService.getVariable('stripePublicKey')
-        : envService.getVariable('stripeTestPublicKey'),
-    )) as Stripe;
-  }
-
-  return stripe;
-};
-
-export { fetchPlanPrices, getStripe };
+export { fetchPlanPrices };

@@ -1513,7 +1513,6 @@
     "upgradeNow": "Upgrade jetzt",
     "upgrade": "Upgrade",
     "buyStorage": "Upgrade jetzt",
-    "buy": "Kaufen",
     "cancel": "Abbrechen",
     "create": "Erstelle",
     "save": "Sichern",
@@ -1912,7 +1911,6 @@
         "current": "Aktuell",
         "upgrade": "Upgrade",
         "downgrade": "Downgrade",
-        "free": "Erhalten Sie bis zu 10 GB kostenlos",
         "manageBilling": "Abrechnung verwalten",
         "changeTerm": "Abrechnungszeitraum ändern",
         "changePlan": "Plan ändern",
@@ -2013,47 +2011,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} verschlüsselter Cloud-Speicher", "Verschlüsseltes VPN"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1 TB verschlüsselter Cloud-Speicherplatz pro Benutzer",
-              "Post-Quanten-Verschlüsselung",
-              "Zero-Knowledge-Verschlüsselung",
-              "Zwei-Faktor-Authentifizierung",
-              "Computer-Backup",
-              "Passwortgeschützte Dateifreigabe",
-              "Einladen, teilen & zusammenarbeiten",
-              "DSGVO-Konformität",
-              "CLI & WebDAV",
-              "Organisationsverwaltung",
-              "Verschlüsseltes VPN",
-              "Antivirus",
-              "Cleaner"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2 TB verschlüsselter Cloud-Speicherplatz pro Benutzer",
-              "Post-Quanten-Verschlüsselung",
-              "Zero-Knowledge-Verschlüsselung",
-              "Zwei-Faktor-Authentifizierung",
-              "Dateiversionierung",
-              "Computer-Backup",
-              "Passwortgeschützte Dateifreigabe",
-              "Einladen, teilen & zusammenarbeiten",
-              "DSGVO-Konformität",
-              "Unterstützung für CLI, WebDAV, Rclone & NAS",
-              "Organisationsverwaltung",
-              "Verschlüsseltes VPN",
-              "Antivirus",
-              "Cleaner",
-              "Meet",
-              "Mail"
-            ]
-          }
         }
       },
       "security": {
@@ -2075,7 +2032,6 @@
   },
   "workspaces": {
     "workspaces": "Arbeitsbereiche",
-    "workspace": "Arbeitsbereich",
     "workspaceTypes": {
       "personal": "Persönlicher Arbeitsbereich",
       "business": "Geschäftsarbeitsbereich"

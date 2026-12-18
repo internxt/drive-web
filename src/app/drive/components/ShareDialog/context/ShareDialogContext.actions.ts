@@ -48,11 +48,6 @@ export const setCurrentUserFolderRole = (payload?: string): ShareDialogAction =>
   payload,
 });
 
-export const updateUserRole = (payload: { email: string; roleId: string; roleName: string }): ShareDialogAction => ({
-  type: ActionTypes.UPDATE_USER_ROLE,
-  payload,
-});
-
 export const removeUser = (payload: string): ShareDialogAction => ({
   type: ActionTypes.REMOVE_USER,
   payload,
