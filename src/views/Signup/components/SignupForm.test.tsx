@@ -53,10 +53,10 @@ describe('Sign up', () => {
   beforeEach(() => {
     globalThis.history.replaceState({}, '', '/new');
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => (key === 'secret' ? 'test-secret' : ''));
-    globalThis.grecaptcha = {
+    vi.stubGlobal('grecaptcha', {
       ready: (callback: () => void) => callback(),
       execute: async () => 'captcha-token',
-    } as unknown as typeof globalThis.grecaptcha;
+    } as unknown as typeof globalThis.grecaptcha);
   });
 
   test('When the email already has a paid account waiting to be set up, then the user is asked to finish the setup instead of seeing an error', async () => {

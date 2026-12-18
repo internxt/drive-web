@@ -969,24 +969,11 @@ describe('Security and validation', () => {
 
   describe('readReferalCookie', () => {
     it('reads referral code from cookies', () => {
-      const originalCookie = document.cookie;
-
-      Object.defineProperty(document, 'cookie', {
-        writable: true,
-        value: 'REFERRAL=ABC123; other=value',
-      });
+      vi.spyOn(document, 'cookie', 'get').mockReturnValue('REFERRAL=ABC123; other=value');
       expect(authService.readReferalCookie()).toBe('ABC123');
 
-      Object.defineProperty(document, 'cookie', {
-        writable: true,
-        value: 'other=value',
-      });
+      vi.spyOn(document, 'cookie', 'get').mockReturnValue('other=value');
       expect(authService.readReferalCookie()).toBeUndefined();
-
-      Object.defineProperty(document, 'cookie', {
-        writable: true,
-        value: originalCookie,
-      });
     });
   });
 });
