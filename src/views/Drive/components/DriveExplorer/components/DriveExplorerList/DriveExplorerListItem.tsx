@@ -1,12 +1,18 @@
 import { items } from '@internxt/lib';
 import usersIcon from 'assets/icons/users.svg';
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { DriveExplorerItemProps } from '../../types';
 import dateService from 'services/date.service';
 import transformItemService from 'app/drive/services/item-transform.service';
 import sizeService from 'app/drive/services/size.service';
 import iconService from 'app/drive/services/icon.service';
-import { useDriveItemActions, useDriveItemDrag, useDriveItemDrop, useDriveItemStoreProps } from '../../../../hooks';
+import {
+  useDriveItemActions,
+  useDriveItemDrag,
+  useDriveItemDrop,
+  useIsDriveItemEditingName,
+  useIsDriveItemSelected,
+} from '../../../../hooks';
 import './DriveExplorerListItem.scss';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import { StarIcon, WarningCircle } from '@phosphor-icons/react';
@@ -87,7 +93,8 @@ const FavoriteStarButton = ({
 
 const DriveExplorerListItem = ({ item, isTrash }: DriveExplorerItemProps): JSX.Element => {
   const { translate } = useTranslationContext();
-  const { isItemSelected, isEditingName } = useDriveItemStoreProps();
+  const isSelected = useIsDriveItemSelected(item);
+  const isEditing = useIsDriveItemEditingName(item);
   const {
     nameInputRef,
     onNameClicked,
@@ -113,7 +120,7 @@ const DriveExplorerListItem = ({ item, isTrash }: DriveExplorerItemProps): JSX.E
   );
 
   useEffect(() => {
-    if (isEditingName(item)) {
+    if (isEditing) {
       const current = nameInputRef.current;
       if (current && current !== null) {
         nameInputRef.current.selectionStart = nameInputRef.current.value.length;
@@ -121,7 +128,7 @@ const DriveExplorerListItem = ({ item, isTrash }: DriveExplorerItemProps): JSX.E
         nameInputRef.current.focus();
       }
     }
-  }, [isEditingName(item)]);
+  }, [isEditing]);
 
   useEffect(() => {
     downloadAndSetThumbnail();
@@ -129,7 +136,7 @@ const DriveExplorerListItem = ({ item, isTrash }: DriveExplorerItemProps): JSX.E
 
   const isItemShared = (item.sharings?.length ?? 0) > 0;
   const isInteractive = isItemInteractive(item);
-  const itemClassNames = getItemClassNames(isItemSelected(item), isDraggingOverThisItem, isDraggingThisItem);
+  const itemClassNames = getItemClassNames(isSelected, isDraggingOverThisItem, isDraggingThisItem);
   const hasExistingParent = item.parent?.status === FileStatus.EXISTS;
   const parentFolderName = hasExistingParent ? (item.parent?.plainName ?? 'Drive') : undefined;
   const isPhoto = !!photosBucket && item.bucket === photosBucket;
@@ -246,7 +253,7 @@ const DriveExplorerListItem = ({ item, isTrash }: DriveExplorerItemProps): JSX.E
     </div>
   );
 
-  return isEditingName(item) ? template : (connectDragSource(template) as JSX.Element);
+  return isEditing ? template : (connectDragSource(template) as JSX.Element);
 };
 
-export default DriveExplorerListItem;
+export default memo(DriveExplorerListItem);

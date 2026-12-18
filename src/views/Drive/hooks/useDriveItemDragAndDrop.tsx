@@ -2,8 +2,9 @@ import { ConnectDragSource, ConnectDropTarget, useDrag, useDrop } from 'react-dn
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { transformDraggedItems } from 'services/drag-and-drop.service';
 import { DragAndDropType } from 'app/core/types';
-import { useAppDispatch, useAppSelector } from 'app/store/hooks';
-import storageSelectors from 'app/store/slices/storage/storage.selectors';
+import { useStore } from 'react-redux';
+import type { RootState } from 'app/store';
+import { useAppDispatch } from 'app/store/hooks';
 import storageThunks from 'app/store/slices/storage/storage.thunks';
 import { getCollisionGroups } from 'app/store/slices/storage/storage.thunks/renameItemsThunk';
 import { uiActions } from 'app/store/slices/ui';
@@ -71,8 +72,7 @@ const handleDriveItemDrop = async (
 export const useDriveItemDrop = (item: DriveItemData): DriveItemDrop => {
   const dispatch = useAppDispatch();
   const { uploadItems } = useUploadItems();
-  const isSomeItemSelected = useAppSelector(storageSelectors.isSomeItemSelected);
-  const { selectedItems } = useAppSelector((state) => state.storage);
+  const store = useStore<RootState>();
 
   const [{ isDraggingOverThisItem, canDrop }, connectDropTarget] = useDrop<
     DriveItemData | DriveItemData[],
@@ -95,7 +95,8 @@ export const useDriveItemDrop = (item: DriveItemData): DriveItemDrop => {
 
         if (droppedType === DragAndDropType.DriveItem) {
           const droppedData = monitor.getItem<DriveItemData>();
-          await handleDriveItemDrop(droppedData, item, isSomeItemSelected, selectedItems, dispatch);
+          const { selectedItems } = store.getState().storage;
+          await handleDriveItemDrop(droppedData, item, selectedItems.length > 0, selectedItems, dispatch);
         } else if (droppedType === NativeTypes.FILE) {
           const { items: droppedItems } = monitor.getItem<{ items: DataTransferItemList }>();
           try {
@@ -107,7 +108,7 @@ export const useDriveItemDrop = (item: DriveItemData): DriveItemDrop => {
         }
       },
     }),
-    [selectedItems, uploadItems],
+    [uploadItems],
   );
 
   return {

@@ -9,6 +9,19 @@ const rootFolderId = (state: RootState): string => {
   return rootFolderId;
 };
 
+const selectedKeysCache = new WeakMap<DriveItemData[], Set<string>>();
+
+export const getSelectionKey = (item: DriveItemData): string => `${item.isFolder}-${item.uuid}`;
+
+const getSelectedKeys = (selectedItems: DriveItemData[]): Set<string> => {
+  let keys = selectedKeysCache.get(selectedItems);
+  if (!keys) {
+    keys = new Set(selectedItems.map(getSelectionKey));
+    selectedKeysCache.set(selectedItems, keys);
+  }
+  return keys;
+};
+
 const storageSelectors = {
   rootFolderId,
   currentFolderId(state: RootState): string {
@@ -56,8 +69,10 @@ const storageSelectors = {
     };
   },
   isItemSelected(state: RootState): (item: DriveItemData) => boolean {
-    return (item) => state.storage.selectedItems.some((i) => item.uuid === i.uuid && item.isFolder === i.isFolder);
+    return (item) => getSelectedKeys(state.storage.selectedItems).has(getSelectionKey(item));
   },
+  isSelected: (state: RootState, item: DriveItemData): boolean =>
+    getSelectedKeys(state.storage.selectedItems).has(getSelectionKey(item)),
   isSomeItemSelected: (state: RootState): boolean => state.storage.selectedItems.length > 0,
 };
 

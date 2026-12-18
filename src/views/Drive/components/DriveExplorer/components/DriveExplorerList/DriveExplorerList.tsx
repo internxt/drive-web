@@ -3,7 +3,7 @@ import storageSelectors from 'app/store/slices/storage/storage.selectors';
 import { fetchSortedFolderContentThunk } from 'app/store/slices/storage/storage.thunks/fetchSortedFolderContentThunk';
 import { toggleFavoriteThunk } from 'views/Favorites/store/toggleFavoriteThunk';
 import { fetchFavoritesThunk } from 'views/Favorites/store/fetchFavoritesThunk';
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { connect, useSelector } from 'react-redux';
 import { getDriveListOrder, getListHeaders } from './getListHeaders';
 
@@ -38,7 +38,7 @@ import {
 import { List } from '@internxt/ui';
 import { DownloadManager } from 'app/network/DownloadManager';
 import { useVersionHistoryMenuConfig } from 'views/Drive/hooks/useVersionHistoryMenuConfig';
-import { updateAnchorOnSelect } from 'views/Drive/hooks/useShiftSelection';
+import { splitSelectionChanges, updateAnchorOnSelect } from 'views/Drive/hooks/useShiftSelection';
 import { ShiftSelectionProvider, useShiftSelectionContext } from 'views/Drive/contexts/ShiftSelectionContext';
 import { useMoveItems } from 'hooks/moveItems/useMoveItems';
 import { getDriveItemId } from 'utils/driveItemsUtils';
@@ -66,27 +66,6 @@ interface DriveExplorerListProps {
 }
 
 type ContextMenuDriveItem = DriveItemData | Pick<DriveItemData, SortField> | (ListShareLinksItem & { code: string });
-
-type ObjectWithUuid = { uuid: string };
-
-function findUniqueItems<T extends ObjectWithUuid>(array1: T[], array2: T[]): T[] {
-  const result: T[] = [];
-  const map = new Map<string, T>();
-
-  for (const item of array1) {
-    map.set(item.uuid, item);
-  }
-
-  for (const item of array2) {
-    if (map.has(item.uuid)) {
-      map.delete(item.uuid);
-    } else {
-      result.push(item);
-    }
-  }
-
-  return [...result, ...Array.from(map.values())];
-}
 
 const createDriveListItem = (item: DriveItemData, isTrash?: boolean) => (
   <DriveExplorerListItem item={item} isTrash={isTrash} />
@@ -145,18 +124,14 @@ const DriveExplorerListContent: React.FC<DriveExplorerListProps> = memo((props) 
   const versionHistoryMenuConfig = useVersionHistoryMenuConfig(props.selectedItems[0]);
 
   const onSelectedItemsChanged = (changes: { props: DriveItemData; value: boolean }[]) => {
-    let updatedSelectedItems = props.selectedItems;
+    const { itemsToSelect, itemsToDeselect } = splitSelectionChanges(changes);
 
-    for (const change of changes) {
-      updatedSelectedItems = updatedSelectedItems.filter((item) => item.uuid !== change.props.uuid);
-      if (change.value) {
-        updatedSelectedItems = [...updatedSelectedItems, change.props];
-      }
+    if (itemsToDeselect.length > 0) {
+      dispatch(storageActions.deselectItems(itemsToDeselect));
     }
-
-    const deselectedItems = findUniqueItems<DriveItemData>(updatedSelectedItems, props.selectedItems);
-    dispatch(storageActions.deselectItems(deselectedItems));
-    dispatch(storageActions.selectItems(updatedSelectedItems));
+    if (itemsToSelect.length > 0) {
+      dispatch(storageActions.selectItems(itemsToSelect));
+    }
 
     if (shiftSelectionContext) {
       updateAnchorOnSelect(shiftSelectionContext.anchorRef, changes);
@@ -211,13 +186,22 @@ const DriveExplorerListContent: React.FC<DriveExplorerListProps> = memo((props) 
     }
   };
 
-  function handleMouseEnter() {
-    props.onHoverListItems?.(true);
-  }
+  const { onHoverListItems } = props;
 
-  function handleMouseLeave() {
-    props.onHoverListItems?.(false);
-  }
+  const handleMouseEnter = useCallback(() => {
+    onHoverListItems?.(true);
+  }, [onHoverListItems]);
+
+  const handleMouseLeave = useCallback(() => {
+    onHoverListItems?.(false);
+  }, [onHoverListItems]);
+
+  const itemComposition = useMemo(() => [(item: DriveItemData) => createDriveListItem(item, isTrash)], [isTrash]);
+
+  const listHeaders = useMemo(
+    () => getListHeaders(translate, isRecents, isTrash, canSortByModified),
+    [translate, isRecents, isTrash, canSortByModified],
+  );
 
   const renameItem = useCallback(
     (item) => {
@@ -526,13 +510,13 @@ const DriveExplorerListContent: React.FC<DriveExplorerListProps> = memo((props) 
         <ShareWithTeamDialog item={props.selectedItems[0]} roles={roles} />
         <List<DriveItemData, SortField>
           getItemId={getDriveItemId}
-          header={getListHeaders(translate, isRecents, isTrash, canSortByModified)}
+          header={listHeaders}
           checkboxDataCy="driveListHeaderCheckbox"
           disableKeyboardShortcuts={props.disableKeyboardShortcuts || props.showStopSharingConfirmation}
           items={props.items}
           isLoading={isLoading}
           forceLoading={forceLoading}
-          itemComposition={[(item) => createDriveListItem(item, isTrash)]}
+          itemComposition={itemComposition}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
           skinSkeleton={skeleton}

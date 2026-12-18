@@ -4,6 +4,7 @@ import { DriveItemData } from 'app/drive/types';
 import { useAppDispatch } from 'app/store/hooks';
 import type { RootState } from 'app/store';
 import { storageActions } from 'app/store/slices/storage';
+import { getSelectionKey } from 'app/store/slices/storage/storage.selectors';
 import { useShiftSelectionContext } from '../contexts/ShiftSelectionContext';
 
 const isSameItem = (a: DriveItemData, b: DriveItemData): boolean => a.uuid === b.uuid && a.isFolder === b.isFolder;
@@ -16,6 +17,23 @@ export const updateAnchorOnSelect = (
   if (lastChange?.value) {
     anchorRef.current = lastChange.props;
   }
+};
+
+export const splitSelectionChanges = (
+  changes: { props: DriveItemData; value: boolean }[],
+): { itemsToSelect: DriveItemData[]; itemsToDeselect: DriveItemData[] } => {
+  const lastChangeByKey = new Map<string, { props: DriveItemData; value: boolean }>();
+  for (const change of changes) {
+    lastChangeByKey.set(getSelectionKey(change.props), change);
+  }
+
+  const itemsToSelect: DriveItemData[] = [];
+  const itemsToDeselect: DriveItemData[] = [];
+  for (const change of lastChangeByKey.values()) {
+    (change.value ? itemsToSelect : itemsToDeselect).push(change.props);
+  }
+
+  return { itemsToSelect, itemsToDeselect };
 };
 
 const useShiftSelection = () => {

@@ -6,7 +6,7 @@ import { DriveItemData } from 'app/drive/types';
 import { useAppDispatch, useAppSelector } from 'app/store/hooks';
 import storageReducer, { storageActions } from 'app/store/slices/storage';
 import { ShiftSelectionProvider, useShiftSelectionContext } from '../contexts/ShiftSelectionContext';
-import useShiftSelection, { updateAnchorOnSelect } from './useShiftSelection';
+import useShiftSelection, { splitSelectionChanges, updateAnchorOnSelect } from './useShiftSelection';
 
 vi.mock('react-redux', () => ({
   useStore: vi.fn(),
@@ -275,5 +275,79 @@ describe('updateAnchorOnSelect', () => {
     updateAnchorOnSelect(anchorRef, [{ props: fileC, value: false }]);
 
     expect(anchorRef.current).toBe(fileB);
+  });
+});
+
+describe('splitSelectionChanges', () => {
+  test('When the changes are a select-single sequence, then every deselect and the one select are split', () => {
+    const changes = [
+      { props: folderA, value: false },
+      { props: fileB, value: false },
+      { props: fileC, value: true },
+    ];
+
+    const { itemsToSelect, itemsToDeselect } = splitSelectionChanges(changes);
+
+    expect(itemsToSelect).toEqual([fileC]);
+    expect(itemsToDeselect).toEqual([folderA, fileB]);
+  });
+
+  test('When the changes mix selects and deselects, then each item goes to its own list', () => {
+    const changes = [
+      { props: fileB, value: true },
+      { props: fileC, value: false },
+      { props: folderD, value: true },
+    ];
+
+    const { itemsToSelect, itemsToDeselect } = splitSelectionChanges(changes);
+
+    expect(itemsToSelect).toEqual([fileB, folderD]);
+    expect(itemsToDeselect).toEqual([fileC]);
+  });
+
+  test('When the same item changes twice, then the last change wins', () => {
+    const changes = [
+      { props: fileB, value: true },
+      { props: fileB, value: false },
+    ];
+
+    const { itemsToSelect, itemsToDeselect } = splitSelectionChanges(changes);
+
+    expect(itemsToSelect).toEqual([]);
+    expect(itemsToDeselect).toEqual([fileB]);
+  });
+
+  test('When a file and a folder share the same uuid, then both are kept separate', () => {
+    const sharedFile = createItem('uuid-shared', false, 10);
+    const sharedFolder = createItem('uuid-shared', true, 11);
+    const changes = [
+      { props: sharedFile, value: true },
+      { props: sharedFolder, value: false },
+    ];
+
+    const { itemsToSelect, itemsToDeselect } = splitSelectionChanges(changes);
+
+    expect(itemsToSelect).toEqual([sharedFile]);
+    expect(itemsToDeselect).toEqual([sharedFolder]);
+  });
+
+  test('When there are no changes, then both lists are empty', () => {
+    expect(splitSelectionChanges([])).toEqual({ itemsToSelect: [], itemsToDeselect: [] });
+  });
+
+  test('When the split is applied to the real storage reducer, then only the newly selected item stays selected', () => {
+    let storageState = storageReducer(undefined, { type: 'init' });
+    storageState = storageReducer(storageState, storageActions.selectItems([folderA, fileB]));
+    const changes = [
+      { props: folderA, value: false },
+      { props: fileB, value: false },
+      { props: fileC, value: true },
+    ];
+
+    const { itemsToSelect, itemsToDeselect } = splitSelectionChanges(changes);
+    storageState = storageReducer(storageState, storageActions.deselectItems(itemsToDeselect));
+    storageState = storageReducer(storageState, storageActions.selectItems(itemsToSelect));
+
+    expect(storageState.selectedItems).toEqual([fileC]);
   });
 });
