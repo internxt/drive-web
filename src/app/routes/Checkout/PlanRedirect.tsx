@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Redirect, matchPath, useLocation } from 'react-router-dom';
 
-const CHECKOUT_PATH = '/checkout';
+const CHECKOUT_PATHS = ['/checkout', '/checkout-uc'];
 
 export type CouponRule = 'unlessBlocked' | 'onlyIfAllowed' | 'onlyCouponCode';
 
@@ -22,15 +22,15 @@ export const REDIRECT_PLANS: Readonly<Record<string, RedirectPlan>> = {
   },
   price_1UAsSAFAOdcgaBMQNF0j8UfV: {
     targetPlanId: 'price_1UZCCZFAOdcgaBMQO9bKb6I9',
-    couponRule: 'unlessBlocked',
+    couponRule: 'onlyIfAllowed',
   },
   price_1TRoAJFAOdcgaBMQveT6cebN: {
     targetPlanId: 'price_1UZCCZFAOdcgaBMQO9bKb6I9',
-    couponRule: 'unlessBlocked',
+    couponRule: 'onlyIfAllowed',
   },
   price_1UKYnMFAOdcgaBMQ09GLzJhJ: {
     targetPlanId: 'price_1UZCCZFAOdcgaBMQO9bKb6I9',
-    couponRule: 'unlessBlocked',
+    couponRule: 'onlyIfAllowed',
   },
 };
 
@@ -42,6 +42,10 @@ export const REDIRECT_ALLOWED_COUPON_CODES: ReadonlySet<string> = new Set([
   'TFA',
   'REOFFER',
   'AFFIOFFER',
+  'AMIOFFER',
+  'VIPOFFER',
+  'IDSOFFER',
+  'MAXOFFER',
 ]);
 
 function getCouponCode(search: string): string {
@@ -82,7 +86,7 @@ function getRedirectPlanIdSearch(
 
 const PlanIdRedirect = ({ children }: { children: ReactNode }): JSX.Element => {
   const location = useLocation();
-  const isCheckout = matchPath(location.pathname, { path: CHECKOUT_PATH }) !== null;
+  const isCheckout = matchPath(location.pathname, { path: CHECKOUT_PATHS }) !== null;
   const search = isCheckout ? getRedirectPlanIdSearch(location.search) : null;
 
   if (search) {

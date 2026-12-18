@@ -1,17 +1,18 @@
 import { memo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useOpenItem } from '../../hooks/useOpen';
-import { useRetryDownload, useRetryUpload } from '../../hooks/useRetry';
+import { useRetryDownload } from '../../hooks/useRetry';
 
 import { t } from 'i18next';
 import notificationsService, { ToastType } from '../../../notifications/services/notifications.service';
-import { useReduxActions } from '../../../store/slices/storage/hooks/useReduxActions';
 import tasksService from '../../services/tasks.service';
-import { TaskData, TaskNotification, TaskStatus, TaskType, UploadFileData, UploadFolderData } from '../../types';
+import { TaskData, TaskNotification, TaskStatus, UploadFileData, UploadFolderData } from '../../types';
 import { TaskLoggerActions } from '../TaskLoggerActions/TaskLoggerActions';
 import workspacesSelectors from 'app/store/slices/workspaces/workspaces.selectors';
 import TaskToRetry from '../TaskToRetry/TaskToRetry';
-import { RetryableTask, RetryableTaskType } from 'app/network/RetryManager';
+import { useRetryManagerFailedItems } from '../TaskToRetry/useRetryManagerFailedItems';
+import { RetryableTask } from 'app/network/RetryManager';
+import { canBeRetried } from 'app/upload/failedUploadItem';
 
 const THREE_HUNDRED_MB_IN_BYTES = 3 * 100 * 1024 * 1024;
 interface TaskLoggerItemProps {
@@ -93,7 +94,6 @@ const TaskLoggerItem = ({ notification, task, filesToRetry }: TaskLoggerItemProp
     },
     selectedWorkspace,
   });
-  const { uploadFolder, uploadItem, uploadSharedItem } = useReduxActions();
   const { retryDownload } = useRetryDownload({
     notification,
     task,
@@ -103,16 +103,6 @@ const TaskLoggerItem = ({ notification, task, filesToRetry }: TaskLoggerItemProp
     resetProgress: resetTaskProgress,
     selectedWorkspace,
     workspaceCredentials,
-  });
-  const { retryUpload } = useRetryUpload({
-    notification,
-    uploadFolder,
-    uploadItem,
-    uploadSharedItem,
-    showErrorNotification() {
-      notificationsService.show({ text: t('tasks.generalErrorMessages.retryUploadFailed'), type: ToastType.Error });
-    },
-    resetProgress: resetTaskProgress,
   });
 
   const progressInPercentage = notification.progress ? (notification.progress * 100).toFixed(0) : 0;
@@ -128,20 +118,16 @@ const TaskLoggerItem = ({ notification, task, filesToRetry }: TaskLoggerItemProp
     setIsHovered(false);
   };
 
-  const isDownloadAction =
-    [TaskStatus.Error, TaskStatus.Cancelled].includes(notification.status) &&
-    (notification.action === TaskType.DownloadFile || notification.action === TaskType.DownloadFolder);
-  const someFileIsDownloaded = filesToRetry?.some(
-    (file) => file.taskId === notification.taskId && file.type === RetryableTaskType.Download,
-  );
+  const retryTask = task?.retry;
+  const retryFunction = retryTask ? () => retryTask() : retryDownload;
 
-  const isDownloadError = isDownloadAction || someFileIsDownloaded;
-
-  const getRetryActionFunction = (isDownload: boolean) => {
-    return isDownload ? retryDownload : retryUpload;
-  };
-
-  const retryFunction = getRetryActionFunction(isDownloadError);
+  const retryManagerFailedItems = useRetryManagerFailedItems(filesToRetry ?? []);
+  const failedUploadItems = task?.failedItems ?? [];
+  const hasFailedUploadItems = failedUploadItems.length > 0;
+  const failedItems = hasFailedUploadItems ? failedUploadItems : retryManagerFailedItems;
+  const hasFailedItems = failedItems.length > 0;
+  const retryAllFailedUploadItems = hasFailedUploadItems ? () => task?.retry?.() : undefined;
+  const canRetry = !retryTask || failedUploadItems.some(canBeRetried);
 
   const handleRetryClick = () => {
     if (!isRetryActionDisabled) {
@@ -160,12 +146,17 @@ const TaskLoggerItem = ({ notification, task, filesToRetry }: TaskLoggerItemProp
     tasksService.removeTask(notification.taskId);
   };
 
-  const hasFilesToRetry = (filesToRetry?.length ?? 0) > 0;
-  if (isModalOpen && !hasFilesToRetry) setIsModalOpen(false);
+  if (isModalOpen && !hasFailedItems) setIsModalOpen(false);
 
   return (
     <div className="relative">
-      <TaskToRetry isOpen={isModalOpen} files={filesToRetry ?? []} onClose={() => setIsModalOpen(false)} />
+      <TaskToRetry
+        isOpen={isModalOpen}
+        failedItems={failedItems}
+        isUpload={hasFailedUploadItems}
+        onClose={() => setIsModalOpen(false)}
+        onRetryAll={retryAllFailedUploadItems}
+      />
       <div
         className={'flex h-12 items-center space-x-2 px-2 hover:bg-gray-5'}
         role="none"
@@ -186,12 +177,12 @@ const TaskLoggerItem = ({ notification, task, filesToRetry }: TaskLoggerItemProp
           progress={progress.toString()}
           downloadedProgress={notification.downloadedProgress}
           cancelAction={onCancelButtonClicked}
-          retryAction={handleRetryClick}
+          retryAction={canRetry ? handleRetryClick : undefined}
           taskType={notification.action}
           openItemAction={openItem}
           openRetryItemsAction={() => setIsModalOpen(true)}
           showPauseButton={shouldDisplayPauseButton(notification)}
-          haveWarnings={filesToRetry?.length > 0}
+          haveWarnings={hasFailedItems}
         />
       </div>
       {showProgressBar && <ProgressBar progress={progress} isPaused={notification.status === TaskStatus.Paused} />}

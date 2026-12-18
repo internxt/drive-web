@@ -21,11 +21,7 @@ import {
   UploadFolderData,
 } from '../../types';
 
-const matchesFilter = (task: TaskData, { status, relatedTaskId }: TaskFilter): boolean => {
-  const hasMatchingStatus = !status || status.includes(task.status);
-  const hasMatchingRelatedTask = !relatedTaskId || task.relatedTaskId === relatedTaskId;
-  return hasMatchingStatus && hasMatchingRelatedTask;
-};
+const matchesFilter = (task: TaskData, { status }: TaskFilter): boolean => !status || status.includes(task.status);
 
 class TaskManagerService {
   private readonly tasksById: Map<string, TaskData>;
@@ -109,7 +105,6 @@ class TaskManagerService {
       action: task.action,
       status: task.status,
       item: this.parseNotifcationItem(task),
-      sharedItemAuthenticationData: task.sharedItemAuthenticationData,
       fileType: task?.fileType,
       title: this.getTaskNotificationTitle(task),
       subtitle: this.getTaskNotificationSubtitle(task),

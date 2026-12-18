@@ -221,7 +221,6 @@ describe('onSubmit', () => {
   });
 
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.resetModules();
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
       if (key === 'newApi') return mockApi;
@@ -248,6 +247,7 @@ describe('onSubmit', () => {
       bridgeUser: 'mock-bridgeUser',
       bucket: 'mock-bucket',
       backupsBucket: null,
+      photosBucket: null,
       root_folder_id: 0,
       rootFolderId: 'mock-rootFolderId',
       rootFolderUuid: undefined,
@@ -304,6 +304,7 @@ describe('onSubmit', () => {
       bridgeUser: 'mock-bridgeUser',
       bucket: 'mock-bucket',
       backupsBucket: null,
+      photosBucket: null,
       root_folder_id: 0,
       rootFolderId: 'mock-rootFolderId',
       rootFolderUuid: undefined,

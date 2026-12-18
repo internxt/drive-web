@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   isWhitelistedPath,
   buildCanonicalUrlFromParts,
@@ -10,6 +10,7 @@ import {
 vi.mock('services/env.service', () => ({
   default: {
     isProduction: vi.fn(),
+    isPreview: vi.fn(),
     getVariable: vi.fn(),
   },
 }));
@@ -17,14 +18,11 @@ vi.mock('services/env.service', () => ({
 import envService from 'services/env.service';
 const mockEnvService = envService as {
   isProduction: ReturnType<typeof vi.fn>;
+  isPreview: ReturnType<typeof vi.fn>;
   getVariable: ReturnType<typeof vi.fn>;
 };
 
 describe('canonicalDomain.utils', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   describe('isWhitelistedPath', () => {
     it('should return true for whitelisted paths', () => {
       expect(isWhitelistedPath('/sh/file/token123')).toBe(true);

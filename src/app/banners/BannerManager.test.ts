@@ -36,6 +36,7 @@ describe('BannerManager - showFreeBanner', () => {
     bridgeUser: '',
     bucket: '',
     backupsBucket: null,
+    photosBucket: null,
     root_folder_id: 1,
     rootFolderId: 'folder',
     rootFolderUuid: 'folder-uuid',
@@ -63,7 +64,6 @@ describe('BannerManager - showFreeBanner', () => {
   const expiredDate = new Date('2025-05-01');
 
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.resetModules();
   });
 
@@ -111,6 +111,7 @@ describe('BannerManager - showSubscriptionBanner', () => {
     bridgeUser: '',
     bucket: '',
     backupsBucket: null,
+    photosBucket: null,
     root_folder_id: 1,
     rootFolderId: 'folder',
     rootFolderUuid: 'folder-uuid',
@@ -151,7 +152,6 @@ describe('BannerManager - showSubscriptionBanner', () => {
   const futureDate = new Date('2025-06-10');
 
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.resetModules();
   });
 

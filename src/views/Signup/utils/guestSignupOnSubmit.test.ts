@@ -69,7 +69,6 @@ describe('guestSignupOnSubmit', () => {
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
     mockDispatch.mockResolvedValue(undefined);
     vi.mocked(parseAndDecryptUserKeys).mockReturnValue(mockParsedKeys);
     vi.mocked(userThunks.initializeUserThunk).mockReturnValue({} as any);
@@ -100,6 +99,7 @@ describe('guestSignupOnSubmit', () => {
       'password123',
       'invite-123',
       'recaptcha-token',
+      undefined,
     );
     expect(localStorageService.clear).toHaveBeenCalled();
     expect(encryptedStorageService.setToken).toHaveBeenCalledWith('refresh-token');
@@ -109,6 +109,31 @@ describe('guestSignupOnSubmit', () => {
     expect(mockDispatch).toHaveBeenCalledWith(planThunks.initializeThunk());
     expect(navigationService.push).toHaveBeenCalledWith(AppView.Drive);
     expect(mockSetShowError).toHaveBeenCalledWith(true);
+  });
+
+  it('When the invitation link has an email token, then it is sent on register', async () => {
+    mockDoRegisterPreCreatedUser.mockResolvedValue(mockRegistrationResponse);
+
+    await guestSignupOnSubmit({
+      formData: mockFormData,
+      invitationId: 'invite-123',
+      invitationEmailToken: 'invitation-email-token',
+      doRegisterPreCreatedUser: mockDoRegisterPreCreatedUser,
+      dispatch: mockDispatch,
+      setIsLoading: mockSetIsLoading,
+      setSignupError: mockSetSignupError,
+      setShowError: mockSetShowError,
+      setPendingSetupEmail: mockSetPendingSetupEmail,
+      redirectTo: AppView.Shared,
+    });
+
+    expect(mockDoRegisterPreCreatedUser).toHaveBeenCalledWith(
+      'test@example.com',
+      'password123',
+      'invite-123',
+      'recaptcha-token',
+      'invitation-email-token',
+    );
   });
 
   it('should handle registration failure and set error', async () => {
@@ -183,6 +208,12 @@ describe('guestSignupOnSubmit', () => {
       redirectTo: AppView.Drive,
     });
 
-    expect(mockDoRegisterPreCreatedUser).toHaveBeenCalledWith('test@example.com', 'password123', 'invite-123', '');
+    expect(mockDoRegisterPreCreatedUser).toHaveBeenCalledWith(
+      'test@example.com',
+      'password123',
+      'invite-123',
+      '',
+      undefined,
+    );
   });
 });

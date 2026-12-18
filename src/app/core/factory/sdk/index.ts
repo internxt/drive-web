@@ -14,6 +14,8 @@ import { Location } from '@internxt/sdk';
 import { HttpClient } from '@internxt/sdk/dist/shared/http/client';
 import { retryStrategies, notifyUserWithCooldown } from './retryStrategies';
 
+const PREVIEW_HEADER = 'internxt-preview';
+
 const SdkClient = {
   Storage: 'Storage',
   Share: 'Share',
@@ -120,19 +122,19 @@ export class SdkFactory {
   }
 
   public async createPaymentsClient(): Promise<Payments> {
-    const appDetails = SdkFactory.getAppDetails();
+    const appDetails = SdkFactory.getPaymentsAppDetails();
     const apiSecurity = this.getIndividualApiSecurity();
     return Payments.client(envService.getVariable('payments'), appDetails, apiSecurity);
   }
 
   public async createCheckoutClient(): Promise<Checkout> {
-    const appDetails = SdkFactory.getAppDetails();
+    const appDetails = SdkFactory.getPaymentsAppDetails();
     const apiSecurity = this.getIndividualApiSecurity();
     return Checkout.client(envService.getVariable('payments'), appDetails, apiSecurity);
   }
 
   public createCheckoutClientWithoutSession(): Checkout {
-    const appDetails = SdkFactory.getAppDetails();
+    const appDetails = SdkFactory.getPaymentsAppDetails();
     return Checkout.client(envService.getVariable('payments'), appDetails, { token: '' });
   }
 
@@ -187,6 +189,13 @@ export class SdkFactory {
 
   private static getAuthHttpOptions(): { withCredentials: boolean } {
     return { withCredentials: envService.getVariable('sendCookiesOnAuthRequests') === 'true' };
+  }
+
+  /**
+   * A preview deployment asks the payments API for what is not released yet, such as the new product catalog.
+   */
+  private static getPaymentsAppDetails(): AppDetails {
+    return SdkFactory.getAppDetails(envService.isPreview() ? { [PREVIEW_HEADER]: 'true' } : undefined);
   }
 
   private static getAppDetails(customHeaders?: Record<string, string>): AppDetails {

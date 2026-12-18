@@ -211,6 +211,7 @@
         "password": "Votre mot de passe"
       },
       "emailMustNotBeEmpty": "L'email ne doit pas être vide",
+      "passwordMustNotBeEmpty": "Le mot de passe ne doit pas être vide",
       "authError": {
         "invalidCredentials": "L'email ou le mot de passe est incorrect. Veuillez réessayer.",
         "twoFactorEnabled": "Ce compte utilise l'authentification à deux facteurs. Connectez-vous depuis la page de connexion, puis revenez pour finaliser votre achat.",
@@ -221,6 +222,24 @@
         "serverError": "Nous n'avons pas pu finaliser cette étape. Veuillez réessayer dans quelques minutes ou contacter le support si le problème persiste.",
         "unknown": "Nous n'avons pas pu vérifier vos informations. Veuillez vérifier votre email et votre mot de passe, puis réessayer."
       }
+    },
+    "billingTermSelector": {
+      "title": "Choisissez votre période de facturation",
+      "monthly": "Mensuel",
+      "monthlyDescription": "Facturé chaque mois",
+      "monthlyCommitmentDescription": "Facturé chaque mois, engagement de 12 mois",
+      "years_one": "{{count}} an",
+      "years_many": "{{count}} ans",
+      "years_other": "{{count}} ans",
+      "yearsDescription_one": "Facturé chaque année",
+      "yearsDescription_many": "Facturé tous les {{count}} ans",
+      "yearsDescription_other": "Facturé tous les {{count}} ans",
+      "lifetime": "À vie",
+      "lifetimeDescription": "Paiement unique",
+      "perMonth": "{{price}}/mois",
+      "currentPlan": "Forfait actuel",
+      "lifetimeBlocked": "Les forfaits à vie seront disponibles lorsque vous pourrez résilier votre abonnement : à la fin de l'engagement de 12 mois ou après avoir payé les frais de résiliation anticipée.",
+      "lifetimeReplaced": "Votre forfait à vie sera remplacé par cet abonnement et vous perdrez le stockage que vous avez accumulé. Si vous annulez l'abonnement plus tard, vous reviendrez au forfait gratuit."
     },
     "productCard": {
       "renewalTitle": {
@@ -319,11 +338,9 @@
     "form": {
       "emailLabel": "Votre adresse email",
       "emailPlaceholder": "vous@email.com",
-      "createPasswordLabel": "Créer un mot de passe",
       "passwordLabel": "Votre mot de passe",
       "passwordPlaceholder": "Mot de passe",
       "togglePasswordVisibility": "Afficher ou masquer le mot de passe",
-      "incompleteDetails": "Veuillez saisir votre email et votre mot de passe pour continuer.",
       "encryptedTitle": "Vos fichiers sont chiffrés et privés.",
       "encryptedDescription": "Internxt ne peut pas accéder à votre contenu."
     },
@@ -481,13 +498,42 @@
         "description": "Vérifiez votre connexion et réessayez",
         "retry": "Réessayer"
       },
+      "locked": {
+        "title": "Photos n'est pas inclus dans votre forfait",
+        "description": "Passez à un forfait supérieur pour voir les photos sauvegardées depuis votre téléphone",
+        "upgrade": "Mettre à niveau"
+      },
       "filters": {
         "allDevices": "Tous les appareils",
         "allDates": "Toutes les dates"
       },
       "timeline": {
         "today": "Aujourd'hui",
-        "yesterday": "Hier"
+        "yesterday": "Hier",
+        "monthError": "Certaines photos de {{month}} n'ont pas pu être chargées"
+      },
+      "badges": {
+        "livePhoto": "Live Photo",
+        "burst": "Rafale",
+        "video": "Vidéo"
+      },
+      "selection": {
+        "title": "Photos sélectionnées",
+        "clear": "Effacer la sélection"
+      },
+      "devices": {
+        "manage": "Gérer les appareils",
+        "title": "Vos appareils",
+        "close": "Fermer",
+        "delete": "Supprimer",
+        "deleted": "Appareil supprimé",
+        "notFound": "Cet appareil a déjà été supprimé",
+        "deleteError": "L'appareil n'a pas pu être supprimé. Réessayez.",
+        "deleteDialog": {
+          "title": "Supprimer les photos de {{name}} ?",
+          "description": "Toutes les photos et vidéos sauvegardées depuis cet appareil seront supprimées définitivement. Cette action est irréversible.",
+          "confirm": "Supprimer définitivement"
+        }
       }
     },
     "favorites": {
@@ -597,7 +643,9 @@
               "titleCurrent": "Actuel",
               "titleNew": "Nouveau",
               "year": "année",
+              "years": "{{count}} ans",
               "month": "mois",
+              "commitment": "engagement de 12 mois",
               "free": "Gratuit"
             },
             "options": {
@@ -1150,9 +1198,6 @@
     "fetchingFolderContent": "Erreur dans l'extraction du contenu d'un dossier",
     "togglingFavorite": "Une erreur s'est produite lors de la mise à jour des favoris",
     "togglingSomeFavorites": "Certains favoris n'ont pas pu être mis à jour",
-    "uploadingFolder": "Erreur lors du téléchargement d'un dossier",
-    "uploadingFile": "Erreur lors du téléchargement du fichier : {{reason}}",
-    "uploadingItems": "Certains éléments n'ont pas pu être téléchargés",
     "downloadingFile": "Erreur de téléchargement du fichier : {{message}}",
     "downloadingFolder": "Erreur de téléchargement du dossier : {{message}}",
     "movingItemInsideItself": "Vous ne pouvez pas déplacer un dossier à l'intérieur de lui-même",
@@ -1390,10 +1435,10 @@
       "errors": {}
     },
     "subtitles": {
-      "upload-failed": "Échec du téléchargement"
+      "upload-failed": "Échec du téléchargement",
+      "folder-removal-failed": "Impossible de supprimer le dossier importé"
     },
     "generalErrorMessages": {
-      "retryUploadFailed": "Quelque chose s'est mal passé en réessayant de télécharger. Essayez de télécharger à nouveau",
       "retryDownloadFailed": "Quelque chose s'est mal passé lors de la nouvelle tentative de téléchargement. Veuillez réessayer le téléchargement.",
       "openUploadedFileFailed": "Quelque chose s'est mal passé lors de la tentative d'ouverture du fichier",
       "openUploadedFolderFailed": "Quelque chose s'est mal passé lors de la tentative d'accès au dossier"
@@ -1474,7 +1519,6 @@
     "upgradeNow": "Acheter de l'espace",
     "upgrade": "Acheter",
     "buyStorage": "Acheter de l'espace",
-    "buy": "Acheter",
     "cancel": "Annuler",
     "create": "Créer",
     "save": "Enregistrer",
@@ -1873,8 +1917,35 @@
         "current": "Actuel",
         "upgrade": "Améliorer",
         "downgrade": "Rétrograder",
-        "free": "Obtenez jusqu'à 10 Go gratuitement",
         "manageBilling": "Gérer la facturation",
+        "changeTerm": "Changer de période",
+        "changePlan": "Changer de forfait",
+        "expandStorage": "Ajouter du stockage",
+        "fromPerMonth": "À partir de {{price}}/mois",
+        "oneTimePayment": "{{price}} en paiement unique",
+        "loadError": "Impossible de charger les forfaits. Veuillez réessayer plus tard.",
+        "changePlanDialog": {
+          "title": "Passer à {{plan}}",
+          "expandWithFeatures": "Vous obtiendrez {{capacity}} de stockage en plus et les fonctionnalités de {{plan}}.",
+          "expandStorageOnly": "Vous obtiendrez {{capacity}} de stockage en plus. Les fonctionnalités de votre forfait restent les mêmes.",
+          "scheduledCancellation": "Une résiliation est programmée pour votre abonnement. Si vous changez de forfait, il restera actif.",
+          "commitment": "Ce forfait comporte un engagement de 12 mois. Après ses 30 premiers jours, vous ne pourrez ni le changer ni le résilier avant la fin des 12 mois, sauf en payant les frais de résiliation anticipée.",
+          "commitmentLocked": "Votre forfait comporte un engagement de 12 mois jusqu'au {{endDate}}, puis se renouvelle pour 12 mois. Pour changer de forfait, résiliez votre abonnement avant cette date et choisissez votre nouveau forfait à sa fin.",
+          "commitmentLockedWithFee": "Votre forfait comporte un engagement de 12 mois jusqu'au {{endDate}}, puis se renouvelle pour 12 mois. Pour changer de forfait, résiliez votre abonnement avant cette date et choisissez votre nouveau forfait à sa fin, ou mettez fin à l'engagement maintenant en payant {{fee}}.",
+          "commitmentEnding": "Votre abonnement prend fin le {{endDate}}, à la fin de son engagement de 12 mois. Vous pourrez alors choisir un nouveau forfait.",
+          "commitmentEndingWithFee": "Votre abonnement prend fin le {{endDate}}, à la fin de son engagement de 12 mois. Vous pourrez alors choisir un nouveau forfait, ou mettre fin à l'engagement maintenant en payant {{fee}}.",
+          "endCommitmentEarly": "Mettre fin à l'engagement",
+          "cancelSubscription": "Résilier l'abonnement",
+          "lifetime": "Si vous achetez le forfait à vie, votre abonnement sera résilié immédiatement et le temps restant ne sera pas remboursé.",
+          "storageExceeded": "Vous utilisez {{usage}}, plus que les {{capacity}} inclus dans ce forfait.",
+          "unavailable": "Nous n'avons pas pu charger les prix de ce forfait. Veuillez réessayer plus tard.",
+          "cancel": "Annuler",
+          "changePlan": "Changer de forfait",
+          "payToday": "Payer {{price}} aujourd'hui",
+          "continueToCheckout": "Continuer vers le paiement",
+          "success": "Votre forfait a été mis à jour",
+          "error": "Nous n'avons pas pu changer votre forfait. Veuillez réessayer plus tard."
+        },
         "freeForever": "Gratuit à vie",
         "billedAnnually": "/mois facturé annuellement",
         "month": "Mois",
@@ -1888,8 +1959,7 @@
         },
         "planFeaturesList": {
           "title": "Détails du Plan",
-          "comingSoon": "Bientôt disponible",
-          "1TB": {
+          "essential": {
             "title": "Essential (Essentiel)",
             "features": [
               "1To de stockage cloud chiffré",
@@ -1903,7 +1973,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2To de stockage cloud chiffré",
@@ -1921,10 +1991,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (Ultime)",
             "features": [
-              "5To de stockage cloud chiffré",
+              "3To de stockage cloud chiffré",
               "Essayez sans risque pendant 30 jours",
               "Chiffrement Post-Quantique",
               "Chiffrement Zéro-Connaissance",
@@ -1938,54 +2008,14 @@
               "VPN Chiffré",
               "Antivirus",
               "Nettoyeur",
-              "Meet (Réunion)"
-            ],
-            "comingSoonFeatures": ["Mail", "Photos"]
+              "Meet (Réunion)",
+              "Mail",
+              "Photos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} de stockage cloud chiffré", "VPN Chiffré"]
-          }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1 To de stockage cloud chiffré par utilisateur",
-              "Chiffrement post-quantique",
-              "Chiffrement à connaissance nulle",
-              "Authentification à deux facteurs",
-              "Sauvegarde de l'ordinateur",
-              "Partage de fichiers protégé par mot de passe",
-              "Inviter, partager et collaborer",
-              "Conformité RGPD",
-              "CLI et WebDAV",
-              "Gestion de l'organisation",
-              "VPN chiffré",
-              "Antivirus",
-              "Nettoyeur"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2 To de stockage cloud chiffré par utilisateur",
-              "Chiffrement post-quantique",
-              "Chiffrement à connaissance nulle",
-              "Authentification à deux facteurs",
-              "Historique des versions de fichiers",
-              "Sauvegarde de l'ordinateur",
-              "Partage de fichiers protégé par mot de passe",
-              "Inviter, partager et collaborer",
-              "Conformité RGPD",
-              "Prise en charge CLI, WebDAV, Rclone et NAS",
-              "Gestion de l'organisation",
-              "VPN chiffré",
-              "Antivirus",
-              "Nettoyeur",
-              "Meet",
-              "Mail"
-            ]
           }
         }
       },
@@ -2008,7 +2038,6 @@
   },
   "workspaces": {
     "workspaces": "Espaces de travail",
-    "workspace": "Espace de travail",
     "workspaceTypes": {
       "personal": "Espace de travail personnel",
       "business": "Espace de travail professionnel"

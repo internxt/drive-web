@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MonthKey, PhotoMonth } from '../types';
+import { getUniqueMonthKeysNewestFirst } from '../utils/monthKeys';
 
 export type PhotoFilters = ReturnType<typeof usePhotoFilters>;
 
@@ -12,18 +13,16 @@ export const usePhotoFilters = (months: PhotoMonth[]) => {
     [months, selectedDeviceUuid],
   );
 
-  const availableMonths = useMemo(() => {
-    const uniqueMonthKeys = new Set(monthsOfSelectedDevices.map((month) => month.key));
-    const monthsNewestFirst = [...uniqueMonthKeys].sort((month, otherMonth) => otherMonth.localeCompare(month));
+  const availableMonths = useMemo(
+    () => getUniqueMonthKeysNewestFirst(monthsOfSelectedDevices),
+    [monthsOfSelectedDevices],
+  );
 
-    return monthsNewestFirst;
-  }, [monthsOfSelectedDevices]);
-
-  const shownMonthKey = selectedMonth ?? availableMonths[0];
+  const shownMonth = selectedMonth && availableMonths.includes(selectedMonth) ? selectedMonth : null;
 
   const shownMonths = useMemo(
-    () => monthsOfSelectedDevices.filter((month) => month.key === shownMonthKey),
-    [monthsOfSelectedDevices, shownMonthKey],
+    () => (shownMonth ? monthsOfSelectedDevices.filter((month) => month.key === shownMonth) : monthsOfSelectedDevices),
+    [monthsOfSelectedDevices, shownMonth],
   );
 
   const selectDevice = (deviceUuid: string | null) => {
@@ -35,7 +34,7 @@ export const usePhotoFilters = (months: PhotoMonth[]) => {
     selectedDeviceUuid,
     selectDevice,
     availableMonths,
-    selectedMonth,
+    selectedMonth: shownMonth,
     selectMonth: setSelectedMonth,
     shownMonths,
   };

@@ -62,6 +62,7 @@ export const InfoCardComponent = ({
             <PlanCard
               onClick={() => onCancelSubscription(true)}
               isCurrentPlan={isCurrentFreePlan}
+              planName={priceSelected?.planName}
               capacity={bytesToString(priceSelected?.bytes ?? 0)}
               currency={translate('preferences.account.plans.freeForever')}
               price={''}
@@ -73,6 +74,7 @@ export const InfoCardComponent = ({
             <PlanCard
               onClick={() => handleOnPlanSelected(priceSelected)}
               isCurrentPlan={isCurrentPlan}
+              planName={priceSelected?.planName}
               capacity={bytesToString(priceSelected?.bytes ?? 0)}
               currency={currency}
               price={price}

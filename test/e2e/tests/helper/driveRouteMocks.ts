@@ -107,6 +107,7 @@ type RecordedRequests = {
   moves: MoveRequest[];
   createdFolders: CreateFolderRequest[];
   replacedFileUuids: string[];
+  rejectedMoves: MoveRequest[];
 };
 export type MockedDriveOptions = {
   files?: ExistingFile[];
@@ -114,6 +115,8 @@ export type MockedDriveOptions = {
   trashedFiles?: TrashedFile[];
   declaredSizes?: Record<string, number>;
   isVersioningEnabled?: boolean;
+  /** Moves of these files are answered with a server error and recorded in `rejectedMoves`. */
+  failingMoveUuids?: string[];
 };
 
 const buildThumbnail = (id: number, fileId: number, entry: ThumbnailEntryRequest) => ({
@@ -230,9 +233,9 @@ class InMemoryDrive {
   private createdFoldersCount = 0;
 
   constructor({ files = [], folders = [], trashedFiles = [], declaredSizes = {} }: MockedDriveOptions) {
-    this.files = [...files];
-    this.folders = [...folders];
-    this.trashedFiles = [...trashedFiles];
+    this.files = structuredClone(files);
+    this.folders = structuredClone(folders);
+    this.trashedFiles = structuredClone(trashedFiles);
     this.declaredSizes = declaredSizes;
   }
 
@@ -417,7 +420,7 @@ const fulfillExistenceCheck = (route: Route, request: Request, drive: InMemoryDr
 const mockFolderContentRoutes = async (page: Page, drive: InMemoryDrive) => {
   const folderContentUrl = `${BASE_API_URL}/folders/content/**`;
 
-  await page.route(folderContentUrl, (route, request) => {
+  await mockRouteForMethod(page, folderContentUrl, HTTP_METHOD.get, (route, request) => {
     const url = request.url();
     const folderUuid = firstCapture(FOLDER_CONTENT_UUID_PATTERN, url);
     const isFilesListing = url.includes(FILES_LISTING_PATH);
@@ -481,27 +484,21 @@ const mockCreateFolderRoute = (page: Page, drive: InMemoryDrive, requests: Recor
     return route.fulfill({ json: drive.createFolder(createFolderRequest) });
   });
 
-const mockMoveFileRoute = (page: Page, drive: InMemoryDrive, requests: RecordedRequests) =>
+const mockMoveFileRoute = (page: Page, drive: InMemoryDrive, requests: RecordedRequests, failingMoveUuids: string[]) =>
   mockRouteForMethod(page, `${BASE_API_URL}/files/*`, HTTP_METHOD.patch, (route, request) => {
     const uuid = request.url().split('/').pop() ?? '';
     const { destinationFolder, name } = request.postDataJSON() as Omit<MoveRequest, 'uuid'>;
     const moveRequest: MoveRequest = name ? { uuid, destinationFolder, name } : { uuid, destinationFolder };
+
+    if (failingMoveUuids.includes(uuid)) {
+      requests.rejectedMoves.push(moveRequest);
+      return route.fulfill({ status: HTTP_INTERNAL_SERVER_ERROR, json: { message: 'Internal Server Error' } });
+    }
+
     drive.moveFile(moveRequest);
     requests.moves.push(moveRequest);
     return route.fulfill({ json: {} });
   });
-
-export const failMovesOf = async (page: Page, file: ExistingFile | TrashedFile): Promise<MoveRequest[]> => {
-  const rejectedMoves: MoveRequest[] = [];
-
-  await mockRouteForMethod(page, `${BASE_API_URL}/files/${file.uuid}`, HTTP_METHOD.patch, (route, request) => {
-    const { destinationFolder, name } = request.postDataJSON() as Omit<MoveRequest, 'uuid'>;
-    rejectedMoves.push({ uuid: file.uuid, destinationFolder, name });
-    return route.fulfill({ status: HTTP_INTERNAL_SERVER_ERROR, json: { message: 'Internal Server Error' } });
-  });
-
-  return rejectedMoves;
-};
 
 const mockReplaceFileRoute = (page: Page, requests: RecordedRequests) =>
   mockRouteForMethod(page, `${BASE_API_URL}/files/*`, HTTP_METHOD.put, (route, request) => {
@@ -570,6 +567,7 @@ export const mockDriveRoutes = async (page: Page, options: MockedDriveOptions = 
     moves: [],
     createdFolders: [],
     replacedFileUuids: [],
+    rejectedMoves: [],
   };
 
   await mockAppBootstrapCalls(page, options.isVersioningEnabled ?? false);
@@ -579,7 +577,7 @@ export const mockDriveRoutes = async (page: Page, options: MockedDriveOptions = 
   await mockFolderNavigationRoutes(page, drive);
   await mockFileEntryRoutes(page, drive, requests);
   await mockCreateFolderRoute(page, drive, requests);
-  await mockMoveFileRoute(page, drive, requests);
+  await mockMoveFileRoute(page, drive, requests, options.failingMoveUuids ?? []);
   await mockReplaceFileRoute(page, requests);
   await mockTrashRoute(page, drive, requests);
   await mockTrashListingRoute(page, drive);

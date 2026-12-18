@@ -3,16 +3,20 @@ import { Checkout } from '@internxt/sdk/dist/payments';
 import axios from 'axios';
 import { SdkFactory } from 'app/core/factory/sdk';
 import {
+  AvailableProduct,
   CreateCustomerPayload,
   CreateCustomerWithoutAccountPayload,
   CreatedCustomer,
   CreatePaymentIntentPayload,
   CreateSubscriptionPayload,
+  GetAvailableProductsPayload,
   GetPriceByIdPayload,
+  GetProductPricesPayload,
   PaymentIntent,
   PriceWithTax,
+  ProductPriceWithTaxes,
 } from '@internxt/sdk/dist/payments/types';
-import { StripeElementsOptionsMode } from '@stripe/stripe-js';
+import { StripeElementLocale, StripeElementsOptionsMode } from '@stripe/stripe-js';
 import envService from 'services/env.service';
 import errorService from 'services/error.service';
 import { bytesToString } from 'app/drive/services/size.service';
@@ -134,6 +138,16 @@ const getPriceById = async ({
   });
 };
 
+const getAvailableProducts = async (payload: GetAvailableProductsPayload): Promise<AvailableProduct[]> => {
+  const checkoutClient = await SdkFactory.getNewApiInstance().createCheckoutClient();
+  return checkoutClient.getAvailableProducts(payload);
+};
+
+const getProductPrices = async (payload: GetProductPricesPayload): Promise<ProductPriceWithTaxes[]> => {
+  const checkoutClient = await SdkFactory.getNewApiInstance().createCheckoutClient();
+  return checkoutClient.getProductPrices(payload);
+};
+
 export interface CheckoutClientOptions {
   withoutSession?: boolean;
 }
@@ -214,6 +228,7 @@ const loadStripeElements = async (
     placeholderTextColor: string;
   },
   plan: PriceWithTax,
+  locale: StripeElementLocale = 'auto',
 ): Promise<StripeElementsOptionsMode> => {
   const {
     stripeTheme,
@@ -226,6 +241,7 @@ const loadStripeElements = async (
   } = theme;
 
   return {
+    locale,
     appearance: {
       labels: 'above',
       variables: {
@@ -313,6 +329,8 @@ const checkoutService = {
   createCustomerWithoutAccount,
   createPaymentIntent,
   getPriceById,
+  getAvailableProducts,
+  getProductPrices,
   createSubscription,
   loadStripeElements,
   checkoutSetupIntent,

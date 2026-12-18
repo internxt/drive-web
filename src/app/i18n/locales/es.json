@@ -211,6 +211,7 @@
         "password": "Tu contraseña"
       },
       "emailMustNotBeEmpty": "El correo electrónico no debe estar vacío",
+      "passwordMustNotBeEmpty": "La contraseña no debe estar vacía",
       "authError": {
         "invalidCredentials": "El correo electrónico o la contraseña no son correctos. Inténtalo de nuevo.",
         "twoFactorEnabled": "Esta cuenta usa verificación en dos pasos. Inicia sesión desde la página de inicio de sesión y vuelve para completar tu compra.",
@@ -221,6 +222,24 @@
         "serverError": "No hemos podido completar este paso. Inténtalo de nuevo en unos minutos o contacta con soporte si el problema continúa.",
         "unknown": "No hemos podido verificar tus datos. Comprueba tu correo electrónico y tu contraseña e inténtalo de nuevo."
       }
+    },
+    "billingTermSelector": {
+      "title": "Elige el periodo de facturación",
+      "monthly": "Mensual",
+      "monthlyDescription": "Se factura cada mes",
+      "monthlyCommitmentDescription": "Se factura cada mes, permanencia de 12 meses",
+      "years_one": "{{count}} año",
+      "years_many": "{{count}} años",
+      "years_other": "{{count}} años",
+      "yearsDescription_one": "Se factura cada año",
+      "yearsDescription_many": "Se factura cada {{count}} años",
+      "yearsDescription_other": "Se factura cada {{count}} años",
+      "lifetime": "De por vida",
+      "lifetimeDescription": "Pago único",
+      "perMonth": "{{price}}/mes",
+      "currentPlan": "Plan actual",
+      "lifetimeBlocked": "Los planes de pago único estarán disponibles cuando puedas cancelar tu suscripción: al terminar la permanencia de 12 meses o tras pagar la cancelación anticipada.",
+      "lifetimeReplaced": "Tu plan lifetime se sustituirá por esta suscripción y perderás el almacenamiento que has acumulado. Si más adelante cancelas la suscripción, volverás al plan gratuito."
     },
     "productCard": {
       "renewalTitle": {
@@ -319,11 +338,9 @@
     "form": {
       "emailLabel": "Tu dirección de correo electrónico",
       "emailPlaceholder": "tu@email.com",
-      "createPasswordLabel": "Crea una contraseña",
       "passwordLabel": "Tu contraseña",
       "passwordPlaceholder": "Contraseña",
       "togglePasswordVisibility": "Mostrar u ocultar la contraseña",
-      "incompleteDetails": "Introduce tu correo electrónico y tu contraseña para continuar.",
       "encryptedTitle": "Tus archivos están cifrados y son privados.",
       "encryptedDescription": "Internxt no puede acceder a tu contenido."
     },
@@ -481,13 +498,42 @@
         "description": "Comprueba tu conexión e inténtalo de nuevo",
         "retry": "Reintentar"
       },
+      "locked": {
+        "title": "Fotos no está incluido en tu plan",
+        "description": "Mejora tu plan para ver las fotos de las que has hecho copia desde tu móvil",
+        "upgrade": "Mejorar plan"
+      },
       "filters": {
         "allDevices": "Todos los dispositivos",
         "allDates": "Todas las fechas"
       },
       "timeline": {
         "today": "Hoy",
-        "yesterday": "Ayer"
+        "yesterday": "Ayer",
+        "monthError": "No se han podido cargar algunas fotos de {{month}}"
+      },
+      "badges": {
+        "livePhoto": "Live Photo",
+        "burst": "Ráfaga",
+        "video": "Vídeo"
+      },
+      "selection": {
+        "title": "Fotos seleccionadas",
+        "clear": "Quitar selección"
+      },
+      "devices": {
+        "manage": "Gestionar dispositivos",
+        "title": "Tus dispositivos",
+        "close": "Cerrar",
+        "delete": "Eliminar",
+        "deleted": "Dispositivo eliminado",
+        "notFound": "Este dispositivo ya se había eliminado",
+        "deleteError": "No se ha podido eliminar el dispositivo. Inténtalo de nuevo.",
+        "deleteDialog": {
+          "title": "¿Eliminar las fotos de {{name}}?",
+          "description": "Todas las fotos y vídeos de este dispositivo se eliminarán de forma permanente. No se puede deshacer.",
+          "confirm": "Eliminar para siempre"
+        }
       }
     },
     "favorites": {
@@ -597,7 +643,9 @@
               "titleCurrent": "Actual",
               "titleNew": "Nuevo",
               "year": "año",
+              "years": "{{count}} años",
               "month": "mes",
+              "commitment": "compromiso de 12 meses",
               "free": "Gratis"
             },
             "options": {
@@ -1150,9 +1198,6 @@
     "fetchingFolderContent": "Error al obtener la carpeta",
     "togglingFavorite": "Hubo un error al actualizar favoritos",
     "togglingSomeFavorites": "Algunos favoritos no se pudieron actualizar",
-    "uploadingFolder": "Error al subir la carpeta",
-    "uploadingFile": "Error al subir el archivo: {{reason}}",
-    "uploadingItems": "No se ha podido subir alguno de los elementos",
     "downloadingFile": "Error descargando archivo: {{message}}",
     "downloadingFolder": "Error descargando carpeta: {{message}}",
     "movingItemInsideItself": "No se puede mover una carpeta dentro de sí misma",
@@ -1391,10 +1436,10 @@
       "errors": {}
     },
     "subtitles": {
-      "upload-failed": "Error al subir"
+      "upload-failed": "Error al subir",
+      "folder-removal-failed": "No se pudo eliminar la carpeta subida"
     },
     "generalErrorMessages": {
-      "retryUploadFailed": "Algo salió mal al reintentar la subida. Intenta subirlo de nuevo",
       "retryDownloadFailed": "Algo salió mal al reintentar la descarga. Intenta la descarga de nuevo",
       "openUploadedFileFailed": "Algo salió mal al intentar abrir el archivo",
       "openUploadedFolderFailed": "Algo salió mal al intentar navegar hasta la carpeta"
@@ -1474,7 +1519,6 @@
     "upgradeNow": "Comprar espacio",
     "upgrade": "Ampliar",
     "buyStorage": "Comprar espacio",
-    "buy": "Comprar",
     "cancel": "Cancelar",
     "create": "Crear",
     "save": "Guardar",
@@ -1873,8 +1917,35 @@
         "current": "Actual",
         "upgrade": "Incrementar",
         "downgrade": "Degradar",
-        "free": "Obtenga hasta 10 GB gratis",
         "manageBilling": "Gestionar facturación",
+        "changeTerm": "Cambiar periodo",
+        "changePlan": "Cambiar plan",
+        "expandStorage": "Ampliar almacenamiento",
+        "fromPerMonth": "Desde {{price}}/mes",
+        "oneTimePayment": "{{price}} pago único",
+        "loadError": "No se han podido cargar los planes. Inténtalo de nuevo más tarde.",
+        "changePlanDialog": {
+          "title": "Cambiar a {{plan}}",
+          "expandWithFeatures": "Obtendrás {{capacity}} más de almacenamiento y las funciones de {{plan}}.",
+          "expandStorageOnly": "Obtendrás {{capacity}} más de almacenamiento. Las funciones de tu plan no cambian.",
+          "scheduledCancellation": "Tu suscripción tiene una cancelación programada. Si cambias de plan, seguirá activa.",
+          "commitment": "Este plan tiene un compromiso de 12 meses. Pasados sus primeros 30 días, no podrás cambiarlo ni cancelarlo hasta que terminen los 12 meses, salvo que pagues la penalización por cancelación anticipada.",
+          "commitmentLocked": "Tu plan tiene un compromiso de 12 meses hasta el {{endDate}} y después se renueva otros 12 meses. Para cambiar de plan, cancela tu suscripción antes de esa fecha y elige tu nuevo plan cuando termine.",
+          "commitmentLockedWithFee": "Tu plan tiene un compromiso de 12 meses hasta el {{endDate}} y después se renueva otros 12 meses. Para cambiar de plan, cancela tu suscripción antes de esa fecha y elige tu nuevo plan cuando termine, o termina el compromiso ahora pagando {{fee}}.",
+          "commitmentEnding": "Tu suscripción termina el {{endDate}}, cuando acaba su compromiso de 12 meses. Entonces podrás elegir un nuevo plan.",
+          "commitmentEndingWithFee": "Tu suscripción termina el {{endDate}}, cuando acaba su compromiso de 12 meses. Entonces podrás elegir un nuevo plan, o terminar el compromiso ahora pagando {{fee}}.",
+          "endCommitmentEarly": "Terminar el compromiso antes",
+          "cancelSubscription": "Cancelar suscripción",
+          "lifetime": "Si compras el plan de por vida, tu suscripción se cancelará en el momento y el tiempo que te quede no se reembolsará.",
+          "storageExceeded": "Estás usando {{usage}}, más de los {{capacity}} que incluye este plan.",
+          "unavailable": "No hemos podido cargar los precios de este plan. Inténtalo de nuevo más tarde.",
+          "cancel": "Cancelar",
+          "changePlan": "Cambiar de plan",
+          "payToday": "Pagar {{price}} hoy",
+          "continueToCheckout": "Continuar al pago",
+          "success": "Tu plan se ha actualizado",
+          "error": "No hemos podido cambiar tu plan. Inténtalo de nuevo más tarde."
+        },
         "freeForever": "Gratis para siempre",
         "month": "Mes",
         "billedAnnually": "/mes facturado anualmente",
@@ -1888,8 +1959,7 @@
         },
         "planFeaturesList": {
           "title": "Detalles del plan",
-          "comingSoon": "Muy pronto",
-          "1TB": {
+          "essential": {
             "title": "Esencial",
             "features": [
               "1TB de almacenamiento en la nube cifrado",
@@ -1903,7 +1973,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB de almacenamiento en la nube cifrado",
@@ -1921,10 +1991,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate",
             "features": [
-              "5TB de almacenamiento en la nube cifrado",
+              "3TB de almacenamiento en la nube cifrado",
               "Pruébalo sin riesgo durante 30 días",
               "Criptografía postcuántica",
               "Cifrado de conocimiento cero",
@@ -1938,54 +2008,14 @@
               "VPN Cifrada",
               "Antivirus",
               "Cleaner",
-              "Meet"
-            ],
-            "comingSoonFeatures": ["Mail", "Fotos"]
+              "Meet",
+              "Mail",
+              "Fotos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} de almacenamiento en la nube cifrado", "VPN cifrada"]
-          }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Estándar",
-            "features": [
-              "1TB de almacenamiento en la nube cifrado por usuario",
-              "Cifrado poscuántico",
-              "Cifrado de conocimiento cero",
-              "Autenticación de dos factores",
-              "Copia de seguridad del ordenador",
-              "Intercambio de archivos protegido por contraseña",
-              "Invitar, compartir y colaborar",
-              "Cumplimiento del RGPD",
-              "CLI y WebDAV",
-              "Gestión de la organización",
-              "VPN cifrada",
-              "Antivirus",
-              "Limpiador"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2TB de almacenamiento en la nube cifrado por usuario",
-              "Cifrado poscuántico",
-              "Cifrado de conocimiento cero",
-              "Autenticación de dos factores",
-              "Versionado de archivos",
-              "Copia de seguridad del ordenador",
-              "Intercambio de archivos protegido por contraseña",
-              "Invitar, compartir y colaborar",
-              "Cumplimiento del RGPD",
-              "Soporte para CLI, WebDAV, Rclone y NAS",
-              "Gestión de la organización",
-              "VPN cifrada",
-              "Antivirus",
-              "Limpiador",
-              "Meet",
-              "Correo"
-            ]
           }
         }
       },
@@ -2008,7 +2038,6 @@
   },
   "workspaces": {
     "workspaces": "Espacios de trabajo",
-    "workspace": "Espacio de trabajo",
     "workspaceTypes": {
       "personal": "Espacio de trabajo personal",
       "business": "Espacio de trabajo empresarial"

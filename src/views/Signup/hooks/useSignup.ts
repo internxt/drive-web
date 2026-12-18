@@ -12,6 +12,7 @@ type RegisterPreCreatedUser = (
   password: string,
   invitationId: string,
   captcha: string,
+  invitationEmailToken?: string,
 ) => Promise<{
   xUser: UserSettings;
   xToken: string;
@@ -42,7 +43,13 @@ export function useSignUp(referrer?: string): {
     };
   };
 
-  const doRegisterPreCreatedUser = async (email: string, password: string, invitationId: string, captcha: string) => {
+  const doRegisterPreCreatedUser = async (
+    email: string,
+    password: string,
+    invitationId: string,
+    captcha: string,
+    invitationEmailToken?: string,
+  ) => {
     const captchaToken = await generateCaptchaToken();
     const authClient = SdkFactory.getNewApiInstance().createAuthClient({
       captchaToken,
@@ -50,7 +57,11 @@ export function useSignUp(referrer?: string): {
 
     const registerDetails = await generateRegisterDetails(email, password, captcha);
 
-    const data = await authClient.registerPreCreatedUser({ ...registerDetails, invitationId });
+    const data = await authClient.registerPreCreatedUser({
+      ...registerDetails,
+      invitationId,
+      token: invitationEmailToken,
+    });
     const { token, newToken, user } = data;
 
     user.mnemonic = decryptTextWithKey(user.mnemonic, password);

@@ -1,3 +1,5 @@
+import envService from 'services/env.service';
+
 export const GCLID_COOKIE_LIFESPAN_DAYS = 90;
 export const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -39,3 +41,25 @@ export const STATUS_CODE_ERROR = {
   TOO_MANY_REQUESTS: 429,
   INTERNAL_SERVER_ERROR: 500,
 };
+
+export const HIDDEN_COUPON_CODES = [
+  'SPECIAL',
+  'ANTIV',
+  'SAVE',
+  'OFFER',
+  'CIPIAIDISCOUNT',
+  'THEFELLASADSOFFER',
+  'GOTZHAOFFER',
+  'TFA',
+  'REOFFER',
+  'WEWE',
+  'AMIOFFER',
+  'VIPOFFER',
+  'VAOFFER',
+  'VEOFFER',
+  'AFFIOFFER',
+  'MAXOFFER',
+  'IDSOFFER',
+];
+
+export const PRODUCT_CATALOG_ENABLED = envService.isPreview();

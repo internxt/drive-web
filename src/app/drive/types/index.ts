@@ -50,7 +50,6 @@ export interface DriveFileData {
   folderId: number;
   folder_id: number;
   folderUuid: string;
-  id: number;
   name: string;
   plain_name: string | null;
   plainName?: string | null;
@@ -66,11 +65,11 @@ export interface DriveFileData {
   user?: UserResumeData;
   expiresAt?: string;
   isFavorite?: boolean;
+  modificationTime?: string;
 }
 
 interface Thumbnail {
   id: number;
-  file_id: number;
   type: string;
   max_width: number;
   max_height: number;

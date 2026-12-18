@@ -24,6 +24,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
+          cache: 'npm'
       - run: echo REACT_APP_NODE_ENV=staging >> ./.env
       - run: echo REACT_APP_CRYPTO_SECRET=${{ secrets.REACT_APP_CRYPTO_SECRET }} >> ./.env
       - run: echo REACT_APP_STRIPE_PK=${{ secrets.REACT_APP_STRIPE_PK }} >> ./.env
@@ -48,10 +49,16 @@ jobs:
         run: npm ci
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps chromium firefox
 
-      - name: Start dev server
-        run: npm run dev -- --host & npx wait-on http://localhost:3000
+      # A bundled build loads in a fraction of the dev server's time, which matters with several workers.
+      - name: Build app
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Start preview server
+        run: npm start -- --host & npx wait-on http://localhost:3000
 
       - name: Run Playwright tests
         run: npx playwright test

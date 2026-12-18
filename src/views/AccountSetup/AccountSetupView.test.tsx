@@ -37,8 +37,7 @@ vi.mock('app/store/slices/plan', () => ({ planThunks: { initializeThunk: vi.fn()
 vi.mock('app/store/slices/workspaces/workspacesStore', () => ({
   workspaceThunks: { fetchWorkspaces: vi.fn(), checkAndSetLocalWorkspace: vi.fn() },
 }));
-vi.mock('app/analytics/impact.service', () => ({ trackSignUp: vi.fn() }));
-vi.mock('app/analytics/meta.service', () => ({ trackLead: vi.fn() }));
+vi.mock('@internxt/analytics', () => ({ trackSignUp: vi.fn(), trackLead: vi.fn() }));
 
 const SETUP_TOKEN = 'setup-token-from-email';
 const STRONG_PASSWORD = 'Correct-Horse-Battery-9!';
@@ -78,7 +77,6 @@ const submitPassword = async (password = STRONG_PASSWORD) => {
 
 describe('Account setup from the email link', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     globalThis.Buffer = Buffer;
     globalThis.grecaptcha = { ready: (callback: () => void) => callback(), execute: async () => 'captcha' } as never;
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => (key === 'secret' ? 'crypto-secret' : 'value'));

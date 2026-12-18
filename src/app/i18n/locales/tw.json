@@ -232,6 +232,7 @@
         "password": "您的密碼"
       },
       "emailMustNotBeEmpty": "電子郵件不能為空",
+      "passwordMustNotBeEmpty": "密碼不能為空",
       "authError": {
         "invalidCredentials": "電子郵件或密碼不正確，請再試一次。",
         "twoFactorEnabled": "此帳戶已啟用雙重驗證。請先前往登入頁面登入，再回到這裡完成購買。",
@@ -242,6 +243,22 @@
         "serverError": "我們無法完成此步驟。請於幾分鐘後再試，若問題持續發生請聯絡客服。",
         "unknown": "我們無法驗證您的資料。請確認您的電子郵件和密碼，然後再試一次。"
       }
+    },
+    "billingTermSelector": {
+      "title": "選擇計費週期",
+      "monthly": "月繳",
+      "monthlyDescription": "每月計費",
+      "monthlyCommitmentDescription": "每月計費，綁約 12 個月",
+      "years_one": "{{count}} 年",
+      "years_other": "{{count}} 年",
+      "yearsDescription_one": "每年計費",
+      "yearsDescription_other": "每 {{count}} 年計費",
+      "lifetime": "終身",
+      "lifetimeDescription": "一次性付款",
+      "perMonth": "每月 {{price}}",
+      "currentPlan": "目前方案",
+      "lifetimeBlocked": "當您可以取消訂閱時（12 個月綁約期結束或支付提前解約費後），即可購買終身方案。",
+      "lifetimeReplaced": "您的終身方案將被此訂閱取代，您將失去已累積的儲存空間。如果您之後取消訂閱，將恢復為免費方案。"
     },
     "productCard": {
       "renewalTitle": {
@@ -340,11 +357,9 @@
     "form": {
       "emailLabel": "您的電子郵件地址",
       "emailPlaceholder": "name@email.com",
-      "createPasswordLabel": "建立密碼",
       "passwordLabel": "您的密碼",
       "passwordPlaceholder": "密碼",
       "togglePasswordVisibility": "顯示或隱藏密碼",
-      "incompleteDetails": "請輸入您的電子郵件地址和密碼以繼續。",
       "encryptedTitle": "您的檔案已加密且完全私密。",
       "encryptedDescription": "Internxt 無法存取您的內容。"
     },
@@ -502,13 +517,42 @@
         "description": "請檢查網路連線後再試一次",
         "retry": "重試"
       },
+      "locked": {
+        "title": "您的方案不包含相片功能",
+        "description": "升級方案即可查看從手機備份的相片",
+        "upgrade": "升級"
+      },
       "filters": {
         "allDevices": "所有裝置",
         "allDates": "所有日期"
       },
       "timeline": {
         "today": "今天",
-        "yesterday": "昨天"
+        "yesterday": "昨天",
+        "monthError": "無法載入 {{month}} 的部分照片"
+      },
+      "badges": {
+        "livePhoto": "原況照片",
+        "burst": "連拍",
+        "video": "影片"
+      },
+      "selection": {
+        "title": "已選照片",
+        "clear": "清除選取"
+      },
+      "devices": {
+        "manage": "管理裝置",
+        "title": "你的裝置",
+        "close": "關閉",
+        "delete": "刪除",
+        "deleted": "裝置已刪除",
+        "notFound": "此裝置已被刪除",
+        "deleteError": "無法刪除裝置，請再試一次。",
+        "deleteDialog": {
+          "title": "要刪除 {{name}} 的照片嗎？",
+          "description": "從此裝置備份的所有照片和影片將被永久刪除，且無法復原。",
+          "confirm": "永久刪除"
+        }
       }
     },
     "favorites": {
@@ -618,7 +662,9 @@
               "titleCurrent": "當前",
               "titleNew": "新的",
               "year": "年",
+              "years": "{{count}}年",
               "month": "月",
+              "commitment": "12個月承諾期",
               "free": "免費"
             },
             "options": {
@@ -1171,9 +1217,6 @@
     "fetchingFolderContent": "獲取文件夾內容時出錯",
     "togglingFavorite": "更新我的最愛時發生錯誤",
     "togglingSomeFavorites": "部分我的最愛無法更新",
-    "uploadingFolder": "上傳文件夾時出錯",
-    "uploadingFile": "上傳文件時出錯：{{reason}}",
-    "uploadingItems": "部分元素無法上傳",
     "downloadingFile": "下載文件時出錯：{{message}}",
     "downloadingFolder": "下載文件夾時出錯：{{message}}",
     "movingItemInsideItself": "您不能將文件夾移動到其內部",
@@ -1411,10 +1454,10 @@
       "errors": {}
     },
     "subtitles": {
-      "upload-failed": "上傳失敗"
+      "upload-failed": "上傳失敗",
+      "folder-removal-failed": "無法移除已上傳的資料夾"
     },
     "generalErrorMessages": {
-      "retryUploadFailed": "重試上傳時出現問題。請重新上傳",
       "retryDownloadFailed": "重試下載時出現問題。請重新下載",
       "openUploadedFileFailed": "打開檔案時出現問題",
       "openUploadedFolderFailed": "打開資料夾時出現問題"
@@ -1497,7 +1540,6 @@
     "upgradeNow": "立即升級",
     "upgrade": "升級",
     "buyStorage": "立即升級",
-    "buy": "購買",
     "cancel": "取消",
     "create": "創建",
     "save": "保存",
@@ -1896,8 +1938,35 @@
         "current": "當前",
         "upgrade": "升級",
         "downgrade": "降級",
-        "free": "免費獲取最多 10GB",
         "manageBilling": "管理帳單",
+        "changeTerm": "變更計費週期",
+        "changePlan": "變更方案",
+        "expandStorage": "擴充儲存空間",
+        "fromPerMonth": "每月 {{price}} 起",
+        "oneTimePayment": "{{price}} 一次性付款",
+        "loadError": "無法載入方案，請稍後再試。",
+        "changePlanDialog": {
+          "title": "變更為 {{plan}}",
+          "expandWithFeatures": "您將額外獲得 {{capacity}} 儲存空間以及 {{plan}} 的功能。",
+          "expandStorageOnly": "您將額外獲得 {{capacity}} 儲存空間。您方案的功能保持不變。",
+          "scheduledCancellation": "您的訂閱已排定取消。變更方案後，訂閱將保持有效。",
+          "commitment": "此方案有 12 個月的承諾期。前 30 天過後，在 12 個月結束前您將無法變更或取消，除非支付提前取消費用。",
+          "commitmentLocked": "您的方案有 12 個月的承諾期，至 {{endDate}} 結束，之後將自動續訂 12 個月。如需變更方案，請在該日期前取消訂閱，並在訂閱結束後選擇新方案。",
+          "commitmentLockedWithFee": "您的方案有 12 個月的承諾期，至 {{endDate}} 結束，之後將自動續訂 12 個月。如需變更方案，請在該日期前取消訂閱，並在訂閱結束後選擇新方案，或現在支付 {{fee}} 提前結束承諾期。",
+          "commitmentEnding": "您的訂閱將於 {{endDate}} 結束，屆時 12 個月的承諾期期滿。之後您可以選擇新方案。",
+          "commitmentEndingWithFee": "您的訂閱將於 {{endDate}} 結束，屆時 12 個月的承諾期期滿。之後您可以選擇新方案，或現在支付 {{fee}} 提前結束承諾期。",
+          "endCommitmentEarly": "提前結束承諾期",
+          "cancelSubscription": "取消訂閱",
+          "lifetime": "如果您購買終身方案，您的訂閱將立即取消，剩餘時間不予退款。",
+          "storageExceeded": "您已使用 {{usage}}，超過此方案包含的 {{capacity}}。",
+          "unavailable": "無法載入此方案的價格。請稍後再試。",
+          "cancel": "取消",
+          "changePlan": "變更方案",
+          "payToday": "今天支付 {{price}}",
+          "continueToCheckout": "繼續結帳",
+          "success": "您的方案已更新",
+          "error": "無法變更您的方案。請稍後再試。"
+        },
         "freeForever": "永久免費",
         "billedAnnually": "/月 按年計費",
         "month": "月",
@@ -1911,8 +1980,7 @@
         },
         "planFeaturesList": {
           "title": "方案詳情",
-          "comingSoon": "即將推出",
-          "1TB": {
+          "essential": {
             "title": "Essential (基本版)",
             "features": [
               "1TB 加密雲端儲存空間",
@@ -1926,7 +1994,7 @@
               "防毒軟體"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium (進階版)",
             "features": [
               "2TB 加密雲端儲存空間",
@@ -1944,10 +2012,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (旗艦版)",
             "features": [
-              "5TB 加密雲端儲存空間",
+              "3TB 加密雲端儲存空間",
               "30 天無風險試用",
               "後量子密碼學",
               "零知識加密",
@@ -1961,54 +2029,14 @@
               "加密 VPN",
               "防毒軟體",
               "清理工具 (Cleaner)",
-              "會議 (Meet)"
-            ],
-            "comingSoonFeatures": ["郵件 (Mail)", "照片(Photos)"]
+              "會議 (Meet)",
+              "郵件 (Mail)",
+              "照片(Photos)"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} 加密雲端儲存空間", "加密 VPN"]
-          }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "標準版",
-            "features": [
-              "每個使用者 1TB 加密雲端儲存空間",
-              "後量子加密",
-              "零知識加密",
-              "雙重身份驗證",
-              "備份您的電腦",
-              "受密碼保護的檔案分享",
-              "邀請、分享與協作",
-              "符合 GDPR 標準",
-              "CLI 與 WebDAV",
-              "組織管理",
-              "加密 VPN",
-              "防毒",
-              "清理工具"
-            ]
-          },
-          "2TB": {
-            "title": "專業版",
-            "features": [
-              "每個使用者 2TB 加密雲端儲存空間",
-              "後量子加密",
-              "零知識加密",
-              "雙重身份驗證",
-              "檔案版本控制",
-              "備份您的電腦",
-              "受密碼保護的檔案分享",
-              "邀請、分享與協作",
-              "符合 GDPR 標準",
-              "支援 CLI、WebDAV、Rclone 和 NAS",
-              "組織管理",
-              "加密 VPN",
-              "防毒",
-              "清理工具",
-              "Meet",
-              "郵件"
-            ]
           }
         }
       },
@@ -2031,7 +2059,6 @@
   },
   "workspaces": {
     "workspaces": "工作區",
-    "workspace": "工作區",
     "workspaceTypes": {
       "personal": "個人工作區",
       "business": "商務工作區"

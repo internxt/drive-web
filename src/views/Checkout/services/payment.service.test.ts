@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, test } from 'vitest';
 import { loadStripe } from '@stripe/stripe-js/pure';
 import paymentService from './payment.service';
-import { SdkFactory } from '../../../app/core/factory/sdk';
 import { envService } from 'services';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
+import { mockSdkFactory } from 'testUtils/sdk.mock';
 
 vi.mock('@stripe/stripe-js/pure');
 vi.mock('axios');
@@ -35,14 +35,11 @@ describe('paymentService', () => {
 
   const mockStripe = {
     redirectToCheckout: vi.fn(),
-    confirmCardPayment: vi.fn(),
+    handleNextAction: vi.fn(),
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    vi.spyOn(SdkFactory, 'getNewApiInstance').mockReturnValue({
-      createPaymentsClient: vi.fn().mockResolvedValue(mockPaymentsClient),
-    } as any);
+    mockSdkFactory({ createPaymentsClient: mockPaymentsClient });
     vi.mocked(loadStripe).mockResolvedValue(mockStripe as any);
   });
 
@@ -81,6 +78,32 @@ describe('paymentService', () => {
   });
 
   describe('Update subscription with confirmation', () => {
+    test('When the bank confirms the payment but the card is then declined, then the reason is reported and the plan is not shown as changed', async () => {
+      mockPaymentsClient.updateSubscriptionPrice.mockResolvedValue({
+        userSubscription: { id: 'sub_123' },
+        request3DSecure: true,
+        clientSecret: 'cs_123',
+      });
+      mockStripe.handleNextAction.mockResolvedValue({
+        paymentIntent: {
+          status: 'requires_payment_method',
+          last_payment_error: { message: 'Your card was declined.' },
+        },
+      });
+      const onSuccessCallback = vi.fn();
+      const onErrorCallback = vi.fn();
+
+      await paymentService.updateSubscriptionWithConfirmation({
+        priceId: 'price_123',
+        userType: UserType.Individual,
+        onSuccess: onSuccessCallback,
+        onError: onErrorCallback,
+      });
+
+      expect(onSuccessCallback).not.toHaveBeenCalled();
+      expect(onErrorCallback).toHaveBeenCalledWith(new Error('Your card was declined.'));
+    });
+
     test('When the user updates the subscription with confirmation, the 3DS is requested and checked', async () => {
       const updateSubscriptionPricePayload = {
         userSubscription: { id: 'sub_123' },
@@ -89,7 +112,7 @@ describe('paymentService', () => {
       };
 
       mockPaymentsClient.updateSubscriptionPrice.mockResolvedValue(updateSubscriptionPricePayload);
-      mockStripe.confirmCardPayment.mockResolvedValue({ paymentIntent: { status: 'succeeded' } });
+      mockStripe.handleNextAction.mockResolvedValue({ paymentIntent: { status: 'succeeded' } });
       const onSuccessCallback = vi.fn();
 
       await paymentService.updateSubscriptionWithConfirmation({
@@ -105,7 +128,9 @@ describe('paymentService', () => {
         couponCode: 'DISCOUNT',
         userType: UserType.Individual,
       });
-      expect(mockStripe.confirmCardPayment).toHaveBeenCalledWith(updateSubscriptionPricePayload.clientSecret);
+      expect(mockStripe.handleNextAction).toHaveBeenCalledWith({
+        clientSecret: updateSubscriptionPricePayload.clientSecret,
+      });
       expect(onSuccessCallback).toHaveBeenCalled();
     });
 
@@ -118,7 +143,7 @@ describe('paymentService', () => {
       const mockedMessageError = 'Error updating price';
 
       mockPaymentsClient.updateSubscriptionPrice.mockResolvedValue(updateSubscriptionPricePayload);
-      mockStripe.confirmCardPayment.mockResolvedValue({ error: { message: mockedMessageError } });
+      mockStripe.handleNextAction.mockResolvedValue({ error: { message: mockedMessageError } });
       const onErrorCallback = vi.fn();
 
       await paymentService.updateSubscriptionWithConfirmation({
@@ -134,7 +159,9 @@ describe('paymentService', () => {
         couponCode: 'DISCOUNT',
         userType: UserType.Individual,
       });
-      expect(mockStripe.confirmCardPayment).toHaveBeenCalledWith(updateSubscriptionPricePayload.clientSecret);
+      expect(mockStripe.handleNextAction).toHaveBeenCalledWith({
+        clientSecret: updateSubscriptionPricePayload.clientSecret,
+      });
       expect(onErrorCallback).toHaveBeenCalledWith(new Error(mockedMessageError));
     });
   });

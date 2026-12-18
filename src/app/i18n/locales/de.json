@@ -211,6 +211,7 @@
         "password": "Ihr Passwort"
       },
       "emailMustNotBeEmpty": "Die E-Mail darf nicht leer sein",
+      "passwordMustNotBeEmpty": "Das Passwort darf nicht leer sein",
       "authError": {
         "invalidCredentials": "Die E-Mail-Adresse oder das Passwort ist falsch. Bitte versuche es erneut.",
         "twoFactorEnabled": "Dieses Konto verwendet die Zwei-Faktor-Authentifizierung. Melde dich auf der Anmeldeseite an und kehre zurück, um deinen Kauf abzuschließen.",
@@ -221,6 +222,22 @@
         "serverError": "Wir konnten diesen Schritt nicht abschließen. Bitte versuche es in einigen Minuten erneut oder wende dich an den Support, wenn das Problem weiterhin besteht.",
         "unknown": "Wir konnten deine Daten nicht überprüfen. Bitte überprüfe deine E-Mail-Adresse und dein Passwort und versuche es erneut."
       }
+    },
+    "billingTermSelector": {
+      "title": "Wähle deinen Abrechnungszeitraum",
+      "monthly": "Monatlich",
+      "monthlyDescription": "Monatliche Abrechnung",
+      "monthlyCommitmentDescription": "Monatliche Abrechnung, 12 Monate Mindestlaufzeit",
+      "years_one": "{{count}} Jahr",
+      "years_other": "{{count}} Jahre",
+      "yearsDescription_one": "Jährliche Abrechnung",
+      "yearsDescription_other": "Abrechnung alle {{count}} Jahre",
+      "lifetime": "Lebenslang",
+      "lifetimeDescription": "Einmalzahlung",
+      "perMonth": "{{price}}/Monat",
+      "currentPlan": "Aktueller Tarif",
+      "lifetimeBlocked": "Lebenslange Pläne sind verfügbar, sobald du dein Abo kündigen kannst: nach Ablauf der 12-monatigen Mindestlaufzeit oder nach Zahlung der Gebühr für die vorzeitige Kündigung.",
+      "lifetimeReplaced": "Dein Lifetime-Plan wird durch dieses Abonnement ersetzt und du verlierst den angesammelten Speicherplatz. Wenn du das Abonnement später kündigst, kehrst du zum kostenlosen Plan zurück."
     },
     "productCard": {
       "renewalTitle": {
@@ -319,11 +336,9 @@
     "form": {
       "emailLabel": "Ihre E-Mail-Adresse",
       "emailPlaceholder": "name@email.com",
-      "createPasswordLabel": "Passwort erstellen",
       "passwordLabel": "Ihr Passwort",
       "passwordPlaceholder": "Passwort",
       "togglePasswordVisibility": "Passwort anzeigen oder ausblenden",
-      "incompleteDetails": "Bitte geben Sie Ihre E-Mail-Adresse und Ihr Passwort ein, um fortzufahren.",
       "encryptedTitle": "Ihre Dateien sind verschlüsselt und privat.",
       "encryptedDescription": "Internxt kann nicht auf Ihre Inhalte zugreifen."
     },
@@ -481,13 +496,42 @@
         "description": "Überprüfe deine Verbindung und versuche es erneut",
         "retry": "Erneut versuchen"
       },
+      "locked": {
+        "title": "Fotos ist nicht in deinem Tarif enthalten",
+        "description": "Upgrade deinen Tarif, um die von deinem Handy gesicherten Fotos zu sehen",
+        "upgrade": "Upgrade"
+      },
       "filters": {
         "allDevices": "Alle Geräte",
         "allDates": "Alle Daten"
       },
       "timeline": {
         "today": "Heute",
-        "yesterday": "Gestern"
+        "yesterday": "Gestern",
+        "monthError": "Einige Fotos aus {{month}} konnten nicht geladen werden"
+      },
+      "badges": {
+        "livePhoto": "Live Photo",
+        "burst": "Serienaufnahme",
+        "video": "Video"
+      },
+      "selection": {
+        "title": "Ausgewählte Fotos",
+        "clear": "Auswahl aufheben"
+      },
+      "devices": {
+        "manage": "Geräte verwalten",
+        "title": "Deine Geräte",
+        "close": "Schließen",
+        "delete": "Löschen",
+        "deleted": "Gerät gelöscht",
+        "notFound": "Dieses Gerät wurde bereits gelöscht",
+        "deleteError": "Das Gerät konnte nicht gelöscht werden. Versuche es erneut.",
+        "deleteDialog": {
+          "title": "Fotos von {{name}} löschen?",
+          "description": "Alle von diesem Gerät gesicherten Fotos und Videos werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.",
+          "confirm": "Dauerhaft löschen"
+        }
       }
     },
     "favorites": {
@@ -597,7 +641,9 @@
               "titleCurrent": "Aktuell",
               "titleNew": "Neu",
               "year": "Jahr",
+              "years": "{{count}} Jahre",
               "month": "Monat",
+              "commitment": "12 Monate Mindestlaufzeit",
               "free": "Kostenlos"
             },
             "options": {
@@ -1150,9 +1196,6 @@
     "fetchingFolderContent": "Fehler beim Abrufen des Ordnerinhalts",
     "togglingFavorite": "Beim Aktualisieren der Favoriten ist ein Fehler aufgetreten",
     "togglingSomeFavorites": "Einige Favoriten konnten nicht aktualisiert werden",
-    "uploadingFolder": "Fehler beim Hochladen des Ordners",
-    "uploadingFile": "Fehler beim Hochladen der Datei: {{reason}}",
-    "uploadingItems": "Einige Elemente konnten nicht hochgeladen werden",
     "downloadingFile": "Fehler beim Herunterladen der Datei: {{message}}",
     "downloadingFolder": "Fehler beim Herunterladen des Ordners: {{message}}",
     "movingItemInsideItself": "Du kannst einen Ordner nicht in sich selbst verschieben",
@@ -1387,10 +1430,10 @@
       "errors": {}
     },
     "subtitles": {
-      "upload-failed": "Upload fehlgeschlagen"
+      "upload-failed": "Upload fehlgeschlagen",
+      "folder-removal-failed": "Der hochgeladene Ordner konnte nicht entfernt werden"
     },
     "generalErrorMessages": {
-      "retryUploadFailed": "Beim erneuten Hochladen ist etwas schiefgegangen. Versuche es erneut",
       "retryDownloadFailed": "Etwas ist schief gelaufen beim erneuten Versuch des Downloads. Versuche den Download erneut.",
       "openUploadedFileFailed": "Etwas ist schief gelaufen beim Versuch, die Datei zu öffnen",
       "openUploadedFolderFailed": "Etwas ist schief gelaufen beim Versuch, zum Ordner zu navigieren"
@@ -1470,7 +1513,6 @@
     "upgradeNow": "Upgrade jetzt",
     "upgrade": "Upgrade",
     "buyStorage": "Upgrade jetzt",
-    "buy": "Kaufen",
     "cancel": "Abbrechen",
     "create": "Erstelle",
     "save": "Sichern",
@@ -1869,8 +1911,35 @@
         "current": "Aktuell",
         "upgrade": "Upgrade",
         "downgrade": "Downgrade",
-        "free": "Erhalten Sie bis zu 10 GB kostenlos",
         "manageBilling": "Abrechnung verwalten",
+        "changeTerm": "Abrechnungszeitraum ändern",
+        "changePlan": "Plan ändern",
+        "expandStorage": "Speicher erweitern",
+        "fromPerMonth": "Ab {{price}}/Monat",
+        "oneTimePayment": "{{price}} Einmalzahlung",
+        "loadError": "Die Tarife konnten nicht geladen werden. Bitte versuche es später erneut.",
+        "changePlanDialog": {
+          "title": "Zu {{plan}} wechseln",
+          "expandWithFeatures": "Du erhältst {{capacity}} mehr Speicher und die Funktionen von {{plan}}.",
+          "expandStorageOnly": "Du erhältst {{capacity}} mehr Speicher. Die Funktionen deines Tarifs bleiben gleich.",
+          "scheduledCancellation": "Für dein Abonnement ist eine Kündigung geplant. Wenn du den Tarif wechselst, bleibt es aktiv.",
+          "commitment": "Dieser Tarif hat eine Mindestlaufzeit von 12 Monaten. Nach den ersten 30 Tagen kannst du ihn bis zum Ende der 12 Monate weder wechseln noch kündigen, außer du zahlst die Gebühr für die vorzeitige Kündigung.",
+          "commitmentLocked": "Dein Tarif hat eine Mindestlaufzeit von 12 Monaten bis zum {{endDate}} und verlängert sich danach um weitere 12 Monate. Um den Tarif zu wechseln, kündige dein Abonnement vor diesem Datum und wähle deinen neuen Tarif, sobald es endet.",
+          "commitmentLockedWithFee": "Dein Tarif hat eine Mindestlaufzeit von 12 Monaten bis zum {{endDate}} und verlängert sich danach um weitere 12 Monate. Um den Tarif zu wechseln, kündige dein Abonnement vor diesem Datum und wähle deinen neuen Tarif, sobald es endet, oder beende die Mindestlaufzeit jetzt gegen {{fee}}.",
+          "commitmentEnding": "Dein Abonnement endet am {{endDate}}, wenn die 12-monatige Mindestlaufzeit abläuft. Dann kannst du einen neuen Tarif wählen.",
+          "commitmentEndingWithFee": "Dein Abonnement endet am {{endDate}}, wenn die 12-monatige Mindestlaufzeit abläuft. Dann kannst du einen neuen Tarif wählen, oder du beendest die Mindestlaufzeit jetzt gegen {{fee}}.",
+          "endCommitmentEarly": "Mindestlaufzeit vorzeitig beenden",
+          "cancelSubscription": "Abonnement kündigen",
+          "lifetime": "Wenn du den Lifetime-Tarif kaufst, wird dein Abonnement sofort gekündigt und die verbleibende Zeit wird nicht erstattet.",
+          "storageExceeded": "Du nutzt {{usage}}, mehr als die {{capacity}}, die dieser Tarif enthält.",
+          "unavailable": "Wir konnten die Preise dieses Tarifs nicht laden. Bitte versuche es später erneut.",
+          "cancel": "Abbrechen",
+          "changePlan": "Tarif wechseln",
+          "payToday": "Heute {{price}} bezahlen",
+          "continueToCheckout": "Weiter zur Kasse",
+          "success": "Dein Tarif wurde aktualisiert",
+          "error": "Wir konnten deinen Tarif nicht wechseln. Bitte versuche es später erneut."
+        },
         "freeForever": "Für immer kostenlos",
         "billedAnnually": "/Monat jährlich abgerechnet",
         "month": "Monat",
@@ -1884,8 +1953,7 @@
         },
         "planFeaturesList": {
           "title": "Plandetails",
-          "comingSoon": "Demnächst verfügbar",
-          "1TB": {
+          "essential": {
             "title": "Essential (Basis)",
             "features": [
               "1TB verschlüsselter Cloud-Speicher",
@@ -1899,7 +1967,7 @@
               "Antivirus"
             ]
           },
-          "2TB": {
+          "premium": {
             "title": "Premium",
             "features": [
               "2TB verschlüsselter Cloud-Speicher",
@@ -1917,10 +1985,10 @@
               "Meet"
             ]
           },
-          "5TB": {
+          "ultimate": {
             "title": "Ultimate (Ultimativ)",
             "features": [
-              "5TB verschlüsselter Cloud-Speicher",
+              "3TB verschlüsselter Cloud-Speicher",
               "30 Tage risikofrei testen",
               "Post-Quanten-Verschlüsselung",
               "Zero-Knowledge-Verschlüsselung",
@@ -1934,54 +2002,14 @@
               "Verschlüsseltes VPN",
               "Antivirus",
               "Cleaner (Bereinigungstool)",
-              "Meet (Videokonferenz)"
-            ],
-            "comingSoonFeatures": ["Mail", "Fotos"]
+              "Meet (Videokonferenz)",
+              "Mail",
+              "Fotos"
+            ]
           },
           "default": {
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} verschlüsselter Cloud-Speicher", "Verschlüsseltes VPN"]
-          }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "Standard",
-            "features": [
-              "1 TB verschlüsselter Cloud-Speicherplatz pro Benutzer",
-              "Post-Quanten-Verschlüsselung",
-              "Zero-Knowledge-Verschlüsselung",
-              "Zwei-Faktor-Authentifizierung",
-              "Computer-Backup",
-              "Passwortgeschützte Dateifreigabe",
-              "Einladen, teilen & zusammenarbeiten",
-              "DSGVO-Konformität",
-              "CLI & WebDAV",
-              "Organisationsverwaltung",
-              "Verschlüsseltes VPN",
-              "Antivirus",
-              "Cleaner"
-            ]
-          },
-          "2TB": {
-            "title": "Pro",
-            "features": [
-              "2 TB verschlüsselter Cloud-Speicherplatz pro Benutzer",
-              "Post-Quanten-Verschlüsselung",
-              "Zero-Knowledge-Verschlüsselung",
-              "Zwei-Faktor-Authentifizierung",
-              "Dateiversionierung",
-              "Computer-Backup",
-              "Passwortgeschützte Dateifreigabe",
-              "Einladen, teilen & zusammenarbeiten",
-              "DSGVO-Konformität",
-              "Unterstützung für CLI, WebDAV, Rclone & NAS",
-              "Organisationsverwaltung",
-              "Verschlüsseltes VPN",
-              "Antivirus",
-              "Cleaner",
-              "Meet",
-              "Mail"
-            ]
           }
         }
       },
@@ -2004,7 +2032,6 @@
   },
   "workspaces": {
     "workspaces": "Arbeitsbereiche",
-    "workspace": "Arbeitsbereich",
     "workspaceTypes": {
       "personal": "Persönlicher Arbeitsbereich",
       "business": "Geschäftsarbeitsbereich"

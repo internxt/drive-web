@@ -1,13 +1,13 @@
 import { AxiosResponseError } from '@internxt/sdk/dist/shared/types/errors';
 import { CreateCustomerWithoutAccountPayload } from '@internxt/sdk/dist/payments/types';
 import { act, renderHook } from '@testing-library/react';
-import { SdkFactory } from 'app/core/factory/sdk';
 import { LocalStorageItem } from 'app/core/types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import localStorageService from 'services/local-storage.service';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { AuthMethodTypes } from '../types';
 import { usePasswordlessCheckout } from './usePasswordlessCheckout';
+import { mockSdkFactory } from 'testUtils/sdk.mock';
 
 vi.mock('app/i18n/provider/TranslationProvider', () => ({
   useTranslationContext: () => ({ translate: (key: string) => key }),
@@ -27,17 +27,13 @@ const responseError = (status: number, data: Record<string, unknown> = {}) =>
 
 const renderPasswordlessCheckout = ({
   authMethod = 'signUp' as AuthMethodTypes,
-  isUrgentCheckout = false,
   onEmailAlreadyHasAccount = vi.fn(),
-} = {}) => renderHook(() => usePasswordlessCheckout({ authMethod, isUrgentCheckout, onEmailAlreadyHasAccount }));
+} = {}) => renderHook(() => usePasswordlessCheckout({ authMethod, onEmailAlreadyHasAccount }));
 
 describe('Paying without creating a password first', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     localStorage.clear();
-    vi.spyOn(SdkFactory, 'getNewApiInstance').mockReturnValue({
-      createCheckoutClientWithoutSession: () => ({ createCustomerWithoutAccount }),
-    } as unknown as SdkFactory);
+    mockSdkFactory({ createCheckoutClientWithoutSession: { createCustomerWithoutAccount } });
     createCustomerWithoutAccount.mockResolvedValue({ customerId: 'cus_123', token: 'payments_token' });
   });
 
@@ -49,12 +45,6 @@ describe('Paying without creating a password first', () => {
 
   test('When the buyer chooses to log in, then the checkout keeps asking for the password', () => {
     const { result } = renderPasswordlessCheckout({ authMethod: 'signIn' });
-
-    expect(result.current.isPasswordlessSignUp).toBe(false);
-  });
-
-  test('When the buyer is in the urgent checkout, then the new account keeps being created with a password', () => {
-    const { result } = renderPasswordlessCheckout({ isUrgentCheckout: true });
 
     expect(result.current.isPasswordlessSignUp).toBe(false);
   });

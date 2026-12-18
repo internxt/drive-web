@@ -21,4 +21,5 @@ export interface CheckoutViewManager {
   onRemoveAppliedCouponCode: () => void;
   handleAuthMethodChange: (method: AuthMethodTypes) => void;
   onPostalCodeChanges: (postalCode: string) => void;
+  onBillingTermSelected?: (priceId: string) => void;
 }
