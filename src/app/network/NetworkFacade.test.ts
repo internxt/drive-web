@@ -55,7 +55,7 @@ describe('NetworkFacade', () => {
     mockAbortController = new AbortController();
 
     vi.clearAllMocks();
-    global.fetch = vi.fn();
+    vi.stubGlobal('fetch', vi.fn());
   });
 
   afterEach(() => {

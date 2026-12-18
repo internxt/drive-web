@@ -10,10 +10,10 @@ describe('generateCaptchaToken', () => {
   beforeEach(() => {
     vi.mocked(envService.getVariable).mockReturnValue(mockRecaptchaSiteKey);
 
-    globalThis.grecaptcha = {
+    vi.stubGlobal('grecaptcha', {
       ready: vi.fn((callback) => callback()),
       execute: vi.fn().mockResolvedValue(mockCaptchaToken),
-    } as never;
+    } as never);
   });
 
   it('should wait for grecaptcha ready, execute with correct params, and return token', async () => {
