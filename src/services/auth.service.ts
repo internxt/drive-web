@@ -108,7 +108,15 @@ const getCurrentUrlParams = (): Record<string, string> => {
   const currentParams = new URLSearchParams(globalThis.location.search);
   const preservedParams: Record<string, string> = {};
 
-  const safeParams = new Set(['universalLink', 'folderuuid', 'redirectUri', 'authOrigin']);
+  const safeParams = new Set([
+    'universalLink',
+    'folderuuid',
+    'redirectUri',
+    'authOrigin',
+    'sharingId',
+    'invitationId',
+    'action',
+  ]);
 
   for (const [key, value] of currentParams) {
     if (safeParams.has(key)) {

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { WorkspaceLogType } from '@internxt/sdk/dist/workspaces';
 import errorService from './error.service';
+import encryptedStorageService from './encrypted-storage.service';
 import * as workspaceService from './workspace.service';
 
 const mockIds = {
@@ -69,6 +70,10 @@ vi.mock('./error.service', () => ({
   default: {
     castError: vi.fn((error) => error),
   },
+}));
+
+vi.mock('./encrypted-storage.service', () => ({
+  default: { getToken: vi.fn() },
 }));
 
 const testErrorHandling = async (fn: () => Promise<any>, mockFn: any) => {
@@ -175,8 +180,17 @@ describe('workspace service', () => {
       { isDecline: true, expectedMethod: 'declineInvitation' },
     ])('should process invitation correctly when decline is $isDecline', async ({ isDecline, expectedMethod }) => {
       mockWorkspacesClient[expectedMethod].mockResolvedValue(undefined);
-      await workspaceService.processInvitation(isDecline, mockIds.invitationId, mockIds.token);
+      vi.mocked(encryptedStorageService.getToken).mockReturnValue(mockIds.token);
+      await workspaceService.processInvitation(isDecline, mockIds.invitationId);
       expect(mockWorkspacesClient[expectedMethod]).toHaveBeenCalledWith(mockIds.invitationId, mockIds.token);
+    });
+
+    it('should not answer an invitation without a session', async () => {
+      vi.mocked(encryptedStorageService.getToken).mockReturnValue(undefined);
+
+      await expect(workspaceService.processInvitation(false, mockIds.invitationId)).rejects.toThrow();
+
+      expect(mockWorkspacesClient.acceptInvitation).not.toHaveBeenCalled();
     });
 
     it.each([
