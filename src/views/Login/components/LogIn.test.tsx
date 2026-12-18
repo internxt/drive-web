@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { auth, TokenStatus } from '@internxt/lib';
+import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import { AxiosResponseError } from '@internxt/sdk/dist/shared/types/errors';
 import { AppView } from 'app/core/types';
+import { authenticateUser } from 'services/auth.service';
 import encryptedStorageService from 'services/encrypted-storage.service';
 import navigationService from 'services/navigation.service';
 import LogIn from './LogIn';
@@ -12,18 +14,10 @@ import { mockSdkFactory } from 'testUtils/sdk.mock';
 const { session } = vi.hoisted(() => ({
   session: {
     user: undefined as { mnemonic: string } | undefined,
-    loginResult: undefined as { user: { mnemonic: string }; mnemonic: string } | undefined,
   },
 }));
 
-vi.mock('services/auth.service', async () => {
-  const actual = await vi.importActual<typeof import('services/auth.service')>('services/auth.service');
-  return {
-    ...actual,
-    authenticateUser: async (params: Parameters<typeof actual.authenticateUser>[0]) =>
-      session.loginResult ?? actual.authenticateUser(params),
-  };
-});
+vi.mock('services/auth.service', { spy: true });
 
 vi.mock('app/i18n/provider/TranslationProvider', () => ({
   useTranslationContext: () => ({ translate: (key: string) => key }),
@@ -80,7 +74,6 @@ const renderLogin = () =>
 describe('Login', () => {
   beforeEach(() => {
     session.user = undefined;
-    session.loginResult = undefined;
     globalThis.history.replaceState({}, '', '/login');
     globalThis.grecaptcha = {
       ready: (callback: () => void) => callback(),
@@ -135,7 +128,8 @@ describe('Login', () => {
 
   describe('Opening the link of an invitation', () => {
     const INVITATION_ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
-    const ACCOUNT = { mnemonic: 'mnemonic' };
+    const ACCOUNT = { mnemonic: 'mnemonic' } as UserSettings;
+    const LOGIN_RESULT = { user: ACCOUNT, mnemonic: ACCOUNT.mnemonic, newToken: 'session-token' };
     const acceptSharedFolderInvite = vi.fn();
 
     const openInvitationLink = () => {
@@ -189,7 +183,7 @@ describe('Login', () => {
 
     test('When the server rejects the session, then the invitation is accepted after logging in again', async () => {
       session.user = ACCOUNT;
-      session.loginResult = { user: ACCOUNT, mnemonic: ACCOUNT.mnemonic };
+      vi.mocked(authenticateUser).mockResolvedValue(LOGIN_RESULT);
       acceptSharedFolderInvite.mockRejectedValueOnce(backendError(401, {}));
 
       const { container } = openInvitationLink();
@@ -204,7 +198,7 @@ describe('Login', () => {
 
     test('When the session has expired, then the invitation waits for the user to log in', async () => {
       session.user = ACCOUNT;
-      session.loginResult = { user: ACCOUNT, mnemonic: ACCOUNT.mnemonic };
+      vi.mocked(authenticateUser).mockResolvedValue(LOGIN_RESULT);
       vi.spyOn(auth, 'validateTokenAndCheckExpiration').mockReturnValue(TokenStatus.EXPIRED);
 
       const { container } = openInvitationLink();
@@ -217,7 +211,7 @@ describe('Login', () => {
     });
 
     test('When the user has no session, then the invitation is accepted after logging in', async () => {
-      session.loginResult = { user: ACCOUNT, mnemonic: ACCOUNT.mnemonic };
+      vi.mocked(authenticateUser).mockResolvedValue(LOGIN_RESULT);
 
       const { container } = openInvitationLink();
       await act(async () => undefined);
