@@ -223,7 +223,6 @@ vi.mock('app/store/slices/user', () => ({
 
 describe('onSubmit', () => {
   beforeEach(() => {
-    vi.resetModules();
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
       if (key === 'newApi') return mockApi;
       if (key === 'secret') return mockSecret;

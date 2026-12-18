@@ -1,4 +1,4 @@
-import { describe, expect, test, vi, beforeEach } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import workspacesReducer, { workspaceThunks } from './workspacesStore';
 import { PendingInvitesResponse, PendingWorkspace } from '@internxt/sdk/dist/workspaces';
 import { generateNewKeys, hybridDecryptMessageWithPrivateKey } from '../../../crypto/services/pgp.service';
@@ -226,10 +226,6 @@ describe('setPendingWorkspacesInvites', () => {
 });
 
 describe('Encryption and Decryption', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   function getMockPendingWorkspace() {
     const mockPendingWorkspace: PendingWorkspace = {
       id: 'mock-id',

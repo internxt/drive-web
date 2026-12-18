@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { useCheckout } from './useCheckout';
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { StripeElementsOptions } from '@stripe/stripe-js';
@@ -19,10 +19,6 @@ describe('useCheckout hook actions', () => {
     setIsUpdateSubscriptionDialogOpen,
     setIsUpdatingSubscription,
   } = useCheckout(dispatch);
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   it('When setAuthMethod is called, then it dispatches SET_AUTH_METHOD with the provided method', () => {
     setAuthMethod('signUp');

@@ -188,7 +188,6 @@ describe('Retrying the failed items kept in the retry manager', () => {
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
     mockChangeStatus = vi.spyOn(RetryManager, 'changeStatus');
     mockDownloadItem.mockResolvedValue(undefined);
   });

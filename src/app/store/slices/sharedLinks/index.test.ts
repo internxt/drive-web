@@ -4,7 +4,7 @@
 import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import shareService from 'app/share/services/share.service';
 import { Buffer } from 'buffer';
-import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+import { describe, expect, it, test, vi } from 'vitest';
 import { RootState } from '../..';
 import userService from 'services/user.service';
 import {
@@ -147,10 +147,6 @@ describe('Encryption and Decryption', () => {
       algorithm: STANDARD_ALGORITHM,
     },
   ];
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   it.each(shareCases)('$name', async ({ publicKyberKey, decrypt, algorithm }) => {
     const keys = await generateNewKeys();
