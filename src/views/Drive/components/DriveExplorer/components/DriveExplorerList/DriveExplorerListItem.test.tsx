@@ -20,7 +20,8 @@ vi.mock('app/store/hooks', () => ({
 }));
 
 vi.mock('views/Drive/hooks', () => ({
-  useDriveItemStoreProps: () => ({ isItemSelected: () => false, isEditingName: () => false }),
+  useIsDriveItemSelected: () => false,
+  useIsDriveItemEditingName: () => false,
   useDriveItemActions: () => ({ nameInputRef: { current: null }, downloadAndSetThumbnail: vi.fn() }),
   useDriveItemDrag: () => ({ connectDragSource: (element: JSX.Element) => element, isDraggingThisItem: false }),
   useDriveItemDrop: () => ({ connectDropTarget: (element: JSX.Element) => element, isDraggingOverThisItem: false }),

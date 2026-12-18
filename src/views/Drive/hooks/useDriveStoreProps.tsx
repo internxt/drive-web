@@ -15,6 +15,16 @@ interface DriveItemStoreProps {
   dirtyName: string;
 }
 
+export const useIsDriveItemSelected = (item: DriveItemData): boolean =>
+  useAppSelector((state: RootState) => storageSelectors.isSelected(state, item));
+
+export const useIsDriveItemEditingName = (item: DriveItemData): boolean =>
+  useAppSelector(
+    (state: RootState) =>
+      item.uuid === state.ui.currentEditingNameDriveItem?.uuid &&
+      item.isFolder === state.ui.currentEditingNameDriveItem?.isFolder,
+  );
+
 const useDriveItemStoreProps = (): DriveItemStoreProps => {
   const isEditingNameSelector =
     (state: RootState) =>
