@@ -12,7 +12,6 @@ import { Buffer } from 'buffer';
 
 beforeEach(async () => {
   await deleteDb();
-  vi.clearAllMocks();
   vi.resetAllMocks();
 });
 

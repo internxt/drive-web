@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach, test, afterEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, test } from 'vitest';
 import { useShareItemInvitations } from './useShareItemInvitations';
 import shareService from 'app/share/services/share.service';
 import * as utils from '../utils';
@@ -67,10 +67,6 @@ describe('Share item Invitations', () => {
       state: { roles: mockRoles },
       dispatch: mockDispatch,
     });
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('Inviting a user', () => {

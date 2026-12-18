@@ -1,5 +1,5 @@
 import { renderHook, act } from '@testing-library/react';
-import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { FileStatus } from '@internxt/sdk/dist/drive/storage/types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { errorService } from 'services';
@@ -68,10 +68,6 @@ const buildItemWithDeletedParent = (overrides: Partial<DriveItemData> = {}): Dri
 describe('Restore items from trash', () => {
   beforeEach(() => {
     mockDispatch.mockImplementation((action: unknown) => action);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('Single item restore', () => {

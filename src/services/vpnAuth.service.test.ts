@@ -10,8 +10,6 @@ describe('Tests for VPN auth', () => {
 
   beforeEach(() => {
     postMessageSpy = vi.spyOn(globalThis, 'postMessage').mockImplementation(() => {});
-    vi.clearAllMocks();
-    vi.resetModules();
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
       if (key === 'hostname') return mockHostname;
       else return 'no implementation';

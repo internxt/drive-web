@@ -639,11 +639,6 @@ describe('downloadManagerService', () => {
         vi.spyOn(deviceService, 'isSafari').mockReturnValue(true);
       });
 
-      afterEach(() => {
-        vi.unstubAllGlobals();
-        vi.clearAllMocks();
-      });
-
       test('When the file has type, then the download is done with the default method', async () => {
         const mockUpdateProgress = vi.fn((progress: number) => progress);
 
@@ -1485,10 +1480,6 @@ describe('downloadManagerService', () => {
         userAgent: 'Mozilla/5.0 (Chrome)',
       });
       vi.spyOn(console, 'log').mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
     });
 
     test('When the download is started, then the worker is started and the handler should be called correctly', async () => {

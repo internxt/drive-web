@@ -12,8 +12,6 @@ beforeEach(() => {
   localStorage.setItem(localStorageKey, localStorageValue);
   localStorage.setItem(LocalStorageItem.UserUUID, userUUID);
   localStorage.setItem(LocalStorageItem.Theme, 'starwars');
-  vi.clearAllMocks();
-  vi.resetModules();
 });
 
 afterAll(() => {

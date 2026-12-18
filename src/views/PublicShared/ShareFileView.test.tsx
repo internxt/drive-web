@@ -56,7 +56,6 @@ describe('Public shared file download', () => {
   });
 
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.spyOn(shareService, 'getPublicSharingMeta').mockResolvedValue(sharingMeta);
     vi.spyOn(shareService, 'downloadPublicSharedFile').mockResolvedValue(undefined);
     vi.spyOn(notificationsService, 'show').mockImplementation(() => 'toast-id');

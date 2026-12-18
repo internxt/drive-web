@@ -535,10 +535,6 @@ describe('decryptPublicSharingCodeWithOwner', () => {
   });
 
   describe('when user is not found', () => {
-    beforeEach(() => {
-      vi.restoreAllMocks();
-    });
-
     test('createPublicShareFromOwnerUser throws and reports error when user is not found', async () => {
       vi.spyOn(encryptedStorageService, 'getUser').mockResolvedValue(undefined as any);
       const errorService = (await import('services/error.service')).default;
@@ -904,7 +900,6 @@ describe('Download public shared file', () => {
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.mocked(getDownloadSupport).mockResolvedValue(DownloadSupport.PartialStreamApi);
     vi.mocked(downloadFile).mockResolvedValue(NETWORK_STREAM);
     vi.mocked(downloadToFs).mockResolvedValue(undefined);
