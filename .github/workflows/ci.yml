@@ -50,7 +50,7 @@ jobs:
         run: yarn
 
       - name: Install Playwright Browsers
-        run: yarn playwright install --with-deps
+        run: yarn playwright install --with-deps chromium
 
       - name: Unit test run
         run: yarn test
