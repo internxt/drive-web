@@ -1189,6 +1189,10 @@ describe('getPasswordDetails', () => {
 });
 
 describe('recoverAccountWithBackupKey', () => {
+  beforeEach(() => {
+    vi.mocked(validateMnemonic).mockReturnValue(true);
+  });
+
   it('should restore account access using legacy backup key', async () => {
     const mockAuthClient = {
       legacyRecoverAccount: vi.fn().mockResolvedValue(undefined),
@@ -1457,6 +1461,7 @@ describe('authService default export', () => {
   });
 
   it('should reset account with token and new password', async () => {
+    vi.mocked(validateMnemonic).mockReturnValue(true);
     const mockAuthClient = {
       resetAccountWithToken: vi.fn().mockResolvedValue(undefined),
     };

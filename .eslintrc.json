@@ -5,6 +5,8 @@
     "max-len": "off",
     // This is throwing error on App.tsx even with no code changes on CRA 5.
     "@typescript-eslint/no-empty-function": "off",
-    "linebreak-style": "off"
+    "linebreak-style": "off",
+    // Same as Prettier: double quotes when the string contains a single quote.
+    "quotes": ["error", "single", { "avoidEscape": true }]
   }
 }

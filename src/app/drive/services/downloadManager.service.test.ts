@@ -894,6 +894,8 @@ describe('downloadManagerService', () => {
 
     (checkIfCachedSourceIsOlder as Mock).mockImplementation(checkIfCachedSourceIsOlderSpy);
     (updateDatabaseFileSourceData as Mock).mockImplementation(vi.fn());
+    vi.mocked(downloadFile).mockResolvedValue(new ReadableStream());
+    vi.mocked(binaryStreamToBlob).mockResolvedValue(new Blob(['file content']));
 
     vi.spyOn(FlatFolderZip.prototype, 'abort').mockImplementation(() => {});
     const closeZipSpy = vi.spyOn(FlatFolderZip.prototype, 'close').mockResolvedValue();
@@ -943,6 +945,8 @@ describe('downloadManagerService', () => {
     const checkIfCachedSourceIsOlderSpy = vi.fn().mockReturnValueOnce(true);
 
     (checkIfCachedSourceIsOlder as Mock).mockImplementation(checkIfCachedSourceIsOlderSpy);
+    vi.mocked(downloadFile).mockResolvedValue(new ReadableStream());
+    vi.mocked(binaryStreamToBlob).mockResolvedValue(new Blob(['file content']));
 
     vi.spyOn(FlatFolderZip.prototype, 'abort').mockImplementation(() => {});
     const addFileZipSpy = vi.spyOn(FlatFolderZip.prototype, 'addFile').mockResolvedValueOnce();

@@ -107,6 +107,9 @@ const expectCheckoutFinished = () => {
 
 describe('Checkout success view', () => {
   beforeEach(() => {
+    mocks.isProduction.mockReset().mockReturnValue(true);
+    mocks.retrievePaymentIntent.mockReset();
+    mocks.retrieveSetupIntent.mockReset();
     mocks.getSessionToken.mockReturnValue('session_token');
     mocks.localStorageGet.mockReturnValue(null);
     landOn(SUCCESS_PATH);
@@ -262,7 +265,7 @@ describe('Checkout success view', () => {
 
   describe('When the app is not running in production', () => {
     beforeEach(() => {
-      mocks.isProduction.mockReturnValueOnce(false);
+      mocks.isProduction.mockReturnValue(false);
       landOn(returnFromStripeWithPaymentIntent('pi_123_secret_abc'));
     });
 

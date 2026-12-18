@@ -48,7 +48,12 @@ describe('paymentService', () => {
       vi.spyOn(envService, 'isProduction').mockReturnValue(true);
       vi.spyOn(envService, 'getVariable').mockReturnValue('pk_live_test');
 
-      const stripe = await paymentService.getStripe();
+      // The service caches Stripe at module level, so a new instance makes this test independent of the others.
+      const { default: freshPaymentService }: typeof import('./payment.service') = await import(
+        /* @vite-ignore */ `./payment.service?fresh=${crypto.randomUUID()}`
+      );
+
+      const stripe = await freshPaymentService.getStripe();
 
       expect(loadStripe).toHaveBeenCalledWith('pk_live_test');
       expect(stripe).toBe(mockStripe);

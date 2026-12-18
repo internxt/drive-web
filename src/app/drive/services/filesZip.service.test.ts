@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, Mock, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, Mock, test, vi } from 'vitest';
 import { FlatFolderZip } from 'services/zip.service';
 import { addAllFilesToZip, addAllSharedFilesToZip, addFilesToZip } from './filesZip.service';
 import { binaryStreamToBlob } from 'services/stream.service';
@@ -78,6 +78,10 @@ describe('filesZip', () => {
   };
 
   const zip = new MockFlatFolderZip('folderName') as unknown as MockFlatFolderZip;
+
+  beforeEach(() => {
+    mockDownloadFile.mockReset();
+  });
 
   afterEach(() => {
     iterator = {

@@ -7,7 +7,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import _ from 'utils/lodash';
 
 import { act } from 'react-dom/test-utils';
-import { describe, expect, it, Mock, vi } from 'vitest';
+import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import newStorageService from 'app/drive/services/new-storage.service';
 import { DriveItemData } from 'app/drive/types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
@@ -30,6 +30,10 @@ vi.mock('i18next', () => ({ keyFromSelector: vi.fn(), t: vi.fn((key: string) => 
 
 describe('useBackupsPagination', () => {
   const clearSelectedItems = vi.fn();
+
+  beforeEach(() => {
+    vi.mocked(newStorageService.getFolderContentByUuid).mockReset();
+  });
 
   const FOLDER_CONTENT_1 = {
     files: Array.from({ length: 30 }, (_, i) => ({ plainName: `file-${i + 1}.txt` })),

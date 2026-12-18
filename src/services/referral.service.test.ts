@@ -85,9 +85,11 @@ const setupCelloBootFlow = () => {
   return { mockBoot };
 };
 
+// vi.resetModules() does not reload modules in browser mode; a unique query makes Vite serve a new instance.
 const importFreshReferralService = async (): Promise<typeof referralServiceType> => {
-  vi.resetModules();
-  const module = await import('./referral.service');
+  const module: typeof import('./referral.service') = await import(
+    /* @vite-ignore */ `./referral.service?fresh=${crypto.randomUUID()}`
+  );
   return module.default;
 };
 
@@ -98,7 +100,8 @@ describe('referralService', () => {
     localStorageService.clear();
     vi.mocked(envService.getVariable).mockReturnValue('');
     vi.mocked(dateService.getDaysSince).mockReturnValue(0);
-    vi.mocked(loadExternalScript).mockResolvedValue(undefined);
+    vi.mocked(loadExternalScript).mockReset().mockResolvedValue(undefined);
+    mockRefreshUser.mockReset().mockResolvedValue({ user: { emailVerified: true } });
     referralService = await importFreshReferralService();
   });
 
@@ -411,9 +414,12 @@ describe('referralService', () => {
     });
 
     it('when the external script fails to load, then the error is handled gracefully', async () => {
+      const { mockBoot } = setupCelloBootFlow();
       vi.mocked(loadExternalScript).mockRejectedValueOnce(new Error('network error'));
 
       await expect(referralService.boot(mockUser)).resolves.toBeUndefined();
+      expect(loadExternalScript).toHaveBeenCalled();
+      expect(mockBoot).not.toHaveBeenCalled();
     });
 
     it('when the product ID is not configured, then boot stops without calling the SDK', async () => {

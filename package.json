@@ -167,8 +167,15 @@
     "node": ">=22"
   },
   "lint-staged": {
-    "*.{js,jsx,tsx,ts,json}": [
+    "*.{ts,tsx}": [
+      "eslint --fix",
       "prettier --write"
+    ],
+    "*.{js,jsx,json}": [
+      "prettier --write"
+    ],
+    "*.{css,scss}": [
+      "stylelint --fix"
     ]
   },
   "resolutions": {
