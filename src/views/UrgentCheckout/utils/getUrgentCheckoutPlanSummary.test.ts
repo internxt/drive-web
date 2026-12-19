@@ -19,6 +19,7 @@ const translateMock = ((key: string, props?: Record<string, unknown>) => {
 const getPlan = (
   decimalAmount: number,
   decimalAmountWithTax: number,
+  decimalTax = 0,
   planName: string | null = 'ultimate',
 ): PriceWithTax =>
   ({
@@ -31,6 +32,9 @@ const getPlan = (
       interval: 'month',
     },
     taxes: {
+      tax: Math.round(decimalTax * 100),
+      decimalTax,
+      amountWithTax: Math.round(decimalAmountWithTax * 100),
       decimalAmountWithTax,
     },
   }) as unknown as PriceWithTax;
@@ -43,18 +47,18 @@ const percentOffCoupon: CouponCodeData = {
 };
 
 describe('Building the urgent checkout summary', () => {
-  it('When a percentage coupon is applied, then the discounted price, tax, total and savings are derived from the plan', () => {
-    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 2.18), translateMock, percentOffCoupon);
+  it('When a percentage coupon is applied, then the discounted price, tax and total are the ones charged by the backend', () => {
+    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 2.18, 0.38), translateMock, percentOffCoupon);
 
     expect(summary.storage).toBe('5TB');
     expect(summary.planLabel).toBe('Ultimate — annual');
     expect(summary.billedLabel).toBe('Billed monthly');
     expect(summary.currencySymbol).toBe('$');
     expect(summary.normalAmount).toBe('29.99');
-    expect(summary.discountedAmount).toBe('1.79');
-    expect(summary.taxAmount).toBe('0.39');
+    expect(summary.discountedAmount).toBe('1.80');
+    expect(summary.taxAmount).toBe('0.38');
     expect(summary.totalAmount).toBe('2.18');
-    expect(summary.savingsAmount).toBe('28.20');
+    expect(summary.savingsAmount).toBe('28.19');
     expect(summary.discountPercent).toBe(94);
     expect(summary.hasIntroPrice).toBe(true);
     expect(summary.isRecurring).toBe(true);
@@ -63,16 +67,16 @@ describe('Building the urgent checkout summary', () => {
   it('When the applied coupon is one of the hidden affiliate codes, then the summary exposes no discount', () => {
     const hiddenCoupon: CouponCodeData = { ...percentOffCoupon, codeName: 'AFFIOFFER' };
 
-    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 2.18), translateMock, hiddenCoupon);
+    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 2.18, 0.38), translateMock, hiddenCoupon);
 
     expect(summary.discountPercent).toBeUndefined();
     expect(summary.hasIntroPrice).toBe(true);
-    expect(summary.discountedAmount).toBe('1.79');
+    expect(summary.discountedAmount).toBe('1.80');
     expect(summary.totalAmount).toBe('2.18');
   });
 
   it('When no coupon is applied, then there is no discount and no savings', () => {
-    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 36.29), translateMock);
+    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 36.29, 6.3), translateMock);
 
     expect(summary.discountPercent).toBeUndefined();
     expect(summary.hasIntroPrice).toBe(false);
@@ -96,7 +100,7 @@ describe('Building the urgent checkout summary', () => {
   });
 
   it('When the currency has no symbol mapped, then the summary exposes an empty symbol', () => {
-    const plan = getPlan(29.99, 2.18);
+    const plan = getPlan(29.99, 2.18, 0.38);
     const planInUnknownCurrency = { ...plan, price: { ...plan.price, currency: 'xyz' } };
 
     const summary = getUrgentCheckoutPlanSummary(planInUnknownCurrency, translateMock);
@@ -112,7 +116,7 @@ describe('Building the urgent checkout summary', () => {
   });
 
   it('When the price does not grant any plan, then the plan is named after its storage', () => {
-    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 36.29, null), translateMock);
+    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 36.29, 6.3, null), translateMock);
 
     expect(summary.planLabel).toBe(
       'preferences.account.plans.planFeaturesList.default.bytesTitle{"bytes":"5TB"} — annual',
@@ -120,7 +124,7 @@ describe('Building the urgent checkout summary', () => {
   });
 
   it('When the plan name has no translation, then the plan is named after its storage', () => {
-    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 36.29, 'business-standard'), translateMock);
+    const summary = getUrgentCheckoutPlanSummary(getPlan(29.99, 36.29, 6.3, 'business-standard'), translateMock);
 
     expect(summary.planLabel).toBe(
       'preferences.account.plans.planFeaturesList.default.bytesTitle{"bytes":"5TB"} — annual',

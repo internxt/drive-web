@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { Button } from '@internxt/ui';
 import { formatPrice } from '../utils/formatPrice';
-import { getProductAmount } from '../utils/getProductAmount';
 import { getPlanTitle } from '../utils/getPlanTitle';
 import { BillingTerm, getBillingTermDescription, getBillingTermLabel } from '../utils';
 import GuaranteeDarkDays from 'assets/icons/checkout/guarantee-dark.svg?react';
@@ -60,10 +59,9 @@ export const CheckoutProductCard = ({
 
   const totalLabel = translate('checkout.productCard.total');
 
-  const planAmountWithoutTaxes = getProductAmount(priceData.decimalAmount, 1, couponCodeData);
+  const planAmountWithoutTaxes = formatPrice((taxesData.amountWithTax - taxesData.tax) / 100);
+  const taxFormatted = formatPrice(taxesData.decimalTax);
   const totalAmountFormatted = formatPrice(taxesData.decimalAmountWithTax);
-  const derivedTax = Math.max(0, Number(totalAmountFormatted) - Number(planAmountWithoutTaxes));
-  const derivedTaxFormatted = formatPrice(derivedTax);
 
   const isHiddenCoupon = HIDDEN_COUPON_CODES.includes(couponCodeData?.codeName ?? '');
 
@@ -76,6 +74,7 @@ export const CheckoutProductCard = ({
   const renewalTitle = selectedTerm
     ? getBillingTermLabel(selectedTerm, translate)
     : translate(`checkout.productCard.renewalTitle.${priceData.interval}`);
+  const isAnnualPlanBilledMonthly = selectedTerm ? selectedTerm.hasCommitment : priceData.interval === 'month';
   const billedText = selectedTerm
     ? getBillingTermDescription(selectedTerm, translate)
     : translate(`checkout.productCard.billed.${priceData.interval}`);
@@ -93,12 +92,12 @@ export const CheckoutProductCard = ({
             </p>
           </div>
 
-          {Number(derivedTaxFormatted) > 0 && (
+          {taxesData.tax > 0 && (
             <div className="flex flex-row items-center justify-between text-gray-100">
               <p className="font-medium">{translate('checkout.productCard.taxes')}</p>
               <p className="font-semibold">
                 {currencySymbol}
-                {derivedTaxFormatted}
+                {taxFormatted}
               </p>
             </div>
           )}
@@ -216,7 +215,7 @@ export const CheckoutProductCard = ({
           </Button>
         </div>
       </div>
-      {priceData.interval === 'month' && (
+      {isAnnualPlanBilledMonthly && (
         <p className="text-gray-60 text-sm">
           {translate('checkout.productCard.annualBillingTemplate', {
             priceNow: totalAmountFormatted,
