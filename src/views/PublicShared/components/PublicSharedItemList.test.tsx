@@ -1,13 +1,13 @@
 import { Thumbnail } from '@internxt/sdk/dist/drive/storage/types';
 import { fireEvent, render, waitFor } from '@testing-library/react';
-import { downloadPublicThumbnail } from 'app/drive/services/thumbnail.service';
-import { AdvancedSharedItem } from 'app/share/types';
+import { downloadPublicSharedThumbnail } from 'app/share/services/share.service';
+import { AdvancedSharedItem, PublicShareAccess } from 'app/share/types';
 import errorService from 'services/error.service';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import PublicSharedItemList from './PublicSharedItemList';
 
-vi.mock('app/drive/services/thumbnail.service', () => ({
-  downloadPublicThumbnail: vi.fn(),
+vi.mock('app/share/services/share.service', () => ({
+  downloadPublicSharedThumbnail: vi.fn(),
 }));
 
 vi.mock('services/error.service', () => ({
@@ -17,8 +17,7 @@ vi.mock('services/error.service', () => ({
   },
 }));
 
-const PUBLIC_SHARE_KEY = { mnemonic: 'test mnemonic' };
-const CREDENTIALS = { networkUser: 'network-user', networkPass: 'network-pass' };
+const ACCESS: PublicShareAccess = { sharingId: 'sharing-id', code: 'link-code', accessToken: 'access-token' };
 const THUMBNAIL = { bucket_id: 'thumb-bucket', bucket_file: 'thumb-file' } as unknown as Thumbnail;
 const OBJECT_URL = 'blob:mock-thumbnail-url';
 
@@ -32,7 +31,6 @@ const createItem = (overrides: Partial<AdvancedSharedItem> = {}): AdvancedShared
     size: '1024',
     isFolder: false,
     thumbnails: [THUMBNAIL],
-    credentials: CREDENTIALS,
     ...overrides,
   }) as unknown as AdvancedSharedItem;
 
@@ -40,7 +38,7 @@ const renderList = (items: AdvancedSharedItem[], onItemDoubleClicked = vi.fn()) 
   const utils = render(
     <PublicSharedItemList
       shareItems={items}
-      publicShareKey={PUBLIC_SHARE_KEY}
+      access={ACCESS}
       isLoading={false}
       hasError={false}
       hasMoreItems={false}
@@ -62,20 +60,15 @@ describe('PublicSharedItemList', () => {
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
   });
 
-  test('When an image item has a thumbnail and credentials, then the thumbnail is downloaded and rendered', async () => {
+  test('When an image item has a thumbnail, then the thumbnail is downloaded and rendered', async () => {
     const thumbnailBlob = new Blob(['thumbnail-bytes'], { type: 'image/png' });
-    vi.mocked(downloadPublicThumbnail).mockResolvedValue(thumbnailBlob);
+    vi.mocked(downloadPublicSharedThumbnail).mockResolvedValue(thumbnailBlob);
 
     const { findByAltText } = renderList([createItem()]);
 
     const image = await findByAltText('photo.png');
     expect(image).toHaveAttribute('src', OBJECT_URL);
-    expect(downloadPublicThumbnail).toHaveBeenCalledWith(
-      THUMBNAIL,
-      { user: CREDENTIALS.networkUser, pass: CREDENTIALS.networkPass },
-      PUBLIC_SHARE_KEY,
-      expect.any(AbortController),
-    );
+    expect(downloadPublicSharedThumbnail).toHaveBeenCalledWith(ACCESS, 'item-uuid', expect.any(AbortController));
   });
 
   test('When the item is a folder or a file type without thumbnail support, then the type icon is shown and no thumbnail is downloaded', () => {
@@ -84,12 +77,12 @@ describe('PublicSharedItemList', () => {
 
     const { container } = renderList([folder, zip]);
 
-    expect(downloadPublicThumbnail).not.toHaveBeenCalled();
+    expect(downloadPublicSharedThumbnail).not.toHaveBeenCalled();
     expect(container.querySelector('img[src="blob:mock-thumbnail-url"]')).toBeNull();
   });
 
-  test('When a pdf or video item has a thumbnail and credentials, then the thumbnail is downloaded', async () => {
-    vi.mocked(downloadPublicThumbnail).mockResolvedValue(new Blob(['thumbnail-bytes']));
+  test('When a pdf or video item has a thumbnail, then the thumbnail is downloaded', async () => {
+    vi.mocked(downloadPublicSharedThumbnail).mockResolvedValue(new Blob(['thumbnail-bytes']));
 
     const pdf = createItem({ id: 4, uuid: 'pdf-uuid', plainName: 'report', type: 'pdf' });
     const video = createItem({ id: 5, uuid: 'video-uuid', plainName: 'clip', type: 'mp4' });
@@ -98,17 +91,17 @@ describe('PublicSharedItemList', () => {
 
     await findByAltText('report.pdf');
     await findByAltText('clip.mp4');
-    expect(downloadPublicThumbnail).toHaveBeenCalledTimes(2);
+    expect(downloadPublicSharedThumbnail).toHaveBeenCalledTimes(2);
   });
 
-  test('When the item has no credentials yet, then no thumbnail download is attempted', () => {
-    renderList([createItem({ credentials: undefined })]);
+  test('when the item has no thumbnail, then no thumbnail download is attempted', () => {
+    renderList([createItem({ thumbnails: [] })]);
 
-    expect(downloadPublicThumbnail).not.toHaveBeenCalled();
+    expect(downloadPublicSharedThumbnail).not.toHaveBeenCalled();
   });
 
   test('When the component unmounts after rendering a thumbnail, then the object URL is revoked', async () => {
-    vi.mocked(downloadPublicThumbnail).mockResolvedValue(new Blob(['thumbnail-bytes']));
+    vi.mocked(downloadPublicSharedThumbnail).mockResolvedValue(new Blob(['thumbnail-bytes']));
 
     const { findByAltText, unmount } = renderList([createItem()]);
     await findByAltText('photo.png');
@@ -120,15 +113,15 @@ describe('PublicSharedItemList', () => {
 
   test('When the component unmounts while the thumbnail is still downloading, then the object URL is revoked on arrival', async () => {
     let resolveDownload: (blob: Blob) => void = () => undefined;
-    vi.mocked(downloadPublicThumbnail).mockReturnValue(
+    vi.mocked(downloadPublicSharedThumbnail).mockReturnValue(
       new Promise<Blob>((resolve) => {
         resolveDownload = resolve;
       }),
     );
 
     const { unmount } = renderList([createItem()]);
-    await waitFor(() => expect(downloadPublicThumbnail).toHaveBeenCalled());
-    const abortController = vi.mocked(downloadPublicThumbnail).mock.calls[0][3] as AbortController;
+    await waitFor(() => expect(downloadPublicSharedThumbnail).toHaveBeenCalled());
+    const abortController = vi.mocked(downloadPublicSharedThumbnail).mock.calls[0][2] as AbortController;
 
     unmount();
     resolveDownload(new Blob(['thumbnail-bytes']));
@@ -137,25 +130,26 @@ describe('PublicSharedItemList', () => {
     await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith(OBJECT_URL));
   });
 
-  test('When the thumbnail download fails, then the error is reported', async () => {
+  test('when the thumbnail of a listed file cannot be loaded, then the file keeps its type icon and the error is reported', async () => {
     const downloadError = new Error('download failed');
-    vi.mocked(downloadPublicThumbnail).mockRejectedValue(downloadError);
+    vi.mocked(downloadPublicSharedThumbnail).mockRejectedValue(downloadError);
 
-    renderList([createItem()]);
+    const { queryByAltText } = renderList([createItem()]);
 
     await waitFor(() => expect(errorService.reportError).toHaveBeenCalledWith(downloadError));
+    expect(queryByAltText('photo.png')).toBeNull();
   });
 
   test('When the download is aborted by unmounting, then the rejection is not reported as an error', async () => {
     let rejectDownload: (error: Error) => void = () => undefined;
-    vi.mocked(downloadPublicThumbnail).mockReturnValue(
+    vi.mocked(downloadPublicSharedThumbnail).mockReturnValue(
       new Promise<Blob>((_, reject) => {
         rejectDownload = reject;
       }),
     );
 
     const { unmount } = renderList([createItem()]);
-    await waitFor(() => expect(downloadPublicThumbnail).toHaveBeenCalled());
+    await waitFor(() => expect(downloadPublicSharedThumbnail).toHaveBeenCalled());
 
     unmount();
     rejectDownload(new Error('aborted'));

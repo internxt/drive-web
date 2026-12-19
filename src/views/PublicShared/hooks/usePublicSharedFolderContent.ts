@@ -2,7 +2,7 @@ import { SharedFiles, SharedFolders } from '@internxt/sdk/dist/drive/share/types
 import { getItemPlainName } from 'app/crypto/services/utils';
 import shareService from 'app/share/services/share.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
-import { AdvancedSharedItem, SharedNetworkCredentials } from 'app/share/types';
+import { AdvancedSharedItem, PublicShareAccess } from 'app/share/types';
 import { t } from 'i18next';
 import { useEffect, useRef, useState } from 'react';
 import errorService from 'services/error.service';
@@ -24,19 +24,12 @@ interface CachedFolderLevel {
 const parsePublicSharedItems = (
   responseItems: SharedFiles[] | SharedFolders[],
   isFolder: boolean,
-  credentials?: SharedNetworkCredentials,
 ): AdvancedSharedItem[] => {
   return responseItems.map((responseItem) => {
     const shareItem = responseItem as AdvancedSharedItem;
     shareItem.isFolder = isFolder;
     shareItem.isRootLink = false;
     shareItem.name = getItemPlainName(shareItem);
-    if (credentials) {
-      shareItem.credentials = {
-        networkUser: credentials.networkUser,
-        networkPass: credentials.networkPass,
-      };
-    }
     return shareItem;
   });
 };
@@ -44,13 +37,11 @@ const parsePublicSharedItems = (
 const usePublicSharedFolderContent = ({
   rootFolderUuid,
   rootFolderName,
-  code,
-  accessToken,
+  access,
 }: {
   rootFolderUuid: string;
   rootFolderName: string;
-  code: string;
-  accessToken?: string;
+  access: PublicShareAccess;
 }) => {
   const [folderPath, setFolderPath] = useState<PublicFolderLevel[]>([
     { uuid: rootFolderUuid, name: rootFolderName, token: '' },
@@ -63,7 +54,6 @@ const usePublicSharedFolderContent = ({
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [nextLevelToken, setNextLevelToken] = useState('');
-  const [credentials, setCredentials] = useState<SharedNetworkCredentials>();
   const levelCacheRef = useRef<Record<string, CachedFolderLevel>>({});
 
   const currentFolder = folderPath.at(-1) as PublicFolderLevel;
@@ -109,17 +99,14 @@ const usePublicSharedFolderContent = ({
       currentFolder.token,
       page,
       ITEMS_PER_PAGE,
-      isFoldersPhase ? undefined : code,
+      isFoldersPhase ? undefined : access.code,
       undefined,
-      accessToken,
+      access.accessToken,
     );
 
     setNextLevelToken(response.token);
-    if (response.credentials) {
-      setCredentials(response.credentials);
-    }
 
-    const parsedItems = parsePublicSharedItems(response.items, isFoldersPhase, response.credentials);
+    const parsedItems = parsePublicSharedItems(response.items, isFoldersPhase);
     const setItems = isFoldersPhase ? setFolders : setFiles;
     setItems((previousItems) => (page === 0 ? parsedItems : [...previousItems, ...parsedItems]));
 
@@ -184,7 +171,6 @@ const usePublicSharedFolderContent = ({
   return {
     folderPath,
     shareItems,
-    credentials,
     nextLevelToken,
     isLoading: isLoading || isAwaitingInitialFilesLoad,
     hasError,

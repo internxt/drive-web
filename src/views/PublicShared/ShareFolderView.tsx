@@ -9,8 +9,9 @@ import sizeService from 'app/drive/services/size.service';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import shareService, { downloadPublicSharedFolder, getPublicSharingMeta } from 'app/share/services/share.service';
+import { PublicShareAccess } from 'app/share/types';
 import { TaskProgress } from 'app/tasks/types';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { match } from 'react-router';
 import { Link } from 'react-router-dom';
 import { HTTP_STATUS_CODES } from 'app/core/constants';
@@ -63,6 +64,10 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
   const [folderSize, setFolderSize] = useState<string | null>(null);
   const [isGetFolderSizeError, setIsGetFolderSizeError] = useState<boolean>(false);
   const [isPreviewingContent, setIsPreviewingContent] = useState(false);
+  const access: PublicShareAccess = useMemo(
+    () => ({ sharingId, code, accessToken: info?.accessToken ?? undefined }),
+    [sharingId, code, info?.accessToken],
+  );
 
   let body, downloadButton;
 
@@ -145,12 +150,9 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
         setIsDownloading(true);
 
         downloadPublicSharedFolder({
-          encryptionKey: folderInfo.encryptionKey,
+          access,
           item: folderInfo.item,
-          code,
-          accessToken: info?.accessToken ?? undefined,
           incrementItemCount,
-          sharingVersion: info.encryptionAlgorithm,
         })
           .then(() => {
             updateProgress(1);
@@ -240,6 +242,7 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
   const renderDownloadActionButton = () => (
     <button
       type="button"
+      data-cy="publicFolderDownloadButton"
       onClick={() => {
         download();
       }}
@@ -272,10 +275,7 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
           <PublicSharedFolderContent
             rootFolderUuid={info?.item?.uuid}
             rootFolderName={info?.item?.plainName}
-            code={code}
-            accessToken={info?.accessToken ?? undefined}
-            encryptionKey={info?.encryptionKey}
-            sharingVersion={info?.encryptionAlgorithm}
+            access={access}
             onExitPreview={() => setIsPreviewingContent(false)}
           />
         </>
@@ -309,7 +309,11 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
 
         {/* Actions */}
         <div className="flex flex-row items-center justify-center space-x-2">
-          <Button variant="secondary" onClick={() => setIsPreviewingContent(true)}>
+          <Button
+            variant="secondary"
+            buttonDataCy="publicFolderViewContentButton"
+            onClick={() => setIsPreviewingContent(true)}
+          >
             <EyeIcon size={24} className="text-gray-80" />
             <span className="ml-2">{translate('actions.view')}</span>
           </Button>

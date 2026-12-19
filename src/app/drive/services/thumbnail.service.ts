@@ -349,23 +349,6 @@ export const downloadThumbnail = async (
   );
 };
 
-export const downloadPublicThumbnail = async (
-  thumbnailToDownload: Thumbnail,
-  creds: NetworkCredentials,
-  key: FileKey,
-  abortController?: AbortController,
-): Promise<Blob> => {
-  const thumbnailStream = await downloadFile({
-    bucketId: thumbnailToDownload.bucket_id,
-    fileId: thumbnailToDownload.bucket_file,
-    creds,
-    key,
-    options: abortController && { notifyProgress: () => undefined, abortController },
-  });
-
-  return binaryStreamToBlob(thumbnailStream);
-};
-
 export const setCurrentThumbnail = (
   thumbnailBlob: Blob,
   newThumbnail: Thumbnail,

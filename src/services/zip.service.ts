@@ -16,6 +16,7 @@ export class FlatFolderZip {
   private readonly passThrough: ReadableStream<Uint8Array>;
   private readonly folderName: string;
   private readonly abortController?: AbortController;
+  private isAborted = false;
 
   constructor(folderName: string, opts: FlatFolderZipOpts) {
     this.folderName = folderName;
@@ -35,20 +36,24 @@ export class FlatFolderZip {
     this.finished.catch(() => undefined);
   }
 
+  private get hasBeenAborted(): boolean {
+    return this.isAborted || !!this.abortController?.signal.aborted;
+  }
+
   addFile(name: string, source: ReadableStream<Uint8Array>): void {
-    if (this.abortController?.signal.aborted) return;
+    if (this.hasBeenAborted) return;
 
     this.zip.addFile(name, source);
   }
 
   addFolder(name: string): void {
-    if (this.abortController?.signal.aborted) return;
+    if (this.hasBeenAborted) return;
 
     this.zip.addFolder(name);
   }
 
   async close(): Promise<void> {
-    if (this.abortController?.signal.aborted) {
+    if (this.hasBeenAborted) {
       this.zip.terminate();
       return;
     }
@@ -63,6 +68,7 @@ export class FlatFolderZip {
   }
 
   abort(): void {
+    this.isAborted = true;
     this.zip.terminate();
     this.abortController?.abort('Zip aborted');
   }

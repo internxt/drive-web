@@ -39,14 +39,15 @@ interface GetFileStreamParams {
   downloadProgress?: (progress: number) => void;
 }
 
-interface DownloadFolderAsZipOptions {
+export type SharedFileStreamSource =
+  | { credentials: NetworkCredentials; key: FileKey }
+  | { getSharedFileStream: (file: SharedFiles) => Promise<ReadableStream<Uint8Array>> };
+
+type DownloadFolderAsZipOptions = {
   destination?: FlatFolderZip;
   closeWhenFinished?: boolean;
-  credentials: NetworkCredentials;
-  key: FileKey;
-  isPublicShare?: boolean;
   workspaceId?: string;
-}
+} & SharedFileStreamSource;
 
 export function createFolderByUuid(
   parentFolderUuid: string,
@@ -215,19 +216,23 @@ export async function getFileStream({
 
 type SharedFileWithFileId = SharedFiles & { fileId: string };
 
+const getSharedFileStreamFromCredentials =
+  (credentials: NetworkCredentials, key: FileKey) =>
+  (file: SharedFiles): Promise<ReadableStream<Uint8Array>> =>
+    downloadFileBySize({
+      bucketId: file.bucket as string,
+      fileId: (file as SharedFileWithFileId).fileId,
+      creds: credentials,
+      key,
+      fileSize: Number(file.size),
+    });
+
 const downloadSharedFileForZip = async (
   file: SharedFiles,
-  credentials: NetworkCredentials,
-  key: FileKey,
+  getSharedFileStream: (file: SharedFiles) => Promise<ReadableStream<Uint8Array>>,
 ): Promise<ReadableStream<Uint8Array>> => {
   const fileSize = Number(file.size);
-  const downloadedFileStream = await downloadFileBySize({
-    bucketId: file.bucket as string,
-    fileId: (file as SharedFileWithFileId).fileId,
-    creds: credentials,
-    key,
-    fileSize,
-  });
+  const downloadedFileStream = await getSharedFileStream(file);
 
   const isTooLargeToCache = shouldUseMultipartDownload(fileSize);
   if (isTooLargeToCache) {
@@ -287,6 +292,10 @@ export async function downloadFolderAsZip({
   let allItemsFailed = false;
 
   const workspaceId = options.workspaceId;
+  const getSharedFileStream =
+    'getSharedFileStream' in options
+      ? options.getSharedFileStream
+      : getSharedFileStreamFromCredentials(options.credentials, options.key);
   let totalSize = 0;
   let totalSizeIsReady = false;
   const zip =
@@ -339,6 +348,9 @@ export async function downloadFolderAsZip({
         addUniqueItem(file);
         try {
           updateNumItems();
+          if (!('credentials' in options)) {
+            throw new Error('Own drive folders need network credentials');
+          }
           return await getFileStream({
             file,
             creds: options.credentials,
@@ -401,7 +413,7 @@ export async function downloadFolderAsZip({
             return new Blob([]).stream();
           }
 
-          return await downloadSharedFileForZip(file, options.credentials, options.key);
+          return await downloadSharedFileForZip(file, getSharedFileStream);
         } catch (error: unknown) {
           if (isLostConnectionError(error)) {
             throw error;

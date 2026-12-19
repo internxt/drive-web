@@ -6,10 +6,9 @@ import { OrderDirection } from 'app/core/types';
 import iconService from 'app/drive/services/icon.service';
 import transformItemService from 'app/drive/services/item-transform.service';
 import sizeService from 'app/drive/services/size.service';
-import { downloadPublicThumbnail } from 'app/drive/services/thumbnail.service';
 import { thumbnailableExtension } from 'app/drive/types/file-types';
-import { FileKey } from 'app/network/types/helper-types';
-import { AdvancedSharedItem } from 'app/share/types';
+import { downloadPublicSharedThumbnail } from 'app/share/services/share.service';
+import { AdvancedSharedItem, PublicShareAccess } from 'app/share/types';
 import folderEmptyImage from 'assets/icons/light/folder-open.svg';
 import { t } from 'i18next';
 import { useEffect, useState } from 'react';
@@ -27,11 +26,11 @@ const skinSkeleton = [
 
 type PublicSharedListItemProps = {
   item: AdvancedSharedItem;
-  publicShareKey: FileKey;
+  access: PublicShareAccess;
   onNameClicked: (shareItem: AdvancedSharedItem) => void;
 };
 
-const PublicSharedListItem = ({ item, publicShareKey, onNameClicked }: PublicSharedListItemProps) => {
+const PublicSharedListItem = ({ item, access, onNameClicked }: PublicSharedListItemProps) => {
   const ItemIconComponent = iconService.getItemIcon(item.isFolder, item.type);
   const [thumbnailUrl, setThumbnailUrl] = useState<string>();
   const displayName = transformItemService.getItemPlainNameWithExtension(item) ?? items.getItemDisplayName(item);
@@ -39,18 +38,13 @@ const PublicSharedListItem = ({ item, publicShareKey, onNameClicked }: PublicSha
   useEffect(() => {
     const thumbnail = (item.thumbnails as Thumbnail[] | undefined)?.[0];
     const isThumbnailable = !item.isFolder && !!item.type && thumbnailableExtension.includes(item.type.toLowerCase());
-    if (!thumbnail || !isThumbnailable || !item.credentials) return;
+    if (!thumbnail || !isThumbnailable) return;
 
     let objectUrl: string | undefined;
     let isUnmounted = false;
     const abortController = new AbortController();
 
-    downloadPublicThumbnail(
-      thumbnail,
-      { user: item.credentials.networkUser, pass: item.credentials.networkPass },
-      publicShareKey,
-      abortController,
-    )
+    downloadPublicSharedThumbnail(access, item.uuid, abortController)
       .then((thumbnailBlob) => {
         objectUrl = URL.createObjectURL(thumbnailBlob);
         if (isUnmounted) {
@@ -68,7 +62,7 @@ const PublicSharedListItem = ({ item, publicShareKey, onNameClicked }: PublicSha
       abortController.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [item]);
+  }, [item, access]);
 
   return (
     <div
@@ -129,7 +123,7 @@ const PublicSharedListItem = ({ item, publicShareKey, onNameClicked }: PublicSha
 
 type PublicSharedItemListProps = {
   shareItems: AdvancedSharedItem[];
-  publicShareKey: FileKey;
+  access: PublicShareAccess;
   isLoading: boolean;
   hasError: boolean;
   hasMoreItems: boolean;
@@ -145,7 +139,7 @@ type PublicSharedItemListProps = {
 
 export const PublicSharedItemList = ({
   shareItems,
-  publicShareKey,
+  access,
   isLoading,
   hasError,
   hasMoreItems,
@@ -159,7 +153,7 @@ export const PublicSharedItemList = ({
   contextMenu,
 }: PublicSharedItemListProps) => {
   const itemComposition = (item: AdvancedSharedItem) => (
-    <PublicSharedListItem item={item} publicShareKey={publicShareKey} onNameClicked={onItemDoubleClicked} />
+    <PublicSharedListItem item={item} access={access} onNameClicked={onItemDoubleClicked} />
   );
 
   const emptyStateElement = (

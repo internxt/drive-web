@@ -6,9 +6,9 @@ import { downloadFile, multipartDownloadFile } from 'app/network/download';
 import { MIN_DOWNLOAD_MULTIPART_SIZE } from 'app/network/networkConstants';
 import { binaryStreamToBlob } from 'services/stream.service';
 import { updateDatabaseFileSourceData } from './database.service';
-import { downloadFolderAsZip, moveFolderByUuid } from './folder.service';
-import { addAllSharedFilesToZip } from './filesZip.service';
-import { addAllSharedFoldersToZip } from './foldersZip.service';
+import { downloadFolderAsZip, moveFolderByUuid, SharedFileStreamSource } from './folder.service';
+import { addAllFilesToZip, addAllSharedFilesToZip } from './filesZip.service';
+import { addAllFoldersToZip, addAllSharedFoldersToZip } from './foldersZip.service';
 import { SharedFiles } from '@internxt/sdk/dist/drive/share/types';
 import { FlatFolderZip } from 'services/zip.service';
 
@@ -46,6 +46,7 @@ vi.mock('./filesZip.service', async (importOriginal) => {
   const original = await importOriginal<typeof import('./filesZip.service')>();
   return {
     ...original,
+    addAllFilesToZip: vi.fn(),
     addAllSharedFilesToZip: vi.fn(),
   };
 });
@@ -54,6 +55,7 @@ vi.mock('./foldersZip.service', async (importOriginal) => {
   const original = await importOriginal<typeof import('./foldersZip.service')>();
   return {
     ...original,
+    addAllFoldersToZip: vi.fn(),
     addAllSharedFoldersToZip: vi.fn(),
   };
 });
@@ -236,7 +238,10 @@ describe('Folder Service', () => {
         ...overrides,
       }) as unknown as SharedFiles;
 
-    const downloadSharedFolder = async (sharedFiles: SharedFiles[]) => {
+    const downloadSharedFolder = async (
+      sharedFiles: SharedFiles[],
+      streamSource: SharedFileStreamSource = { credentials: CREDENTIALS, key: KEY },
+    ) => {
       const fileStreams: (ReadableStream | undefined)[] = [];
       vi.mocked(addAllSharedFilesToZip).mockImplementation(async (_path, downloadFn) => {
         for (const sharedFile of sharedFiles) {
@@ -257,7 +262,7 @@ describe('Folder Service', () => {
         filesIterator: vi.fn(),
         updateProgress,
         updateNumItems,
-        options: { credentials: CREDENTIALS, key: KEY, destination: zip, closeWhenFinished: false },
+        options: { ...streamSource, destination: zip, closeWhenFinished: false },
       });
 
       return { result, fileStreams, updateProgress, updateNumItems };
@@ -340,6 +345,21 @@ describe('Folder Service', () => {
       );
     });
 
+    test('when a shared folder is zipped for a visitor, then its files come from the stream provided by the caller and not from share credentials', async () => {
+      const sharedFile = createSharedFile();
+      const providedStream = new ReadableStream<Uint8Array>();
+      const getSharedFileStream = vi.fn().mockResolvedValue(providedStream);
+      const downloadedBlob = new Blob(['downloaded content']);
+      vi.mocked(binaryStreamToBlob).mockResolvedValue(downloadedBlob);
+
+      const { fileStreams } = await downloadSharedFolder([sharedFile], { getSharedFileStream });
+
+      expect(getSharedFileStream).toHaveBeenCalledWith(sharedFile);
+      expect(binaryStreamToBlob).toHaveBeenCalledWith(providedStream);
+      expect(downloadFile).not.toHaveBeenCalled();
+      expect(fileStreams).toHaveLength(1);
+    });
+
     test('When a shared file is cached and not older, then the cached stream is returned without downloading', async () => {
       const sharedFile = createSharedFile({ updatedAt: '2020-01-01T00:00:00.000Z' });
       const mockLruCache = {
@@ -362,6 +382,31 @@ describe('Folder Service', () => {
 
       expect(fileStreams[0]).toBeUndefined();
       expect(result.failedItems).toStrictEqual([sharedFile]);
+      expect(result.allItemsFailed).toBe(true);
+    });
+  });
+
+  describe('Download own drive folder as zip', () => {
+    test('when an own-drive folder is zipped without network credentials, then its file is reported as failed', async () => {
+      vi.mocked(addAllFilesToZip).mockImplementation(async (_path, downloadFn) => {
+        await downloadFn(mockFile);
+        return [mockFile];
+      });
+      vi.mocked(addAllFoldersToZip).mockResolvedValue([]);
+      const zip = { abort: vi.fn(), close: vi.fn(), addFile: vi.fn() } as unknown as FlatFolderZip;
+
+      const result = await downloadFolderAsZip({
+        folder: { id: 1, name: 'Folder', uuid: 'folder-uuid' },
+        isSharedFolder: false,
+        foldersIterator: vi.fn(),
+        filesIterator: vi.fn(),
+        updateProgress: vi.fn(),
+        updateNumItems: vi.fn(),
+        options: { getSharedFileStream: vi.fn(), destination: zip, closeWhenFinished: false },
+      });
+
+      expect(downloadFile).not.toHaveBeenCalled();
+      expect(result.failedItems).toStrictEqual([mockFile]);
       expect(result.allItemsFailed).toBe(true);
     });
   });

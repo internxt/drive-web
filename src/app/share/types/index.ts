@@ -37,3 +37,10 @@ export enum UserRoles {
   Reader = 'reader',
   Owner = 'owner',
 }
+
+/** Everything an anonymous visitor needs to prove access to one public sharing. */
+export interface PublicShareAccess {
+  sharingId: string;
+  code: string;
+  accessToken?: string;
+}
