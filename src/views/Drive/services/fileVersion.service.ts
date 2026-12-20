@@ -41,6 +41,8 @@ export async function downloadVersion(
     workspaceCredentials,
     downloadOptions: {
       downloadName: fileName,
+      // A historical revision shares its UUID with the cached current file.
+      skipFileCache: true,
     },
   });
 }

@@ -106,6 +106,7 @@ describe('File version actions', () => {
       workspaceCredentials,
       downloadOptions: {
         downloadName: 'custom-name',
+        skipFileCache: true,
       },
     });
   });
