@@ -604,6 +604,47 @@ describe('downloadManagerService', () => {
     expect(mockUpdateProgress).toHaveBeenCalledWith(1);
   });
 
+  it('should save the requested historical bytes even when current contents are cached under the same UUID', async () => {
+    const { saveAs } = await import('file-saver');
+    const historicalContents = new Map([
+      ['file-version-a', 'version A'],
+      ['file-version-b', 'version B'],
+    ]);
+    const currentContents = 'version C';
+    vi.mocked(getDatabaseFileSourceData).mockResolvedValue({
+      source: new Blob([currentContents]),
+    } as DriveItemBlobData);
+    vi.mocked(checkIfCachedSourceIsOlder).mockReturnValue(false);
+    vi.mocked(encryptedStorageService.getUser).mockResolvedValue(mockUser);
+
+    const manager = new DownloadManagerService();
+    const downloadFileFromWorkerSpy = vi
+      .spyOn(manager, 'downloadFileFromWorker')
+      .mockImplementation(async (request) => {
+        const contents = historicalContents.get(request.file.fileId ?? '');
+        if (contents === undefined) throw new Error('Unexpected file version requested');
+        saveAs(new Blob([contents]), request.downloadName);
+      });
+
+    for (const [fileId, contents] of historicalContents) {
+      const file = { ...mockFile, fileId, size: contents.length };
+      const downloadTask = await manager.generateTasksForItem({
+        ...getDownloadItem([file]),
+        downloadOptions: { downloadName: fileId + '.txt', skipFileCache: true },
+      });
+      if (!downloadTask) throw new Error('Download task was not created');
+
+      await manager.downloadFile(downloadTask, vi.fn());
+
+      const [savedBlob, savedName] = vi.mocked(saveAs).mock.lastCall ?? [];
+      expect(savedName).toBe(fileId + '.txt');
+      expect(await (savedBlob as Blob).text()).toBe(contents);
+    }
+
+    expect(downloadFileFromWorkerSpy).toHaveBeenCalledTimes(2);
+    expect(getDatabaseFileSourceData).not.toHaveBeenCalled();
+  });
+
   describe('Downloading file from network', () => {
     const downloadItem = getDownloadItem([mockFile]);
 

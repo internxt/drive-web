@@ -49,6 +49,7 @@ export type DownloadItem = {
     areSharedItems?: boolean;
     showErrors?: boolean;
     downloadName?: string;
+    skipFileCache?: boolean;
   };
   createFoldersIterator?: FolderIterator | SharedFolderIterator;
   createFilesIterator?: FileIterator | SharedFileIterator;
@@ -63,6 +64,7 @@ export type DownloadTask = {
     downloadName: string;
     areSharedItems: boolean;
     showErrors: boolean;
+    skipFileCache?: boolean;
   };
   credentials: DownloadCredentials;
   abortController?: AbortController;
@@ -221,6 +223,7 @@ export class DownloadManagerService {
       downloadName,
       areSharedItems: !!downloadItem.downloadOptions?.areSharedItems,
       showErrors: true,
+      ...(downloadItem.downloadOptions?.skipFileCache && { skipFileCache: true }),
     };
 
     const filesIterator = downloadItem.createFilesIterator ?? createFilesIterator;
@@ -302,11 +305,13 @@ export class DownloadManagerService {
 
       let cachedFile: DriveItemBlobData | undefined;
       let isCachedFileOlder = false;
-      try {
-        cachedFile = await getDatabaseFileSourceData({ fileUuid: file.uuid });
-        isCachedFileOlder = checkIfCachedSourceIsOlder({ cachedFile, file });
-      } catch (error) {
-        errorService.reportError(error);
+      if (!options.skipFileCache) {
+        try {
+          cachedFile = await getDatabaseFileSourceData({ fileUuid: file.uuid });
+          isCachedFileOlder = checkIfCachedSourceIsOlder({ cachedFile, file });
+        } catch (error) {
+          errorService.reportError(error);
+        }
       }
 
       if (cachedFile?.source && !isCachedFileOlder) {
