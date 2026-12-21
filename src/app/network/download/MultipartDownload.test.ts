@@ -56,7 +56,6 @@ describe('MultipartDownload ', () => {
   const networkFacade = NetworkFacade.prototype;
 
   beforeEach(() => {
-    vi.resetModules();
     multipartDownload = new MultipartDownload(networkFacade);
   });
 
