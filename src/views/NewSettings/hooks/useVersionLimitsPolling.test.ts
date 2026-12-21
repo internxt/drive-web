@@ -42,7 +42,6 @@ describe('Waiting for the file version limits to change after a plan change', ()
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.clearAllMocks();
   });
 
   test('When the limits change, then the cached versions are cleared and polling stops', async () => {

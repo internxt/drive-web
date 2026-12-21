@@ -253,7 +253,6 @@ describe('Photos view', () => {
   });
 
   beforeEach(() => {
-    vi.clearAllMocks();
     nextFileId = 1;
     givenGallerySize(1000, 600);
     vi.stubGlobal('ResizeObserver', FakeResizeObserver);
@@ -268,7 +267,6 @@ describe('Photos view', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     resizeObservers.clear();
     act(() => toast.remove());
   });

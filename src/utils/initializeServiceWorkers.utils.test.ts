@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { initializeServiceWorkers } from './initializeServiceWorkers.utils';
 
 describe('Initialize Service Workers', () => {
@@ -23,10 +23,6 @@ describe('Initialize Service Workers', () => {
       getRegistration: mockGetRegistration,
       ready: mockReady,
     } as unknown as ServiceWorkerContainer);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   test('When service workers are supported, then it registers both StreamSaver and video streaming workers', async () => {

@@ -112,7 +112,6 @@ describe('Thumbnail Service', () => {
     });
 
     afterEach(() => {
-      vi.restoreAllMocks();
       URL.createObjectURL = originalCreateObjectURL;
       URL.revokeObjectURL = originalRevokeObjectURL;
     });
@@ -240,7 +239,6 @@ describe('Thumbnail Service', () => {
     });
 
     afterEach(() => {
-      vi.unstubAllGlobals();
       URL.createObjectURL = originalCreateObjectURL;
     });
 
@@ -299,10 +297,6 @@ describe('Thumbnail Service', () => {
       const realResizer = await vi.importActual<typeof import('react-image-file-resizer')>('react-image-file-resizer');
       convertImageForPreviewSpy.mockImplementation(convertImageForPreview);
       vi.mocked(Resizer.imageFileResizer).mockImplementation(realResizer.default.imageFileResizer);
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
     });
 
     test('When a TIFF is uploaded, then a thumbnail is generated from its converted preview', async () => {

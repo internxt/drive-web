@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { QueueObject } from 'async';
 import { QueueUtilsService } from './queueUtils';
 
@@ -12,10 +12,6 @@ describe('QueueUtilsService', () => {
 
   beforeEach(() => {
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    consoleWarnSpy.mockRestore();
   });
 
   describe('Getting the concurrency depending on the browser performance', () => {

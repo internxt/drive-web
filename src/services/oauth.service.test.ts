@@ -1,6 +1,6 @@
 import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import envService from 'services/env.service';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as oauthService from './oauth.service';
 import { OAuthMessageType } from './oauth.service';
 
@@ -54,10 +54,6 @@ describe('OAuth authentication service', () => {
         origin: 'https://meet.internxt.com',
       },
     };
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('Successful authentication', () => {

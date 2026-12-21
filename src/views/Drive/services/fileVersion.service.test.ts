@@ -35,8 +35,6 @@ describe('File version actions', () => {
       getFileVersionLimits: vi.fn(),
     };
 
-    vi.clearAllMocks();
-
     mockSdkFactory({ createNewStorageClient: storageClientMock });
   });
 
