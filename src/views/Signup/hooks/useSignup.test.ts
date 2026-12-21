@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { SdkFactory } from 'app/core/factory/sdk';
 import * as bip39 from 'bip39';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useSignUp } from './useSignup';
 
 vi.mock('utils', () => ({
@@ -10,8 +10,8 @@ vi.mock('utils', () => ({
 
 vi.mock('@internxt/lib', () => ({
   aes: {
-    encrypt: vi.fn().mockReturnValue('mock-encrypted'),
-    decrypt: vi.fn().mockReturnValue('mock-decrypted'),
+    encrypt: vi.fn(() => 'mock-encrypted'),
+    decrypt: vi.fn(() => 'mock-decrypted'),
   },
 }));
 
@@ -19,61 +19,64 @@ vi.mock('bip39', async () => {
   const actual = await vi.importActual<typeof import('bip39')>('bip39');
   return {
     ...actual,
-    generateMnemonic: vi.fn().mockReturnValue('mock-mnemonic'),
+    generateMnemonic: vi.fn(() => 'mock-mnemonic'),
   };
 });
 
 vi.mock('services/auth.service', () => ({
-  readReferalCookie: vi.fn().mockReturnValue('mock-referral'),
+  readReferalCookie: vi.fn(() => 'mock-referral'),
 }));
 
-vi.mock('app/core/factory/sdk', () => ({
-  SdkFactory: {
-    getNewApiInstance: vi.fn().mockReturnValue({
-      createAuthClient: vi.fn().mockReturnValue({
-        register: vi.fn().mockResolvedValue({
-          token: 'mock-token',
-          user: {
-            userId: 'mock-user-id',
-            mnemonic: 'mock-decrypted-mnemonic',
-            appSumoDetails: 'mock-appSumoDetails',
-            avatar: 'mock-avatar',
-            keys: {
-              ecc: {
-                privateKey: 'mock-private-key',
-                publicKey: 'mock-public-key',
-              },
-              kyber: {
-                publicKey: '',
-                privateKey: '',
-              },
-            },
+vi.mock('app/core/factory/sdk', () => {
+  const authClient = {
+    register: vi.fn(async () => ({
+      token: 'mock-token',
+      user: {
+        userId: 'mock-user-id',
+        mnemonic: 'mock-decrypted-mnemonic',
+        appSumoDetails: 'mock-appSumoDetails',
+        avatar: 'mock-avatar',
+        keys: {
+          ecc: {
+            privateKey: 'mock-private-key',
+            publicKey: 'mock-public-key',
           },
-        }),
-        registerPreCreatedUser: vi.fn().mockResolvedValue({
-          token: 'mock-token',
-          user: {
-            userId: 'mock-user-id',
-            mnemonic: 'mock-encrypted-mnemonic',
-            keys: {
-              ecc: {
-                privateKey: 'mock-private-key',
-                publicKey: 'mock-public-key',
-              },
-              kyber: {
-                publicKey: '',
-                privateKey: '',
-              },
-            },
+          kyber: {
+            publicKey: '',
+            privateKey: '',
           },
-        }),
-      }),
-    }),
-  },
-}));
+        },
+      },
+    })),
+    registerPreCreatedUser: vi.fn(async () => ({
+      token: 'mock-token',
+      user: {
+        userId: 'mock-user-id',
+        mnemonic: 'mock-encrypted-mnemonic',
+        keys: {
+          ecc: {
+            privateKey: 'mock-private-key',
+            publicKey: 'mock-public-key',
+          },
+          kyber: {
+            publicKey: '',
+            privateKey: '',
+          },
+        },
+      },
+    })),
+  };
+  const apiInstance = { createAuthClient: vi.fn(() => authClient) };
+
+  return {
+    SdkFactory: {
+      getNewApiInstance: vi.fn(() => apiInstance),
+    },
+  };
+});
 
 vi.mock('app/crypto/services/keys.service', () => ({
-  getKeys: vi.fn().mockResolvedValue({
+  getKeys: vi.fn(async () => ({
     ecc: {
       privateKey: 'mock-private-key',
       publicKeyEncrypted: 'mock-public-key',
@@ -82,21 +85,17 @@ vi.mock('app/crypto/services/keys.service', () => ({
       publicKey: 'mock-private-kyber-key',
       privateKeyEncrypted: 'mock-public-kyber-key',
     },
-  }),
+  })),
 }));
 
 vi.mock('app/crypto/services/utils', () => ({
-  decryptTextWithKey: vi.fn().mockReturnValue('mock-decrypted-mnemonic'),
-  encryptTextWithKey: vi.fn().mockReturnValue('mock-encrypted-mnemonic'),
-  encryptText: vi.fn().mockReturnValue('mock-encrypted-text'),
-  passToHash: vi.fn().mockReturnValue({ hash: 'mock-hash', salt: 'mock-salt' }),
+  decryptTextWithKey: vi.fn(() => 'mock-decrypted-mnemonic'),
+  encryptTextWithKey: vi.fn(() => 'mock-encrypted-mnemonic'),
+  encryptText: vi.fn(() => 'mock-encrypted-text'),
+  passToHash: vi.fn(() => ({ hash: 'mock-hash', salt: 'mock-salt' })),
 }));
 
 describe('useSignUp', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   it('When the custom hook is called, then returns the correct functions', () => {
     const { result } = renderHook(() => useSignUp('activate'));
     expect(result.current).toHaveProperty('doRegister');

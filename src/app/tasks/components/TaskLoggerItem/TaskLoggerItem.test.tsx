@@ -7,16 +7,16 @@ import { getFolderToUpload } from 'testUtils/fixtures/upload.fixtures';
 import { RetryableTask, RetryableTaskStatus, RetryableTaskType } from 'app/network/RetryManager';
 
 vi.mock('react-redux', () => ({
-  useSelector: vi.fn().mockReturnValue(null),
+  useSelector: vi.fn(() => null),
   useDispatch: vi.fn(),
 }));
 
 vi.mock('../../hooks/useOpen', () => ({
-  useOpenItem: vi.fn().mockReturnValue({ openItem: vi.fn() }),
+  useOpenItem: vi.fn(() => ({ openItem: vi.fn() })),
 }));
 
 vi.mock('../../hooks/useRetry', () => ({
-  useRetryDownload: vi.fn().mockReturnValue({ retryDownload: vi.fn() }),
+  useRetryDownload: vi.fn(() => ({ retryDownload: vi.fn() })),
 }));
 
 const mockUploadRepository = vi.hoisted(() => ({

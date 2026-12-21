@@ -18,15 +18,11 @@ describe('Initialize Service Workers', () => {
     mockGetRegistration = vi.fn().mockResolvedValue(undefined);
     mockReady = Promise.resolve({} as ServiceWorkerRegistration);
 
-    Object.defineProperty(global.navigator, 'serviceWorker', {
-      writable: true,
-      configurable: true,
-      value: {
-        register: mockRegister,
-        getRegistration: mockGetRegistration,
-        ready: mockReady,
-      },
-    });
+    vi.spyOn(global.navigator, 'serviceWorker', 'get').mockReturnValue({
+      register: mockRegister,
+      getRegistration: mockGetRegistration,
+      ready: mockReady,
+    } as unknown as ServiceWorkerContainer);
   });
 
   afterEach(() => {

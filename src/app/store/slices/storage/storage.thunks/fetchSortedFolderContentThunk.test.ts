@@ -101,10 +101,6 @@ describe('Thunk of fetch sorted folder content', () => {
     } as StorageState,
   });
 
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   test('When an error occurs during fetch, then an error indicating so is thrown', async () => {
     const mockError = new Error('Network error');
 

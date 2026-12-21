@@ -1,5 +1,5 @@
 import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, Mock, vi } from 'vitest';
 import { PlanState } from '../store/slices/plan';
 import { getPlanState, getStoragePlan } from 'testUtils/fixtures/plan.fixtures';
 import { BannerManager } from './BannerManager';
@@ -62,10 +62,6 @@ describe('BannerManager - showFreeBanner', () => {
 
   const futureDate = new Date('2025-06-10');
   const expiredDate = new Date('2025-05-01');
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   it('returns true for free banner when conditions are met', () => {
     (localStorageService.get as Mock).mockReturnValue('');
@@ -150,10 +146,6 @@ describe('BannerManager - showSubscriptionBanner', () => {
   });
 
   const futureDate = new Date('2025-06-10');
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   it('returns true when user has a valid subscription plan', () => {
     (localStorageService.get as Mock).mockReturnValue('');

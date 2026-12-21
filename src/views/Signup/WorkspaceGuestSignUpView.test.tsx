@@ -31,197 +31,189 @@ vi.mock('react-hook-form', () => ({
   SubmitHandler: vi.fn(),
   useForm: () => ({
     register: vi.fn(),
-    handleSubmit: vi.fn().mockImplementation(createHandleSubmitMock),
+    handleSubmit: vi.fn(createHandleSubmitMock),
     formState: { errors: {}, isValid: true },
     control: vi.fn(),
     watch: vi.fn((name: keyof typeof mockValues) => mockValues[name]),
   }),
-  useWatch: vi.fn().mockReturnValue(''),
+  useWatch: vi.fn(() => ''),
+}));
+
+vi.mock('react-helmet-async', () => ({
+  Helmet: vi.fn(),
+}));
+
+vi.mock('./hooks/useInvitationValidation', () => ({
+  useInvitationValidation: vi.fn(() => ({
+    invitationValidation: { isLoading: false, isValid: true },
+  })),
+}));
+
+vi.mock('./hooks/useGuestSignupState', () => ({
+  useGuestSignupState: vi.fn(() => ({
+    isValidPassword: true,
+    setIsValidPassword: vi.fn(),
+    signupError: undefined,
+    setSignupError: vi.fn(),
+    showError: false,
+    setShowError: vi.fn(),
+    isLoading: false,
+    setIsLoading: vi.fn(),
+    passwordState: { tag: 'success', label: '' },
+    setPasswordState: vi.fn(),
+    invitationId: 'test-invitation',
+    setInvitationId: vi.fn(),
+    showPasswordIndicator: false,
+    setShowPasswordIndicator: vi.fn(),
+    pendingSetupEmail: null,
+    setPendingSetupEmail: vi.fn(),
+    user: null,
+    mnemonic: null,
+  })),
+}));
+
+vi.mock('./hooks/useGuestSignupForm', () => ({
+  useGuestSignupForm: vi.fn(() => ({ bottomInfoError: undefined })),
+}));
+
+vi.mock('@phosphor-icons/react', () => ({
+  Info: () => <div>Mocked Info Icon</div>,
+  WarningCircle: () => <div>Mocked Warning Circle Icon</div>,
+  CheckCircle: () => <div>Mocked Check Circle Icon</div>,
+  CheckCircleIcon: () => <div>Mocked Check Circle Icon</div>,
+  WarningCircleIcon: () => <div>Mocked Warning Circle Icon</div>,
+  Eye: () => <div>Mocked Eye Icon</div>,
+  EyeSlash: () => <div>Mocked Eye Slash Icon</div>,
+  MagnifyingGlass: () => <div>Mocked Magnifyin Glass Icon</div>,
+  Warning: () => <div>Mocked Warning Icon</div>,
+  WarningOctagon: () => <div>Mocked Warning Octagon Icon</div>,
+  X: () => <div>Mocked X Icon</div>,
+}));
+
+vi.mock('components/PasswordInput', () => {
+  return {
+    __esModule: true,
+    default: vi.fn(({ register, ...props }) => (
+      <input
+        data-testid="password-input"
+        type="password"
+        placeholder={props.placeholder}
+        className={props.className}
+        onFocus={props.onFocus}
+        maxLength={props.maxLength}
+        ref={register}
+      />
+    )),
+  };
+});
+
+vi.mock('./hooks/useSignup', () => ({
+  useSignUp: vi.fn(() => ({ doRegisterPreCreatedUser: vi.fn() })),
+}));
+
+vi.mock('components/PasswordStrengthIndicator', () => ({
+  default: {
+    PasswordStrengthIndicator: () => <div>Mocked Password Strength Indicator</div>,
+  },
+}));
+
+vi.mock('services/error.service', () => ({
+  default: {
+    castError: vi.fn((e) => ({ message: e.message || 'Default error message' })),
+    reportError: vi.fn(),
+  },
+}));
+
+vi.mock('services/local-storage.service', () => ({
+  default: {
+    get: vi.fn(),
+    clear: vi.fn(),
+    set: vi.fn(),
+  },
+}));
+vi.mock('services/encrypted-storage.service', () => ({
+  default: {
+    getToken: vi.fn(),
+    setToken: vi.fn(),
+    getUser: vi.fn(),
+  },
+}));
+vi.mock('services/navigation.service', () => ({
+  default: {
+    push: vi.fn(),
+    history: {
+      location: {
+        search: { email: 'mock@email.com' },
+      },
+    },
+  },
+}));
+
+vi.mock('../../app/i18n/provider/TranslationProvider', () => ({
+  useTranslationContext: () => ({ translate: (value: string) => value }),
+}));
+
+vi.mock('components', () => ({
+  ExpiredLinkView: vi.fn(() => <div>Mocked Expired Link View</div>),
+}));
+
+vi.mock('query-string', async () => {
+  const actual = await vi.importActual<typeof import('query-string')>('query-string');
+  const mockParse = vi.fn((input: string) => input);
+  return {
+    ...actual,
+    default: { ...actual, parse: mockParse },
+    parse: mockParse,
+  };
+});
+
+vi.mock('react-redux', () => ({
+  useSelector: vi.fn(),
+  useDispatch: vi.fn(() => vi.fn()),
+}));
+
+vi.mock('./utils', () => ({
+  onChangePasswordHandler: vi.fn(),
+}));
+
+vi.mock('services/workspace.service', () => ({
+  default: {
+    validateWorkspaceInvitation: vi.fn(() => true),
+  },
+}));
+
+vi.mock('../../app/store/hooks', () => ({
+  useAppDispatch: vi.fn(() => vi.fn()),
+}));
+
+vi.mock('../../app/store/slices/plan', () => ({
+  planThunks: {
+    initializeThunk: vi.fn(),
+  },
+}));
+
+vi.mock('../../app/store/slices/referrals', () => ({
+  referralsThunks: {
+    initializeThunk: vi.fn(),
+  },
+}));
+
+vi.mock('../../app/store/slices/user', () => ({
+  userThunks: {
+    initializeUserThunk: vi.fn(),
+    setUserThunk: vi.fn(),
+  },
 }));
 
 describe('onSubmit', () => {
   beforeAll(() => {
     globalThis.Buffer = Buffer;
-
-    vi.spyOn(globalThis, 'decodeURIComponent').mockImplementation((value) => {
-      return value;
-    });
-
-    vi.mock('react-helmet-async', () => ({
-      Helmet: vi.fn(),
-    }));
-
-    vi.mock('./hooks/useInvitationValidation', () => ({
-      useInvitationValidation: vi.fn().mockReturnValue({
-        invitationValidation: { isLoading: false, isValid: true },
-      }),
-    }));
-
-    vi.mock('./hooks/useGuestSignupState', () => ({
-      useGuestSignupState: vi.fn().mockReturnValue({
-        isValidPassword: true,
-        setIsValidPassword: vi.fn(),
-        signupError: undefined,
-        setSignupError: vi.fn(),
-        showError: false,
-        setShowError: vi.fn(),
-        isLoading: false,
-        setIsLoading: vi.fn(),
-        passwordState: { tag: 'success', label: '' },
-        setPasswordState: vi.fn(),
-        invitationId: 'test-invitation',
-        setInvitationId: vi.fn(),
-        showPasswordIndicator: false,
-        setShowPasswordIndicator: vi.fn(),
-        pendingSetupEmail: null,
-        setPendingSetupEmail: vi.fn(),
-        user: null,
-        mnemonic: null,
-      }),
-    }));
-
-    vi.mock('./hooks/useGuestSignupForm', () => ({
-      useGuestSignupForm: vi.fn().mockReturnValue({ bottomInfoError: undefined }),
-    }));
-
-    vi.mock('@phosphor-icons/react', () => ({
-      Info: () => <div>Mocked Info Icon</div>,
-      WarningCircle: () => <div>Mocked Warning Circle Icon</div>,
-      CheckCircle: () => <div>Mocked Check Circle Icon</div>,
-      CheckCircleIcon: () => <div>Mocked Check Circle Icon</div>,
-      WarningCircleIcon: () => <div>Mocked Warning Circle Icon</div>,
-      Eye: () => <div>Mocked Eye Icon</div>,
-      EyeSlash: () => <div>Mocked Eye Slash Icon</div>,
-      MagnifyingGlass: () => <div>Mocked Magnifyin Glass Icon</div>,
-      Warning: () => <div>Mocked Warning Icon</div>,
-      WarningOctagon: () => <div>Mocked Warning Octagon Icon</div>,
-      X: () => <div>Mocked X Icon</div>,
-    }));
-
-    vi.mock('components/PasswordInput', () => {
-      return {
-        __esModule: true,
-        default: vi.fn(({ register, ...props }) => (
-          <input
-            data-testid="password-input"
-            type="password"
-            placeholder={props.placeholder}
-            className={props.className}
-            onFocus={props.onFocus}
-            maxLength={props.maxLength}
-            ref={register}
-          />
-        )),
-      };
-    });
-
-    vi.mock('./hooks/useSignup', () => ({
-      useSignUp: vi.fn().mockReturnValue({ doRegisterPreCreatedUser: vi.fn() }),
-    }));
-
-    vi.mock('components/PasswordStrengthIndicator', () => ({
-      default: {
-        PasswordStrengthIndicator: () => <div>Mocked Password Strength Indicator</div>,
-      },
-    }));
-
-    vi.mock('services/error.service', () => ({
-      default: {
-        castError: vi.fn().mockImplementation((e) => ({ message: e.message || 'Default error message' })),
-        reportError: vi.fn(),
-      },
-    }));
-
-    vi.mock('services/local-storage.service', () => ({
-      default: {
-        get: vi.fn(),
-        clear: vi.fn(),
-        set: vi.fn(),
-      },
-    }));
-    vi.mock('services/encrypted-storage.service', () => ({
-      default: {
-        getToken: vi.fn(),
-        setToken: vi.fn(),
-        getUser: vi.fn(),
-      },
-    }));
-    vi.mock('services/navigation.service', () => ({
-      default: {
-        push: vi.fn(),
-        history: {
-          location: {
-            search: { email: 'mock@email.com' },
-          },
-        },
-      },
-    }));
-
-    vi.mock('../../app/i18n/provider/TranslationProvider', () => ({
-      useTranslationContext: vi.fn().mockReturnValue({
-        translate: vi.fn().mockImplementation((value: string) => {
-          return value;
-        }),
-      }),
-    }));
-
-    vi.mock('components', () => ({
-      ExpiredLinkView: vi.fn(() => <div>Mocked Expired Link View</div>),
-    }));
-
-    vi.mock('query-string', async () => {
-      const actual = await vi.importActual<typeof import('query-string')>('query-string');
-      const mockParse = vi.fn().mockImplementation((input: string) => input);
-      return {
-        ...actual,
-        default: { ...actual, parse: mockParse },
-        parse: mockParse,
-      };
-    });
-
-    vi.mock('react-redux', () => ({
-      useSelector: vi.fn(),
-      useDispatch: vi.fn(() => vi.fn()),
-    }));
-
-    vi.mock('./utils', () => ({
-      onChangePasswordHandler: vi.fn(),
-    }));
-
-    vi.mock('services/workspace.service', () => ({
-      default: {
-        validateWorkspaceInvitation: vi.fn().mockImplementation(() => {
-          return true;
-        }),
-      },
-    }));
-
-    vi.mock('../../app/store/hooks', () => ({
-      useAppDispatch: vi.fn().mockReturnValue(vi.fn()),
-    }));
-
-    vi.mock('../../app/store/slices/plan', () => ({
-      planThunks: {
-        initializeThunk: vi.fn(),
-      },
-    }));
-
-    vi.mock('../../app/store/slices/referrals', () => ({
-      referralsThunks: {
-        initializeThunk: vi.fn(),
-      },
-    }));
-
-    vi.mock('../../app/store/slices/user', () => ({
-      userThunks: {
-        initializeUserThunk: vi.fn(),
-        setUserThunk: vi.fn(),
-      },
-    }));
   });
 
   beforeEach(() => {
-    vi.resetModules();
+    vi.spyOn(globalThis, 'decodeURIComponent').mockImplementation((value) => {
+      return value;
+    });
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
       if (key === 'newApi') return mockApi;
       if (key === 'secret') return mockSecret;

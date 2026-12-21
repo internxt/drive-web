@@ -16,17 +16,17 @@ vi.mock('services/stream.service', () => ({
 }));
 
 vi.mock('services', () => ({
-  isFileSizePreviewable: vi.fn().mockReturnValue(true),
+  isFileSizePreviewable: vi.fn(() => true),
 }));
 
 vi.mock('app/drive/components/FileViewer/utils/fileViewerUtils', () => ({
-  getIsTypeAllowedAndFileExtensionGroupValues: vi.fn().mockReturnValue({ isTypeAllowed: true }),
+  getIsTypeAllowedAndFileExtensionGroupValues: vi.fn(() => ({ isTypeAllowed: true })),
 }));
 
 vi.mock('services/error.service', () => ({
   default: {
     reportError: vi.fn(),
-    castError: vi.fn().mockImplementation((e) => ({ message: e.message ?? 'Default error message' })),
+    castError: vi.fn((e) => ({ message: e.message ?? 'Default error message' })),
   },
 }));
 

@@ -19,7 +19,7 @@ vi.mock('app/contexts/dialog-manager/useActionDialog', () => ({
 
 vi.mock('utils', () => ({
   handleExportBackupKey: vi.fn(),
-  generateCaptchaToken: vi.fn().mockResolvedValue('mocked-captcha-token'),
+  generateCaptchaToken: vi.fn(async () => 'mocked-captcha-token'),
 }));
 
 const translate = vi.fn((key: string) => key);

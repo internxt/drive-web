@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import useVpnAuth from './useVpnAuth';
 import vpnAuthService from 'services/vpnAuth.service';
 
@@ -13,10 +13,6 @@ vi.mock('services/vpnAuth.service', () => ({
 }));
 
 describe('VPN authentication management', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   describe('VPN auth is enabled', () => {
     const isVpnAuth = true;
 

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { match } from 'react-router';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { SharingMeta } from '@internxt/sdk/dist/drive/share/types';
 import { ErrorMessages } from 'app/core/constants';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
@@ -9,7 +9,7 @@ import errorService from 'services/error.service';
 import ShareFileView from './ShareFileView';
 
 vi.mock('app/store/hooks', () => ({
-  useAppSelector: vi.fn().mockReturnValue(false),
+  useAppSelector: vi.fn(() => false),
   useAppDispatch: vi.fn(),
 }));
 
@@ -19,7 +19,7 @@ vi.mock('app/i18n/provider/TranslationProvider', () => ({
 
 const FILE_SIZE = 1000;
 const SHARING_ID = 'f32a91da-c799-4e13-aa17-8c4d9e0323c9';
-const BANNER_WAIT_TIMEOUT_MS = 4000;
+const BANNER_DELAY_MS = 3000;
 
 const sharingMeta = {
   encryptionKey: 'abcd',
@@ -51,6 +51,10 @@ const startDownload = async () => {
 };
 
 describe('Public shared file download', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(shareService, 'getPublicSharingMeta').mockResolvedValue(sharingMeta);
@@ -146,10 +150,12 @@ describe('Public shared file download', () => {
   test('when the file has been downloaded, then the Internxt banner is shown shortly after', async () => {
     const { getByText } = await renderLoadedView();
     const isBannerVisibleBeforeDownload = getByText('Try out Internxt').checkVisibility();
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
 
     fireEvent.click(getByText('actions.download'));
+    await act(() => vi.advanceTimersByTimeAsync(BANNER_DELAY_MS));
 
-    await waitFor(() => expect(getByText('Try out Internxt')).toBeVisible(), { timeout: BANNER_WAIT_TIMEOUT_MS });
+    expect(getByText('Try out Internxt')).toBeVisible();
     expect(isBannerVisibleBeforeDownload).toBe(false);
   });
 });
