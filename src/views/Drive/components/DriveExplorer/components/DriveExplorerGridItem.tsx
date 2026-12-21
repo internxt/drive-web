@@ -81,7 +81,7 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
       role="none"
       ref={itemRef}
       className={`${selectedClassNames} ${isDraggingOverClassNames} ${isDraggingClassNames}
-        group relative box-border aspect-square rounded-lg p-4 hover:bg-gray-1`}
+        group relative box-border flex min-h-0 aspect-square flex-col rounded-lg p-4 hover:bg-gray-1`}
       onContextMenu={handleRightClick}
       onClick={onItemClicked}
       onMouseDown={(e) => {
@@ -130,7 +130,7 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
           </div>
         )}
       </Menu>
-      <div className="flex h-4/6 w-full items-center justify-center drop-shadow-soft">
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center drop-shadow-soft">
         {item.currentThumbnail ? (
           <div className="h-full w-full">
             <img
@@ -143,7 +143,7 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
           <ItemIconComponent className="m-auto h-1/2 w-1/2" />
         )}
       </div>
-      <div className="mt-3 text-center">
+      <div className="mt-3 shrink-0 text-center">
         <div className="mb-1">
           <span
             role="none"

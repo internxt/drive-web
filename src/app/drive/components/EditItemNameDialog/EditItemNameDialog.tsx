@@ -2,6 +2,7 @@ import { Button, Modal, Input } from '@internxt/ui';
 import { DriveFolderMetadataPayload } from 'app/drive/types/index';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import { useAppDispatch } from 'app/store/hooks';
+import { uiActions } from 'app/store/slices/ui';
 import storageThunks from 'app/store/slices/storage/storage.thunks';
 import { FC, useEffect, useState } from 'react';
 import { DriveItemData } from 'app/drive/types';
@@ -21,6 +22,16 @@ const EditItemNameDialog: FC<EditItemNameDialogProps> = ({ item, isOpen, resourc
   const [isLoading, setIsLoading] = useState(false);
   const [newItemName, setNewItemName] = useState('');
   const itemName = item?.plainName ?? '';
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    dispatch(uiActions.setIsEditItemNameDialogOpen(true));
+    return () => {
+      dispatch(uiActions.setIsEditItemNameDialogOpen(false));
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     setNewItemName(itemName);
