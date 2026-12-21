@@ -10,6 +10,8 @@ vi.mock('app/i18n/provider/TranslationProvider', () => ({
   useTranslationContext: () => ({ translate: (key: string) => key }),
 }));
 
+// Required: importing storage.thunks directly hits a pre-existing circular import (`storageExtraReducers` accessed
+// before initialization in storage/index.ts); the app avoids it because the store loads first.
 vi.mock('app/store/slices/storage/storage.thunks', () => ({ default: {} }));
 
 const aFile = { uuid: 'report-uuid', name: 'report', plainName: 'report', isFolder: false } as DriveItemData;

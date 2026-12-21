@@ -23,6 +23,7 @@ import { DriveItemData, DriveItemDetails, SortField } from 'app/drive/types';
 import EditItemNameDialog from 'app/drive/components/EditItemNameDialog/EditItemNameDialog';
 import ShareWithTeamDialog from 'app/drive/components/ShareWithTeamDialog/ShareWithTeamDialog';
 import DriveExplorerListItem from './DriveExplorerListItem';
+import { openDriveItem } from './openDriveItem';
 import {
   contextMenuDriveFolderNotSharedLink,
   contextMenuDriveFolderShared,
@@ -522,13 +523,7 @@ const DriveExplorerListContent: React.FC<DriveExplorerListProps> = memo((props) 
           skinSkeleton={skeleton}
           emptyState={<></>}
           onNextPage={onEndOfScroll}
-          onEnterPressed={(driveItem) => {
-            if (driveItem.isFolder) {
-              navigationService.pushFolder(driveItem.uuid, selectedWorkspace?.workspaceUser.workspaceId);
-            } else {
-              navigationService.pushFile(driveItem.uuid, selectedWorkspace?.workspaceUser.workspaceId);
-            }
-          }}
+          onEnterPressed={(driveItem) => openDriveItem(driveItem, selectedWorkspace?.workspaceUser.workspaceId)}
           hasMoreItems={hasMoreItems}
           menu={menu}
           selectedItems={props.selectedItems}

@@ -18,6 +18,7 @@ import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import { StarIcon, WarningCircle } from '@phosphor-icons/react';
 import { FileStatus } from '@internxt/sdk/dist/drive/storage/types';
 import { Translate } from 'app/i18n/types';
+import { isItemInteractive } from './openDriveItem';
 import { useAppSelector } from 'app/store/hooks';
 import workspacesSelectors from 'app/store/slices/workspaces/workspaces.selectors';
 
@@ -26,10 +27,6 @@ const getItemClassNames = (isSelected: boolean, isDraggingOver: boolean, isDragg
   const draggingOverClass = isDraggingOver ? 'drag-over-effect' : '';
   const draggingClass = isDragging ? 'is-dragging' : '';
   return `${selectedClass} ${draggingOverClass} ${draggingClass} file-list-item group`;
-};
-
-const isItemInteractive = (item: DriveExplorerItemProps['item']): boolean => {
-  return (item.isFolder && !item.deleted) || (!item.isFolder && item.status === 'EXISTS');
 };
 
 const HOURS_IN_A_DAY = 24;
