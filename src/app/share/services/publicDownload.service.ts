@@ -31,7 +31,7 @@ export class PublicFilesDownloader {
     fileSize: number,
     options?: DownloadFileOptions,
   ): Promise<ReadableStream<Uint8Array>> {
-    const { encryptionKey } = await this.getFileLink(fileUuid);
+    const { urls, encryptionKey } = await this.getFileLink(fileUuid);
     const networkFacade = new NetworkFacade(this.createNetworkWithDriveLinks(fileSize));
     // The bucket key is intentionally empty: options.key overrides the key derived from it
     const emptyBucketKey = Buffer.alloc(0);
@@ -41,7 +41,8 @@ export class PublicFilesDownloader {
       abortController: options?.abortController,
     };
 
-    if (shouldUseMultipartDownload(fileSize)) {
+    // Old files can be split in several urls, which can't be downloaded by ranges
+    if (shouldUseMultipartDownload(fileSize) && urls.length === 1) {
       return new MultipartDownload(networkFacade).downloadFile({
         bucketId: '',
         fileId: fileUuid,

@@ -139,4 +139,21 @@ describe('Download of public shared files', () => {
     expect(await readContent(stream)).toBe(CONTENT.toString());
     expect(fetchMock.mock.calls[0][1].headers.Range).toBe(`bytes=0-${CONTENT.length - 1}`);
   });
+
+  test('When a large file is split in several urls, then they are joined in order', async () => {
+    vi.mocked(shouldUseMultipartDownload).mockReturnValueOnce(true);
+    const encrypted = encrypt(CONTENT);
+    const urls = ['https://storage.test/1', 'https://storage.test/2'];
+    requestLinks.mockResolvedValue({ links: [createLink({ urls })] });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(new Uint8Array(encrypted.subarray(0, 10))))
+      .mockResolvedValueOnce(new Response(new Uint8Array(encrypted.subarray(10))));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const stream = await new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile('file-uuid', CONTENT.length);
+
+    expect(await readContent(stream)).toBe(CONTENT.toString());
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(urls);
+  });
 });
