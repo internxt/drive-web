@@ -72,6 +72,7 @@ const TwoFactorAuthentication = ({ password }: { password: string }): JSX.Elemen
         isOpen={enableModalOpen}
         onClose={() => setEnableModalOpen(false)}
         onEnabled={() => setStatus('enabled')}
+        password={password}
       />
       <TwoFactorAuthenticationDisableModal
         isOpen={disableModalOpen}
