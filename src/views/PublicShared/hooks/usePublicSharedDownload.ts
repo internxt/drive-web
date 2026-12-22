@@ -83,12 +83,12 @@ const usePublicSharedDownload = ({
     const { bucket, fileId, uuid } = shareItem;
     if (!isTypeAllowed(shareItem) || !isFileSizePreviewable(Number(shareItem.size)) || !bucket || !fileId) return;
 
-    const downloader = new PublicFilesDownloader(
+    const previewDownloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
       { type: PublicDownloadType.File, fileUuids: [uuid], token: resourcesToken },
     );
 
-    downloader
+    previewDownloader
       .downloadFile(uuid, Number(shareItem.size), {
         notifyProgress: (totalBytes, downloadedBytes) => {
           if (previewRequestIdRef.current === requestId) {

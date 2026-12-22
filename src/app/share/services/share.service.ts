@@ -34,7 +34,7 @@ import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
 import { FlatFolderZip } from 'services/zip.service';
 import notificationsService, { ToastType } from '../../notifications/services/notifications.service';
-import { AdvancedSharedItem, PublicShareAccess } from '../types';
+import { AdvancedSharedItem, PublicSharingAuth } from '../types';
 import { PublicFilesDownloader } from './publicDownload.service';
 import { domainManager } from './DomainManager';
 import { generateCaptchaToken } from 'utils';
@@ -481,16 +481,17 @@ class DirectoryPublicSharedFolderIterator implements Iterator<SharedFolders> {
   }
 }
 
+interface PublicSharedFilesQuery extends PublicSharingAuth {
+  directoryId: string;
+  resourcesToken?: string;
+}
+
 class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
   private page: number;
   private itemsPerPage: number;
-  private readonly queryValues: { directoryId: string; resourcesToken?: string } & PublicShareAccess;
+  private readonly queryValues: PublicSharedFilesQuery;
 
-  constructor(
-    queryValues: { directoryId: string; resourcesToken?: string } & PublicShareAccess,
-    page?: number,
-    itemsPerPage?: number,
-  ) {
+  constructor(queryValues: PublicSharedFilesQuery, page?: number, itemsPerPage?: number) {
     this.page = page ?? 0;
     this.itemsPerPage = itemsPerPage ?? 15;
     this.queryValues = queryValues;
@@ -509,14 +510,14 @@ class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
       undefined,
       accessToken,
     );
-    const downloader = new PublicFilesDownloader(
+    const pageDownloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
       { type: PublicDownloadType.File, fileUuids: items.items.map((file) => file.uuid), token: items.token },
     );
     const files = items.items.map((file) => ({
       ...file,
       name: file?.plainName ?? file.name,
-      downloadFile: () => downloader.downloadFile(file.uuid, Number(file.size)),
+      downloadFile: () => pageDownloader.downloadFile(file.uuid, Number(file.size)),
     }));
     this.page += 1;
     const done = files.length < this.itemsPerPage;
@@ -706,12 +707,12 @@ export async function downloadPublicSharedItems({
       throw new Error(`Missing network data to download shared file '${getPublicItemDownloadName(file)}'`);
     }
 
-    const downloader = new PublicFilesDownloader(
+    const fileDownloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
       { type: PublicDownloadType.File, fileUuids: [file.uuid], token: resourcesToken },
     );
 
-    return downloader.downloadFile(file.uuid, Number(file.size));
+    return fileDownloader.downloadFile(file.uuid, Number(file.size));
   };
 
   if (items.length === 1 && !items[0].isFolder) {

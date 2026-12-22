@@ -10,7 +10,7 @@ import { PublicFilesDownloader } from './publicDownload.service';
 vi.mock('app/core/factory/sdk', () => ({ SdkFactory: { getNewApiInstance: vi.fn() } }));
 vi.mock('app/network/download/downloadFileBySize', () => ({ shouldUseMultipartDownload: vi.fn(() => false) }));
 
-const ACCESS = { sharingId: 'sharing-id', code: 'code', accessToken: 'access-token' };
+const SHARING_AUTH = { sharingId: 'sharing-id', code: 'code', accessToken: 'access-token' };
 const LINKS_REQUESTED_AT = new Date('2026-12-22T10:00:00.000Z').getTime();
 const KEY = Buffer.alloc(32, 1);
 const INDEX = Buffer.alloc(32, 2);
@@ -65,7 +65,7 @@ describe('Download of public shared files', () => {
   });
 
   test('When several files are downloaded, then all their links are requested once', async () => {
-    const downloader = new PublicFilesDownloader(ACCESS, payload);
+    const downloader = new PublicFilesDownloader(SHARING_AUTH, payload);
 
     await Promise.all([
       downloader.downloadFile('file-uuid', CONTENT.length),
@@ -78,7 +78,7 @@ describe('Download of public shared files', () => {
 
   test('When the links are about to expire, then they are requested again', async () => {
     const now = vi.spyOn(Date, 'now').mockReturnValue(LINKS_REQUESTED_AT);
-    const downloader = new PublicFilesDownloader(ACCESS, payload);
+    const downloader = new PublicFilesDownloader(SHARING_AUTH, payload);
     await downloader.downloadFile('file-uuid', CONTENT.length);
 
     now.mockReturnValue(LINKS_REQUESTED_AT + 31 * 60 * 1000);
@@ -90,7 +90,7 @@ describe('Download of public shared files', () => {
 
   test('When a file is not available, then only its download fails', async () => {
     requestLinks.mockResolvedValue({ links: [createLink()] });
-    const downloader = new PublicFilesDownloader(ACCESS, payload);
+    const downloader = new PublicFilesDownloader(SHARING_AUTH, payload);
 
     await expect(downloader.downloadFile('other-uuid', CONTENT.length)).rejects.toThrow(
       'The shared file is not available',
@@ -101,7 +101,7 @@ describe('Download of public shared files', () => {
 
   test('When the request fails, then the next attempt requests the links again', async () => {
     requestLinks.mockRejectedValueOnce(new Error('request failed'));
-    const downloader = new PublicFilesDownloader(ACCESS, payload);
+    const downloader = new PublicFilesDownloader(SHARING_AUTH, payload);
     await expect(downloader.downloadFile('file-uuid', CONTENT.length)).rejects.toThrow('request failed');
 
     const stream = await downloader.downloadFile('file-uuid', CONTENT.length);
@@ -113,7 +113,7 @@ describe('Download of public shared files', () => {
     requestLinks.mockResolvedValue({ links: [createLink({ hmac: await getHmac(encrypt(CONTENT)) })] });
     const notifyProgress = vi.fn();
 
-    const stream = await new PublicFilesDownloader(ACCESS, payload).downloadFile('file-uuid', CONTENT.length, {
+    const stream = await new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile('file-uuid', CONTENT.length, {
       notifyProgress,
     });
 
@@ -125,7 +125,7 @@ describe('Download of public shared files', () => {
     givenStorageReturns(Buffer.from('damaged content'));
     requestLinks.mockResolvedValue({ links: [createLink({ hmac: await getHmac(encrypt(CONTENT)) })] });
 
-    const stream = await new PublicFilesDownloader(ACCESS, payload).downloadFile('file-uuid', CONTENT.length);
+    const stream = await new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile('file-uuid', CONTENT.length);
 
     await expect(readContent(stream)).rejects.toThrow('File integrity check failed');
   });
@@ -134,7 +134,7 @@ describe('Download of public shared files', () => {
     vi.mocked(shouldUseMultipartDownload).mockReturnValueOnce(true);
     const fetchMock = givenStorageReturns(encrypt(CONTENT));
 
-    const stream = await new PublicFilesDownloader(ACCESS, payload).downloadFile('file-uuid', CONTENT.length);
+    const stream = await new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile('file-uuid', CONTENT.length);
 
     expect(await readContent(stream)).toBe(CONTENT.toString());
     expect(fetchMock.mock.calls[0][1].headers.Range).toBe(`bytes=0-${CONTENT.length - 1}`);

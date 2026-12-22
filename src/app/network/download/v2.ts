@@ -9,7 +9,7 @@ import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 type DownloadProgressCallback = (totalBytes: number, downloadedBytes: number) => void;
 type FileStream = ReadableStream<Uint8Array>;
 type DownloadFileResponse = Promise<FileStream>;
-type DownloadFileOptions = { notifyProgress: DownloadProgressCallback; abortController?: AbortController };
+export type DownloadFileOptions = { notifyProgress: DownloadProgressCallback; abortController?: AbortController };
 
 interface DownloadFileParams {
   bucketId: string;

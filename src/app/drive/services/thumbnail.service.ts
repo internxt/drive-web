@@ -9,7 +9,7 @@ import {
 } from 'app/drive/types/file-types';
 import { Downloadable } from 'app/network/download';
 import { uploadFile as uploadToBucket } from 'app/network/upload';
-import { AdvancedSharedItem } from 'app/share/types';
+import { DownloadThumbnailStream } from 'app/share/types';
 import { binaryStreamToBlob } from 'services/stream.service';
 import { AppDispatch } from 'app/store';
 import { storageActions } from 'app/store/slices/storage';
@@ -350,10 +350,10 @@ export const downloadThumbnail = async (
 };
 
 export const downloadPublicThumbnail = async (
-  downloadThumbnail: NonNullable<AdvancedSharedItem['downloadThumbnail']>,
+  downloadThumbnailStream: DownloadThumbnailStream,
   abortController?: AbortController,
 ): Promise<Blob> => {
-  const thumbnailStream = await downloadThumbnail(
+  const thumbnailStream = await downloadThumbnailStream(
     abortController && { notifyProgress: () => undefined, abortController },
   );
 
