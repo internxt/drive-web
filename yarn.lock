@@ -1961,10 +1961,10 @@
   dependencies:
     axios "^1.20.0"
 
-"@internxt/ui@=0.1.32":
-  version "0.1.32"
-  resolved "https://registry.yarnpkg.com/@internxt/ui/-/ui-0.1.32.tgz#9234c6b4c8306059de3b3c880aa9f360952a71b4"
-  integrity sha512-rrdhvvxmvW3KS+CbFgynFYIzLd/beeXWPBJggmH8P+UsmnzlIt0tnOaRF98GWOOSBC+ExU7CPN4sgHHgQY7RDw==
+"@internxt/ui@=0.1.33":
+  version "0.1.33"
+  resolved "https://registry.yarnpkg.com/@internxt/ui/-/ui-0.1.33.tgz#86d715dffdf29f20c19cd1c5ef25326c7c239303"
+  integrity sha512-384x+IhmcLWbphXBmaRJxRJD+ZqDf6fNpcKovnkq8Ijw0/rLHEymYF7qA48QnfyLAcbTXxcGo1V14Dh/OgzHAg==
   dependencies:
     "@internxt/css-config" "^1.2.0"
     "@phosphor-icons/react" "^2.1.10"
