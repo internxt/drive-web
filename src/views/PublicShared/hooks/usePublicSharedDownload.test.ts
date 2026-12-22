@@ -7,6 +7,12 @@ vi.mock('app/network/download', () => ({
   downloadFile: vi.fn(),
 }));
 
+vi.mock('app/share/services/publicDownload.service', () => ({
+  PublicDownloadLinks: vi.fn(function () {
+    return { getLink: vi.fn() };
+  }),
+}));
+
 vi.mock('app/share/services/share.service', () => ({
   downloadPublicSharedItems: vi.fn(),
 }));
@@ -86,6 +92,7 @@ const renderDownloadHook = ({
     usePublicSharedDownload({
       credentials: withCredentials ? CREDENTIALS : undefined,
       publicShareKey: PUBLIC_SHARE_KEY,
+      sharingId: 'sharing-id',
       code: CODE,
       accessToken,
       resourcesToken: 'resources-token',
@@ -260,6 +267,7 @@ describe('usePublicSharedDownload', () => {
         items,
         credentials: CREDENTIALS,
         key: PUBLIC_SHARE_KEY,
+        sharingId: 'sharing-id',
         code: CODE,
         accessToken: 'access-token',
         resourcesToken: 'resources-token',
@@ -279,6 +287,7 @@ describe('usePublicSharedDownload', () => {
         items,
         credentials: CREDENTIALS,
         key: PUBLIC_SHARE_KEY,
+        sharingId: 'sharing-id',
         code: CODE,
         accessToken: undefined,
         resourcesToken: 'resources-token',

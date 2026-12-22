@@ -8,6 +8,7 @@ import {
   thumbnailableVideoExtension,
 } from 'app/drive/types/file-types';
 import { Downloadable, downloadFile } from 'app/network/download';
+import { GetPublicDownloadLink } from 'app/network/types';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 import { uploadFile as uploadToBucket } from 'app/network/upload';
 import { binaryStreamToBlob } from 'services/stream.service';
@@ -354,12 +355,14 @@ export const downloadPublicThumbnail = async (
   creds: NetworkCredentials,
   key: FileKey,
   abortController?: AbortController,
+  getLink?: GetPublicDownloadLink,
 ): Promise<Blob> => {
   const thumbnailStream = await downloadFile({
     bucketId: thumbnailToDownload.bucket_id,
     fileId: thumbnailToDownload.bucket_file,
     creds,
     key,
+    getLink,
     options: abortController && { notifyProgress: () => undefined, abortController },
   });
 

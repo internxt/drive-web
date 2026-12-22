@@ -1,4 +1,7 @@
+import { PublicDownloadLink } from '@internxt/sdk/dist/drive/share/types';
 import { DownloadProgressCallback } from '../download';
+
+export type GetPublicDownloadLink = () => Promise<PublicDownloadLink>;
 
 export interface DownloadOptions {
   key?: Buffer;

@@ -19,6 +19,7 @@ vi.mock('services/error.service', () => ({
 
 const PUBLIC_SHARE_KEY = { mnemonic: 'test mnemonic' };
 const CREDENTIALS = { networkUser: 'network-user', networkPass: 'network-pass' };
+const getThumbnailLink = vi.fn();
 const THUMBNAIL = { bucket_id: 'thumb-bucket', bucket_file: 'thumb-file' } as unknown as Thumbnail;
 const OBJECT_URL = 'blob:mock-thumbnail-url';
 
@@ -33,6 +34,7 @@ const createItem = (overrides: Partial<AdvancedSharedItem> = {}): AdvancedShared
     isFolder: false,
     thumbnails: [THUMBNAIL],
     credentials: CREDENTIALS,
+    getThumbnailLink,
     ...overrides,
   }) as unknown as AdvancedSharedItem;
 
@@ -75,6 +77,7 @@ describe('PublicSharedItemList', () => {
       { user: CREDENTIALS.networkUser, pass: CREDENTIALS.networkPass },
       PUBLIC_SHARE_KEY,
       expect.any(AbortController),
+      getThumbnailLink,
     );
   });
 

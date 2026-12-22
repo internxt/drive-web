@@ -1,4 +1,5 @@
 import { SharedFiles, SharedFolders } from '@internxt/sdk/dist/drive/share/types';
+import { GetPublicDownloadLink } from 'app/network/types';
 import { NetworkCredentials } from 'app/network/types/helper-types';
 import { DriveFileData } from '@internxt/sdk/dist/drive/storage/types';
 
@@ -11,7 +12,15 @@ export type AdvancedSharedItem = SharedFolders &
     sharingType: 'public' | 'private';
     encryptedPassword: string | null;
     fileId?: string;
+    getThumbnailLink?: GetPublicDownloadLink;
   };
+
+/** What a visitor needs to access a public sharing */
+export interface PublicShareAccess {
+  sharingId: string;
+  code: string;
+  accessToken?: string;
+}
 
 export type SharedNetworkCredentials = {
   networkUser: string;

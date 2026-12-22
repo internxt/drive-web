@@ -20,6 +20,7 @@ import PublicSharedItemList from './PublicSharedItemList';
 interface PublicSharedFolderContentProps {
   rootFolderUuid: string;
   rootFolderName: string;
+  sharingId: string;
   code: string;
   accessToken?: string;
   encryptionKey: string;
@@ -32,6 +33,7 @@ const SHARED_ROOT_BREADCRUMB_ID = 'ROOT_FOLDER_ID';
 const PublicSharedFolderContent = ({
   rootFolderUuid,
   rootFolderName,
+  sharingId,
   code,
   accessToken,
   encryptionKey,
@@ -55,7 +57,7 @@ const PublicSharedFolderContent = ({
     onNextPage,
     navigateToFolder,
     navigateToFolderAtIndex,
-  } = usePublicSharedFolderContent({ rootFolderUuid, rootFolderName, code, accessToken });
+  } = usePublicSharedFolderContent({ rootFolderUuid, rootFolderName, sharingId, code, accessToken });
   const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
   const [selectedItems, setSelectedItems] = useState<AdvancedSharedItem[]>([]);
   const [orderBy, setOrderBy] = useState<{ field: OrderField; direction: OrderDirection }>();
@@ -66,6 +68,7 @@ const PublicSharedFolderContent = ({
     usePublicSharedDownload({
       credentials: shareCredentials,
       publicShareKey,
+      sharingId,
       code,
       accessToken,
       resourcesToken: nextLevelToken,

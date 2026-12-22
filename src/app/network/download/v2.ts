@@ -4,7 +4,9 @@ import { getSha256 } from '../../crypto/services/utils';
 import { NetworkFacade } from '../NetworkFacade';
 import envService from 'services/env.service';
 import { MultipartDownload } from './MultipartDownload';
+import { GetPublicDownloadLink } from 'app/network/types';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
+import { NoContentReceivedError } from '../errors/download.errors';
 
 type DownloadProgressCallback = (totalBytes: number, downloadedBytes: number) => void;
 type FileStream = ReadableStream<Uint8Array>;
@@ -38,29 +40,62 @@ interface DownloadSharedFileParams extends DownloadFileParams {
   encryptionKey: string;
 }
 
+export interface DownloadFileWithLinkParams extends DownloadFileParams {
+  getLink: GetPublicDownloadLink;
+  fileSize?: number;
+}
+
 type DownloadSharedFileFunction = (params: DownloadSharedFileParams) => DownloadFileResponse;
 type DownloadFileFunction = (
   params: DownloadSharedFileParams | DownloadOwnFileWithMnemonicParams | DownloadOwnFileWithBucketKeyParams,
 ) => DownloadFileResponse;
+
+const createNetwork = (auth?: { username: string; password: string }): Network =>
+  Network.client(
+    envService.getVariable('storjBridge'),
+    {
+      clientName: 'drive-web',
+      clientVersion: packageJson.version,
+    },
+    {
+      bridgeUser: auth?.username ?? '',
+      userId: auth?.password ?? '',
+    },
+  );
 
 /**
  * Creates a NetworkFacade for the bridge. Pass auth for downloads of the user's own files;
  * omit it for shared-link downloads, which authenticate through the share token instead.
  */
 const createNetworkFacade = (auth?: { username: string; password: string }): NetworkFacade =>
-  new NetworkFacade(
-    Network.client(
-      envService.getVariable('storjBridge'),
-      {
-        clientName: 'drive-web',
-        clientVersion: packageJson.version,
-      },
-      {
-        bridgeUser: auth?.username ?? '',
-        userId: auth?.password ?? '',
-      },
-    ),
-  );
+  new NetworkFacade(createNetwork(auth));
+
+/**
+ * Creates a NetworkFacade that gets the links from Drive, so the bridge is not called.
+ */
+const createNetworkFacadeWithLink = (getLink: GetPublicDownloadLink, fileSize = 0): NetworkFacade => {
+  const network = createNetwork();
+
+  network.getDownloadLinks = async (bucket) => {
+    const { urls, index, hmac } = await getLink();
+
+    if (!index) {
+      throw new NoContentReceivedError();
+    }
+
+    return {
+      bucket,
+      index,
+      created: new Date(),
+      version: 2,
+      size: fileSize,
+      shards: urls.map((url, position) => ({ url, index: position, size: 0, hash: '' })),
+      hmac: hmac ? { type: 'sha512', value: hmac } : undefined,
+    };
+  };
+
+  return new NetworkFacade(network);
+};
 
 const downloadSharedFile: DownloadSharedFileFunction = (params) => {
   const { bucketId, fileId, encryptionKey, token, options } = params;
@@ -70,6 +105,46 @@ const downloadSharedFile: DownloadSharedFileFunction = (params) => {
     token,
     downloadingCallback: options?.notifyProgress,
     abortController: options?.abortController,
+  });
+};
+
+/**
+ * Downloads a file with the link and the key given by Drive. The bucket key is intentionally
+ * empty: options.key overrides the key derived from it.
+ */
+export const downloadFileWithLink = async (params: DownloadFileWithLinkParams): DownloadFileResponse => {
+  const { bucketId, fileId, getLink, fileSize, options } = params;
+  const { encryptionKey } = await getLink();
+
+  return createNetworkFacadeWithLink(getLink, fileSize).downloadWithBucketKey(bucketId, fileId, Buffer.alloc(0), {
+    key: Buffer.from(encryptionKey ?? '', 'hex'),
+    downloadingCallback: options?.notifyProgress,
+    abortController: options?.abortController,
+  });
+};
+
+export const multipartDownloadWithLink = async (
+  params: DownloadFileWithLinkParams & { fileSize: number },
+): DownloadFileResponse => {
+  const { bucketId, fileId, getLink, fileSize, options } = params;
+  const { urls, encryptionKey } = await getLink();
+  const isSplitInParts = urls.length > 1;
+
+  if (isSplitInParts) {
+    return downloadFileWithLink(params);
+  }
+
+  return new MultipartDownload(createNetworkFacadeWithLink(getLink, fileSize)).downloadFile({
+    bucketId,
+    fileId,
+    mnemonic: '',
+    fileSize,
+    options: {
+      key: Buffer.from(encryptionKey ?? '', 'hex'),
+      bucketKey: Buffer.alloc(0),
+      downloadingCallback: options?.notifyProgress,
+      abortController: options?.abortController,
+    },
   });
 };
 

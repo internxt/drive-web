@@ -635,6 +635,7 @@ describe('Download public shared items', () => {
       items: [file],
       credentials: CREDENTIALS,
       key: KEY,
+      sharingId: 'sharing-id',
       code: CODE,
       updateNumItems,
     });
@@ -644,6 +645,7 @@ describe('Download public shared items', () => {
       fileId: 'network-file-id',
       creds: CREDENTIALS,
       key: KEY,
+      getLink: expect.any(Function),
     });
     expect(downloadToFs).toHaveBeenCalledWith({
       filename: 'photo.png',
@@ -664,6 +666,7 @@ describe('Download public shared items', () => {
       items: [file],
       credentials: CREDENTIALS,
       key: KEY,
+      sharingId: 'sharing-id',
       code: CODE,
       updateNumItems,
     });
@@ -683,6 +686,7 @@ describe('Download public shared items', () => {
       items: [folder],
       credentials: CREDENTIALS,
       key: KEY,
+      sharingId: 'sharing-id',
       code: CODE,
       resourcesToken: 'level-token',
     });
@@ -706,6 +710,7 @@ describe('Download public shared items', () => {
       items: [folder, file],
       credentials: CREDENTIALS,
       key: KEY,
+      sharingId: 'sharing-id',
       code: CODE,
     });
 
@@ -732,7 +737,13 @@ describe('Download public shared items', () => {
       }) as AdvancedSharedItem;
 
     const downloadItems = (items: AdvancedSharedItem[]) =>
-      downloadPublicSharedItems({ items, credentials: CREDENTIALS, key: BUCKET_KEY, code: CODE });
+      downloadPublicSharedItems({
+        items,
+        credentials: CREDENTIALS,
+        key: BUCKET_KEY,
+        sharingId: 'sharing-id',
+        code: CODE,
+      });
 
     beforeEach(() => {
       vi.mocked(downloadFile).mockResolvedValue(createStream(new Uint8Array([1])));
@@ -748,6 +759,7 @@ describe('Download public shared items', () => {
         creds: CREDENTIALS,
         key: BUCKET_KEY,
         fileSize: MIN_DOWNLOAD_MULTIPART_SIZE,
+        getLink: expect.any(Function),
       });
       expect(downloadFile).not.toHaveBeenCalled();
     });
@@ -783,6 +795,7 @@ describe('Download public shared items', () => {
       items: [folder],
       credentials: CREDENTIALS,
       key: KEY,
+      sharingId: 'sharing-id',
       code: CODE,
       resourcesToken: 'level-token',
     });
@@ -808,6 +821,7 @@ describe('Download public shared items', () => {
         items: [createPublicFolder('Documents')],
         credentials: CREDENTIALS,
         key: KEY,
+        sharingId: 'sharing-id',
         code: CODE,
         accessToken,
         resourcesToken: 'level-token',
@@ -981,6 +995,7 @@ describe('Download public shared folder', () => {
     await downloadPublicSharedFolder({
       encryptionKey,
       item: { uuid: 'folder-uuid', plainName: 'Documents' },
+      sharingId: 'sharing-id',
       code: 'plain-code',
       incrementItemCount: vi.fn(),
       sharingVersion: 'inxt-v2',
@@ -1007,6 +1022,7 @@ describe('Download public shared folder', () => {
     await downloadPublicSharedFolder({
       encryptionKey,
       item: { uuid: 'folder-uuid', plainName: 'Documents' },
+      sharingId: 'sharing-id',
       code: 'plain-code',
       accessToken: 'access-token',
       incrementItemCount: vi.fn(),
@@ -1037,6 +1053,7 @@ describe('Download public shared folder', () => {
       downloadPublicSharedFolder({
         encryptionKey,
         item: { uuid: 'folder-uuid', plainName: 'Documents' },
+        sharingId: 'sharing-id',
         code: 'plain-code',
         incrementItemCount: vi.fn(),
         sharingVersion: 'inxt-v2',

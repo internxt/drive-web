@@ -19,6 +19,13 @@ export class NoContentReceivedError extends Error {
   }
 }
 
+export class SharedFileNotAvailableError extends Error {
+  constructor() {
+    super('The shared file is not available');
+    Object.setPrototypeOf(this, SharedFileNotAvailableError.prototype);
+  }
+}
+
 export class MaxRetriesExceededError extends Error {
   constructor(maxRetries: number, errorMessage: string) {
     super(`Download failed after ${maxRetries} retries: ${errorMessage}`);

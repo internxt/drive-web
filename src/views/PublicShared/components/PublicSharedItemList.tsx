@@ -50,6 +50,7 @@ const PublicSharedListItem = ({ item, publicShareKey, onNameClicked }: PublicSha
       { user: item.credentials.networkUser, pass: item.credentials.networkPass },
       publicShareKey,
       abortController,
+      item.getThumbnailLink,
     )
       .then((thumbnailBlob) => {
         objectUrl = URL.createObjectURL(thumbnailBlob);

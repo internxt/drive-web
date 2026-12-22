@@ -29,6 +29,7 @@ import { SharedFiles } from '@internxt/sdk/dist/drive/share/types';
 import { queue, QueueObject } from 'async';
 import { QueueUtilsService } from 'utils/queueUtils';
 import { isFileEmpty } from 'utils/isFileEmpty';
+import { GetPublicDownloadLink } from 'app/network/types';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 
 interface GetFileStreamParams {
@@ -213,7 +214,7 @@ export async function getFileStream({
   return sourceBlob.stream();
 }
 
-type SharedFileWithFileId = SharedFiles & { fileId: string };
+type SharedFileWithFileId = SharedFiles & { fileId: string; getLink?: GetPublicDownloadLink };
 
 const downloadSharedFileForZip = async (
   file: SharedFiles,
@@ -224,6 +225,7 @@ const downloadSharedFileForZip = async (
   const downloadedFileStream = await downloadFileBySize({
     bucketId: file.bucket as string,
     fileId: (file as SharedFileWithFileId).fileId,
+    getLink: (file as SharedFileWithFileId).getLink,
     creds: credentials,
     key,
     fileSize,

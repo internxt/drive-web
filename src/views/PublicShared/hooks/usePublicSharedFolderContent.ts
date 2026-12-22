@@ -1,5 +1,6 @@
-import { SharedFiles, SharedFolders } from '@internxt/sdk/dist/drive/share/types';
+import { PublicDownloadType, SharedFiles, SharedFolders } from '@internxt/sdk/dist/drive/share/types';
 import { getItemPlainName } from 'app/crypto/services/utils';
+import { PublicDownloadLinks } from 'app/share/services/publicDownload.service';
 import shareService from 'app/share/services/share.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { AdvancedSharedItem, SharedNetworkCredentials } from 'app/share/types';
@@ -24,6 +25,7 @@ interface CachedFolderLevel {
 const parsePublicSharedItems = (
   responseItems: SharedFiles[] | SharedFolders[],
   isFolder: boolean,
+  thumbnailLinks: PublicDownloadLinks,
   credentials?: SharedNetworkCredentials,
 ): AdvancedSharedItem[] => {
   return responseItems.map((responseItem) => {
@@ -31,6 +33,7 @@ const parsePublicSharedItems = (
     shareItem.isFolder = isFolder;
     shareItem.isRootLink = false;
     shareItem.name = getItemPlainName(shareItem);
+    shareItem.getThumbnailLink = () => thumbnailLinks.getLink(shareItem.uuid);
     if (credentials) {
       shareItem.credentials = {
         networkUser: credentials.networkUser,
@@ -44,11 +47,13 @@ const parsePublicSharedItems = (
 const usePublicSharedFolderContent = ({
   rootFolderUuid,
   rootFolderName,
+  sharingId,
   code,
   accessToken,
 }: {
   rootFolderUuid: string;
   rootFolderName: string;
+  sharingId: string;
   code: string;
   accessToken?: string;
 }) => {
@@ -119,7 +124,11 @@ const usePublicSharedFolderContent = ({
       setCredentials(response.credentials);
     }
 
-    const parsedItems = parsePublicSharedItems(response.items, isFoldersPhase, response.credentials);
+    const thumbnailLinks = new PublicDownloadLinks(
+      { sharingId, code, accessToken },
+      { type: PublicDownloadType.Thumbnail, fileUuids: response.items.map(({ uuid }) => uuid), token: response.token },
+    );
+    const parsedItems = parsePublicSharedItems(response.items, isFoldersPhase, thumbnailLinks, response.credentials);
     const setItems = isFoldersPhase ? setFolders : setFiles;
     setItems((previousItems) => (page === 0 ? parsedItems : [...previousItems, ...parsedItems]));
 

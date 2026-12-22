@@ -44,7 +44,13 @@ const buildResponse = (items: unknown[], token: string): ListSharedItemsResponse
 
 const renderContentHook = (accessToken?: string) =>
   renderHook(() =>
-    usePublicSharedFolderContent({ rootFolderUuid: ROOT_UUID, rootFolderName: 'Root folder', code: CODE, accessToken }),
+    usePublicSharedFolderContent({
+      rootFolderUuid: ROOT_UUID,
+      rootFolderName: 'Root folder',
+      sharingId: 'sharing-id',
+      code: CODE,
+      accessToken,
+    }),
   );
 
 describe('usePublicSharedFolderContent', () => {
