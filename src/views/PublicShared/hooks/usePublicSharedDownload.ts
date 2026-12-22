@@ -2,10 +2,9 @@ import { PublicDownloadType } from '@internxt/sdk/dist/drive/share/types';
 import { useRef, useState } from 'react';
 import { ErrorMessages } from 'app/core/constants';
 import { getIsTypeAllowedAndFileExtensionGroupValues } from 'app/drive/components/FileViewer/utils/fileViewerUtils';
-import { downloadFile } from 'app/network/download';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
-import { PublicDownloadLinks } from 'app/share/services/publicDownload.service';
+import { PublicFilesDownloader } from 'app/share/services/publicDownload.service';
 import { downloadPublicSharedItems } from 'app/share/services/share.service';
 import { AdvancedSharedItem } from 'app/share/types';
 import { isFileSizePreviewable } from 'services';
@@ -84,26 +83,19 @@ const usePublicSharedDownload = ({
     const { bucket, fileId, uuid } = shareItem;
     if (!isTypeAllowed(shareItem) || !isFileSizePreviewable(Number(shareItem.size)) || !bucket || !fileId) return;
 
-    const downloadLinks = new PublicDownloadLinks(
+    const downloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
       { type: PublicDownloadType.File, fileUuids: [uuid], token: resourcesToken },
     );
 
-    downloadFile({
-      bucketId: bucket,
-      fileId,
-      creds: credentials,
-      key: publicShareKey,
-      getLink: () => downloadLinks.getLink(uuid),
-      fileSize: Number(shareItem.size),
-      options: {
+    downloader
+      .downloadFile(uuid, Number(shareItem.size), {
         notifyProgress: (totalBytes, downloadedBytes) => {
           if (previewRequestIdRef.current === requestId) {
             setPreviewProgress(downloadedBytes / totalBytes);
           }
         },
-      },
-    })
+      })
       .then((fileStream) => binaryStreamToBlob(fileStream, shareItem.type || ''))
       .then((fileBlob) => {
         if (previewRequestIdRef.current === requestId) {

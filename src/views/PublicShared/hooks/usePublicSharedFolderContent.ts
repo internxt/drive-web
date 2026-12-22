@@ -1,6 +1,6 @@
 import { PublicDownloadType, SharedFiles, SharedFolders } from '@internxt/sdk/dist/drive/share/types';
 import { getItemPlainName } from 'app/crypto/services/utils';
-import { PublicDownloadLinks } from 'app/share/services/publicDownload.service';
+import { PublicFilesDownloader } from 'app/share/services/publicDownload.service';
 import shareService from 'app/share/services/share.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { AdvancedSharedItem, SharedNetworkCredentials } from 'app/share/types';
@@ -25,7 +25,7 @@ interface CachedFolderLevel {
 const parsePublicSharedItems = (
   responseItems: SharedFiles[] | SharedFolders[],
   isFolder: boolean,
-  thumbnailLinks: PublicDownloadLinks,
+  thumbnailsDownloader: PublicFilesDownloader,
   credentials?: SharedNetworkCredentials,
 ): AdvancedSharedItem[] => {
   return responseItems.map((responseItem) => {
@@ -33,7 +33,7 @@ const parsePublicSharedItems = (
     shareItem.isFolder = isFolder;
     shareItem.isRootLink = false;
     shareItem.name = getItemPlainName(shareItem);
-    shareItem.getThumbnailLink = () => thumbnailLinks.getLink(shareItem.uuid);
+    shareItem.downloadThumbnail = (options) => thumbnailsDownloader.downloadFile(shareItem.uuid, 0, options);
     if (credentials) {
       shareItem.credentials = {
         networkUser: credentials.networkUser,
@@ -124,11 +124,16 @@ const usePublicSharedFolderContent = ({
       setCredentials(response.credentials);
     }
 
-    const thumbnailLinks = new PublicDownloadLinks(
+    const thumbnailsDownloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
       { type: PublicDownloadType.Thumbnail, fileUuids: response.items.map(({ uuid }) => uuid), token: response.token },
     );
-    const parsedItems = parsePublicSharedItems(response.items, isFoldersPhase, thumbnailLinks, response.credentials);
+    const parsedItems = parsePublicSharedItems(
+      response.items,
+      isFoldersPhase,
+      thumbnailsDownloader,
+      response.credentials,
+    );
     const setItems = isFoldersPhase ? setFolders : setFiles;
     setItems((previousItems) => (page === 0 ? parsedItems : [...previousItems, ...parsedItems]));
 

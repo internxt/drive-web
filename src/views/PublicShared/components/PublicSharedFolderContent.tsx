@@ -205,7 +205,6 @@ const PublicSharedFolderContent = ({
       <div className="public-shared-list flex min-h-0 w-full flex-1 flex-col overflow-y-auto">
         <PublicSharedItemList
           shareItems={reorderedShareItems}
-          publicShareKey={publicShareKey}
           isLoading={isLoading}
           hasError={hasError}
           hasMoreItems={hasMoreItems}

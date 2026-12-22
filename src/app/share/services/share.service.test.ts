@@ -9,8 +9,7 @@ import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
-import { downloadFile, multipartDownloadFile } from 'app/network/download';
-import { MIN_DOWNLOAD_MULTIPART_SIZE } from 'app/network/networkConstants';
+import { downloadFile } from 'app/network/download';
 import { FlatFolderZip } from 'services/zip.service';
 import { AdvancedSharedItem } from '../types';
 import shareService, {
@@ -110,6 +109,12 @@ vi.mock('services/workspace.service', () => ({
     getAllWorkspaceTeamSharedFolderFolders: vi.fn(),
     getAllWorkspaceTeamSharedFolderFiles: vi.fn(),
   },
+}));
+const { downloadPublicFile } = vi.hoisted(() => ({ downloadPublicFile: vi.fn() }));
+vi.mock('./publicDownload.service', () => ({
+  PublicFilesDownloader: vi.fn(function () {
+    return { downloadFile: downloadPublicFile };
+  }),
 }));
 vi.mock('./DomainManager', () => ({ domainManager: { getDomainsList: vi.fn() } }));
 
@@ -625,11 +630,11 @@ describe('Download public shared items', () => {
     });
   });
 
-  test('When a single file is downloaded, then it is fetched with the share credentials and key and streamed to Downloads with its plain name and size', async () => {
+  test('When a single file is downloaded, then it is streamed to Downloads with its plain name and size', async () => {
     const file = { ...createPublicFile('photo', 'network-file-id'), size: '3' } as AdvancedSharedItem;
     const updateNumItems = vi.fn();
     const fileStream = createStream(new Uint8Array([1, 2, 3]));
-    vi.mocked(downloadFile).mockResolvedValueOnce(fileStream);
+    downloadPublicFile.mockResolvedValueOnce(fileStream);
 
     await downloadPublicSharedItems({
       items: [file],
@@ -640,13 +645,7 @@ describe('Download public shared items', () => {
       updateNumItems,
     });
 
-    expect(downloadFile).toHaveBeenCalledWith({
-      bucketId: 'bucket-id',
-      fileId: 'network-file-id',
-      creds: CREDENTIALS,
-      key: KEY,
-      getLink: expect.any(Function),
-    });
+    expect(downloadPublicFile).toHaveBeenCalledWith('photo-uuid', 3);
     expect(downloadToFs).toHaveBeenCalledWith({
       filename: 'photo.png',
       source: expect.any(Promise),
@@ -671,7 +670,7 @@ describe('Download public shared items', () => {
       updateNumItems,
     });
 
-    expect(downloadFile).not.toHaveBeenCalled();
+    expect(downloadPublicFile).not.toHaveBeenCalled();
     const [blob, name] = vi.mocked(downloadService.downloadFileFromBlob).mock.calls[0];
     expect((blob as Blob).size).toBe(0);
     expect(name).toBe('empty.png');
@@ -704,7 +703,7 @@ describe('Download public shared items', () => {
   test('When several items are downloaded, then files and folders are packed into a single zip that is closed at the end', async () => {
     const file = createPublicFile('photo', 'network-file-id');
     const folder = createPublicFolder('Documents');
-    vi.mocked(downloadFile).mockResolvedValueOnce(createStream(new Uint8Array([1, 2, 3])));
+    downloadPublicFile.mockResolvedValueOnce(createStream(new Uint8Array([1, 2, 3])));
 
     await downloadPublicSharedItems({
       items: [folder, file],
@@ -725,67 +724,19 @@ describe('Download public shared items', () => {
     expect(zipInstance.close).toHaveBeenCalledTimes(1);
   });
 
-  describe('Choosing how each file is fetched', () => {
-    const BUCKET_KEY = { bucketKey: Buffer.from('bucket-key') };
-    const LARGE_FILE_ID = 'large-file-id';
+  test('When a shared file has no storage location, then the download fails with a clear message and nothing is requested', async () => {
+    const fileWithoutBucket = { ...createPublicFile('photo', 'network-file-id'), bucket: undefined, size: '3' };
 
-    const createLargeFile = (overrides: Partial<AdvancedSharedItem> = {}) =>
-      ({
-        ...createPublicFile('video', LARGE_FILE_ID),
-        size: String(MIN_DOWNLOAD_MULTIPART_SIZE),
-        ...overrides,
-      }) as AdvancedSharedItem;
-
-    const downloadItems = (items: AdvancedSharedItem[]) =>
+    await expect(
       downloadPublicSharedItems({
-        items,
+        items: [fileWithoutBucket as unknown as AdvancedSharedItem],
         credentials: CREDENTIALS,
-        key: BUCKET_KEY,
+        key: KEY,
         sharingId: 'sharing-id',
         code: CODE,
-      });
-
-    beforeEach(() => {
-      vi.mocked(downloadFile).mockResolvedValue(createStream(new Uint8Array([1])));
-      vi.mocked(multipartDownloadFile).mockResolvedValue(createStream(new Uint8Array([1])));
-    });
-
-    test('when a large file inside a public shared folder is downloaded alone, then it is fetched in chunks with its size and the share credentials and key', async () => {
-      await downloadItems([createLargeFile()]);
-
-      expect(multipartDownloadFile).toHaveBeenCalledWith({
-        bucketId: 'bucket-id',
-        fileId: LARGE_FILE_ID,
-        creds: CREDENTIALS,
-        key: BUCKET_KEY,
-        fileSize: MIN_DOWNLOAD_MULTIPART_SIZE,
-        getLink: expect.any(Function),
-      });
-      expect(downloadFile).not.toHaveBeenCalled();
-    });
-
-    test('when a large file and a folder are downloaded together, then the large file is fetched in chunks and added to the combined zip', async () => {
-      const largeFileStream = createStream(new Uint8Array([7]));
-      vi.mocked(multipartDownloadFile).mockResolvedValueOnce(largeFileStream);
-
-      await downloadItems([createPublicFolder('Documents'), createLargeFile()]);
-
-      const zipInstance = vi.mocked(FlatFolderZip).mock.results[0].value;
-      expect(multipartDownloadFile).toHaveBeenCalledWith(
-        expect.objectContaining({ fileId: LARGE_FILE_ID, fileSize: MIN_DOWNLOAD_MULTIPART_SIZE }),
-      );
-      expect(zipInstance.addFile).toHaveBeenCalledWith('video.png', largeFileStream);
-    });
-
-    test('when a shared file has no storage location, then the download fails with a clear message and nothing is requested', async () => {
-      const fileWithoutBucket = createLargeFile({ bucket: undefined });
-
-      await expect(downloadItems([fileWithoutBucket])).rejects.toThrow(
-        "Missing network data to download shared file 'video.png'",
-      );
-      expect(downloadFile).not.toHaveBeenCalled();
-      expect(multipartDownloadFile).not.toHaveBeenCalled();
-    });
+      }),
+    ).rejects.toThrow("Missing network data to download shared file 'photo.png'");
+    expect(downloadPublicFile).not.toHaveBeenCalled();
   });
 
   test('When a folder is downloaded, then the folders/files iterator factories build public iterators without throwing', async () => {

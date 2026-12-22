@@ -1,7 +1,6 @@
 import { Thumbnail } from '@internxt/sdk/dist/drive/storage/types';
 import Resizer from 'react-image-file-resizer';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { downloadFile } from 'app/network/download';
 import { buildTiff } from 'testUtils/imageBuilders';
 import fetchFileBlob from './download.service/fetchFileBlob';
 import { ErrorLoadingVideoFileError } from './errors/thumbnail.service.errors';
@@ -409,13 +408,10 @@ describe('Thumbnail Service', () => {
   });
 
   describe('Download Public Thumbnail', () => {
-    test('When downloading a public thumbnail, then it downloads the thumbnail file with the share credentials and key', async () => {
-      const thumbnail = { bucket_id: 'thumbnail-bucket-id', bucket_file: 'thumbnail-file-id' } as Thumbnail;
-      const creds = { user: 'network-user', pass: 'network-pass' };
-      const key = { mnemonic: 'test mnemonic' };
+    test('When downloading a public thumbnail, then its content is returned', async () => {
       const thumbnailContent = new Uint8Array([1, 2, 3]);
 
-      vi.mocked(downloadFile).mockResolvedValueOnce(
+      const downloadThumbnail = vi.fn().mockResolvedValueOnce(
         new ReadableStream<Uint8Array>({
           start(controller) {
             controller.enqueue(thumbnailContent);
@@ -424,24 +420,15 @@ describe('Thumbnail Service', () => {
         }),
       );
 
-      const thumbnailBlob = await downloadPublicThumbnail(thumbnail, creds, key);
+      const thumbnailBlob = await downloadPublicThumbnail(downloadThumbnail);
 
-      expect(downloadFile).toHaveBeenCalledWith({
-        bucketId: thumbnail.bucket_id,
-        fileId: thumbnail.bucket_file,
-        creds,
-        key,
-      });
       expect(new Uint8Array(await thumbnailBlob.arrayBuffer())).toEqual(thumbnailContent);
     });
 
     test('When downloading a public thumbnail with an abort controller, then it is forwarded to the download options', async () => {
-      const thumbnail = { bucket_id: 'thumbnail-bucket-id', bucket_file: 'thumbnail-file-id' } as Thumbnail;
-      const creds = { user: 'network-user', pass: 'network-pass' };
-      const key = { mnemonic: 'test mnemonic' };
       const abortController = new AbortController();
 
-      vi.mocked(downloadFile).mockResolvedValueOnce(
+      const downloadThumbnail = vi.fn().mockResolvedValueOnce(
         new ReadableStream<Uint8Array>({
           start(controller) {
             controller.close();
@@ -449,11 +436,11 @@ describe('Thumbnail Service', () => {
         }),
       );
 
-      await downloadPublicThumbnail(thumbnail, creds, key, abortController);
+      await downloadPublicThumbnail(downloadThumbnail, abortController);
 
-      const params = vi.mocked(downloadFile).mock.lastCall?.[0];
-      expect(params?.options?.abortController).toBe(abortController);
-      expect(params?.options?.notifyProgress(100, 50)).toBeUndefined();
+      const options = downloadThumbnail.mock.lastCall?.[0];
+      expect(options.abortController).toBe(abortController);
+      expect(options.notifyProgress(100, 50)).toBeUndefined();
     });
   });
 

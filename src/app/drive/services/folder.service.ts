@@ -29,7 +29,6 @@ import { SharedFiles } from '@internxt/sdk/dist/drive/share/types';
 import { queue, QueueObject } from 'async';
 import { QueueUtilsService } from 'utils/queueUtils';
 import { isFileEmpty } from 'utils/isFileEmpty';
-import { GetPublicDownloadLink } from 'app/network/types';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 
 interface GetFileStreamParams {
@@ -214,7 +213,11 @@ export async function getFileStream({
   return sourceBlob.stream();
 }
 
-type SharedFileWithFileId = SharedFiles & { fileId: string; getLink?: GetPublicDownloadLink };
+type SharedFileWithFileId = SharedFiles & {
+  fileId: string;
+  /** Set when the file is not downloaded with the network credentials */
+  downloadFile?: () => Promise<ReadableStream<Uint8Array>>;
+};
 
 const downloadSharedFileForZip = async (
   file: SharedFiles,
@@ -222,14 +225,15 @@ const downloadSharedFileForZip = async (
   key: FileKey,
 ): Promise<ReadableStream<Uint8Array>> => {
   const fileSize = Number(file.size);
-  const downloadedFileStream = await downloadFileBySize({
-    bucketId: file.bucket as string,
-    fileId: (file as SharedFileWithFileId).fileId,
-    getLink: (file as SharedFileWithFileId).getLink,
-    creds: credentials,
-    key,
-    fileSize,
-  });
+  const sharedFile = file as SharedFileWithFileId;
+  const downloadedFileStream = await (sharedFile.downloadFile?.() ??
+    downloadFileBySize({
+      bucketId: file.bucket as string,
+      fileId: sharedFile.fileId,
+      creds: credentials,
+      key,
+      fileSize,
+    }));
 
   const isTooLargeToCache = shouldUseMultipartDownload(fileSize);
   if (isTooLargeToCache) {

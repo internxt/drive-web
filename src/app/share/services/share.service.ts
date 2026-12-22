@@ -35,7 +35,7 @@ import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/ser
 import { FlatFolderZip } from 'services/zip.service';
 import notificationsService, { ToastType } from '../../notifications/services/notifications.service';
 import { AdvancedSharedItem, PublicShareAccess } from '../types';
-import { PublicDownloadLinks } from './publicDownload.service';
+import { PublicFilesDownloader } from './publicDownload.service';
 import { domainManager } from './DomainManager';
 import { generateCaptchaToken } from 'utils';
 import { copyTextToClipboard } from 'utils/copyToClipboard.utils';
@@ -509,14 +509,14 @@ class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
       undefined,
       accessToken,
     );
-    const downloadLinks = new PublicDownloadLinks(
+    const downloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
       { type: PublicDownloadType.File, fileUuids: items.items.map((file) => file.uuid), token: items.token },
     );
     const files = items.items.map((file) => ({
       ...file,
       name: file?.plainName ?? file.name,
-      getLink: () => downloadLinks.getLink(file.uuid),
+      downloadFile: () => downloader.downloadFile(file.uuid, Number(file.size)),
     }));
     this.page += 1;
     const done = files.length < this.itemsPerPage;
@@ -706,19 +706,12 @@ export async function downloadPublicSharedItems({
       throw new Error(`Missing network data to download shared file '${getPublicItemDownloadName(file)}'`);
     }
 
-    const downloadLinks = new PublicDownloadLinks(
+    const downloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
       { type: PublicDownloadType.File, fileUuids: [file.uuid], token: resourcesToken },
     );
 
-    return downloadFileBySize({
-      bucketId: file.bucket,
-      fileId: file.fileId,
-      creds: credentials,
-      key,
-      getLink: () => downloadLinks.getLink(file.uuid),
-      fileSize: Number(file.size),
-    });
+    return downloader.downloadFile(file.uuid, Number(file.size));
   };
 
   if (items.length === 1 && !items[0].isFolder) {

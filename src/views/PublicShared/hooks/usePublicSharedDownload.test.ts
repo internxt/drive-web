@@ -3,13 +3,13 @@ import { describe, expect, test, vi } from 'vitest';
 import { AdvancedSharedItem } from 'app/share/types';
 import usePublicSharedDownload from './usePublicSharedDownload';
 
-vi.mock('app/network/download', () => ({
-  downloadFile: vi.fn(),
+const { mockedDownloadFile } = vi.hoisted(() => ({
+  mockedDownloadFile: vi.fn<PublicFilesDownloader['downloadFile']>(),
 }));
 
 vi.mock('app/share/services/publicDownload.service', () => ({
-  PublicDownloadLinks: vi.fn(function () {
-    return { getLink: vi.fn() };
+  PublicFilesDownloader: vi.fn(function () {
+    return { downloadFile: mockedDownloadFile };
   }),
 }));
 
@@ -46,13 +46,12 @@ vi.mock('app/notifications/services/notifications.service', () => ({
 }));
 
 import { ErrorMessages } from 'app/core/constants';
-import { downloadFile } from 'app/network/download';
 import errorService from 'services/error.service';
 import notificationsService from 'app/notifications/services/notifications.service';
+import { PublicFilesDownloader } from 'app/share/services/publicDownload.service';
 import { downloadPublicSharedItems } from 'app/share/services/share.service';
 import { binaryStreamToBlob } from 'services/stream.service';
 
-const mockedDownloadFile = vi.mocked(downloadFile);
 const mockedDownloadPublicSharedItems = vi.mocked(downloadPublicSharedItems);
 const mockedBinaryStreamToBlob = vi.mocked(binaryStreamToBlob);
 
@@ -117,9 +116,7 @@ describe('usePublicSharedDownload', () => {
       await waitFor(() => {
         expect(result.current.previewBlob).toBe(fileBlob);
       });
-      expect(mockedDownloadFile).toHaveBeenCalledWith(
-        expect.objectContaining({ bucketId: 'bucket-id', fileId: 'network-file-id', creds: CREDENTIALS }),
-      );
+      expect(mockedDownloadFile).toHaveBeenCalledWith('file-uuid', 100, { notifyProgress: expect.any(Function) });
     });
 
     test('When an empty file is opened, then it is not previewable and the network is not requested', () => {
@@ -194,7 +191,7 @@ describe('usePublicSharedDownload', () => {
       act(() => {
         result.current.openPreview(createFileItem());
       });
-      const staleNotifyProgress = mockedDownloadFile.mock.calls[0][0].options?.notifyProgress;
+      const staleNotifyProgress = mockedDownloadFile.mock.calls[0][2]?.notifyProgress;
       act(() => {
         result.current.closePreview();
       });

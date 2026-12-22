@@ -1,4 +1,3 @@
-import { GetPublicDownloadLink } from 'app/network/types';
 import { createDecipheriv, Decipher } from 'crypto';
 
 import { buildProgressStream, joinReadableBinaryStreams } from 'services/stream.service';
@@ -8,12 +7,7 @@ import { FileVersionOneError } from '@internxt/sdk/dist/network/download';
 import envService from 'services/env.service';
 
 import { generateFileKey, generateFileKeyFromBucketKey } from './crypto';
-import downloadFileV2, {
-  multipartDownload,
-  downloadFileWithLink,
-  DownloadFileWithLinkParams,
-  multipartDownloadWithLink,
-} from './download/v2';
+import downloadFileV2, { multipartDownload } from './download/v2';
 import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 
 export type DownloadProgressCallback = (totalBytes: number, downloadedBytes: number) => void;
@@ -100,9 +94,6 @@ export interface IDownloadParams {
   key?: FileKey;
   token?: string;
   encryptionKey?: Buffer;
-  /** Gets the link from Drive instead of asking the bridge for it */
-  getLink?: GetPublicDownloadLink;
-  fileSize?: number;
   options?: {
     notifyProgress: DownloadProgressCallback;
     abortController?: AbortController;
@@ -137,10 +128,6 @@ async function getRequiredFileMetadataWithAuth(
 }
 
 export function downloadFile(params: IDownloadParams): Promise<ReadableStream<Uint8Array>> {
-  if (params.getLink) {
-    return downloadFileWithLink(params as DownloadFileWithLinkParams);
-  }
-
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const downloadFileV2Promise = downloadFileV2(params as any);
 
@@ -153,11 +140,9 @@ export function downloadFile(params: IDownloadParams): Promise<ReadableStream<Ui
   });
 }
 
-export async function multipartDownloadFile(params: IDownloadParams): Promise<ReadableStream<Uint8Array>> {
-  if (params.getLink) {
-    return multipartDownloadWithLink(params as DownloadFileWithLinkParams & { fileSize: number });
-  }
-
+export async function multipartDownloadFile(
+  params: IDownloadParams & { fileSize?: number },
+): Promise<ReadableStream<Uint8Array>> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const downloadMultipartPromise = multipartDownload(params as any);
 

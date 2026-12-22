@@ -1,5 +1,5 @@
 import { SharedFiles, SharedFolders } from '@internxt/sdk/dist/drive/share/types';
-import { GetPublicDownloadLink } from 'app/network/types';
+import { IDownloadParams } from 'app/network/download';
 import { NetworkCredentials } from 'app/network/types/helper-types';
 import { DriveFileData } from '@internxt/sdk/dist/drive/storage/types';
 
@@ -12,7 +12,7 @@ export type AdvancedSharedItem = SharedFolders &
     sharingType: 'public' | 'private';
     encryptedPassword: string | null;
     fileId?: string;
-    getThumbnailLink?: GetPublicDownloadLink;
+    downloadThumbnail?: (options?: IDownloadParams['options']) => Promise<ReadableStream<Uint8Array>>;
   };
 
 /** What a visitor needs to access a public sharing */
