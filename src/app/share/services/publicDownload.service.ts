@@ -61,6 +61,7 @@ export class PublicFilesDownloader {
       { bridgeUser: '', userId: '' },
     );
 
+    // Called for every chunk of large files, so the links are renewed if they get old
     network.getDownloadLinks = async (bucket, fileUuid) => {
       const { urls, index, hmac } = await this.getFileLink(fileUuid);
 
