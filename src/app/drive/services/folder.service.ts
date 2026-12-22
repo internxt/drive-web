@@ -215,7 +215,7 @@ export async function getFileStream({
 
 type SharedFileWithFileId = SharedFiles & {
   fileId: string;
-  /** Set when the file is not downloaded with the network credentials */
+  /** Only public sharings use this for now */
   downloadFile?: () => Promise<ReadableStream<Uint8Array>>;
 };
 

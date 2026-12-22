@@ -14,8 +14,8 @@ import { PublicShareAccess } from '../types';
 const LINKS_MAX_AGE_MS = 30 * 60 * 1000;
 
 /**
- * Downloads files of a public sharing with the links given by Drive, so the bridge is not called.
- * The links of all the files are requested together, the first time that one is needed.
+ * Downloads a page of public shared files using links from Drive, requested once for the whole page.
+ * Private sharings can't use this yet: their file keys have to be generated here, not by Drive.
  */
 export class PublicFilesDownloader {
   private links?: Promise<PublicDownloadLink[]>;
