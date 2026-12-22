@@ -8,6 +8,8 @@ import notificationsService, { ToastType } from 'app/notifications/services/noti
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import errorService from 'services/error.service';
 
+const INVALID_2FA_CODE_MESSAGE = 'Invalid 2FA code';
+
 const TwoFactorAuthenticationEnableModal = ({
   isOpen,
   onClose,
@@ -20,6 +22,16 @@ const TwoFactorAuthenticationEnableModal = ({
   password: string;
 }): JSX.Element => {
   const { translate } = useTranslationContext();
+
+  const showErrorToast = (err: unknown) => {
+    const { message, requestId } = errorService.castError(err);
+    notificationsService.show({
+      text: message || translate('error.serverError'),
+      type: ToastType.Error,
+      requestId,
+    });
+  };
+
   useEffect(() => {
     if (isOpen) {
       setStep(0);
@@ -62,7 +74,12 @@ const TwoFactorAuthenticationEnableModal = ({
       .then(({ qr: img, backupKey: key }) => {
         if (!cancelled) setQR({ img, key });
       })
-      .catch((err) => errorService.reportError(err));
+      .catch((err) => {
+        errorService.reportError(err);
+        if (cancelled) return;
+        showErrorToast(err);
+        onClose();
+      });
 
     return () => {
       cancelled = true;
@@ -116,7 +133,12 @@ const TwoFactorAuthenticationEnableModal = ({
         onClose();
       } catch (err) {
         errorService.reportError(err);
-        setActivateState('error');
+        if (errorService.castError(err).message === INVALID_2FA_CODE_MESSAGE) {
+          setActivateState('error');
+        } else {
+          setActivateState('ready');
+          showErrorToast(err);
+        }
       }
     }
   }
