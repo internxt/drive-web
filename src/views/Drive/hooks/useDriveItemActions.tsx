@@ -1,6 +1,7 @@
 import { createRef, useMemo } from 'react';
 
 import navigationService from 'services/navigation.service';
+import useShiftSelection from './useShiftSelection';
 import { moveItemsToTrash } from 'views/Trash/services';
 import { updateDatabaseFilePreviewData } from 'app/drive/services/database.service';
 import { downloadThumbnail, getCachedThumbnail, setCurrentThumbnail } from 'app/drive/services/thumbnail.service';
@@ -29,7 +30,7 @@ export interface DriveItemActions {
   onMoveToTrashButtonClicked: () => void;
   onToggleFavoriteButtonClicked: () => void;
   onNameClicked: (e) => void;
-  onItemClicked: () => void;
+  onItemClicked: (e?: React.MouseEvent) => void;
   onItemDoubleClicked: () => void;
   downloadAndSetThumbnail: () => Promise<void>;
 }
@@ -40,6 +41,7 @@ const useDriveItemActions = (item): DriveItemActions => {
   const selectedWorkspace = useAppSelector(workspacesSelectors.getSelectedWorkspace);
   const workspaceCredentials = useAppSelector(workspacesSelectors.getWorkspaceCredentials);
   const isWorkspace = !!selectedWorkspace;
+  const { handleItemClick, selectSingle } = useShiftSelection();
 
   const onRenameItemButtonClicked = () => {
     dispatch(storageActions.setItemToRename(item as DriveItemData));
@@ -116,9 +118,12 @@ const useDriveItemActions = (item): DriveItemActions => {
     dispatch(toggleFavoriteThunk([item as DriveItemData]));
   };
 
-  const onItemClicked = (): void => {
-    dispatch(storageActions.clearSelectedItems());
-    dispatch(storageActions.selectItems([item]));
+  const onItemClicked = (e?: React.MouseEvent): void => {
+    if (e) {
+      handleItemClick(item as DriveItemData, e);
+    } else {
+      selectSingle(item as DriveItemData);
+    }
   };
 
   const onItemDoubleClicked = (): void => {
@@ -136,6 +141,9 @@ const useDriveItemActions = (item): DriveItemActions => {
   };
 
   const onNameClicked = (e) => {
+    if (e.shiftKey || e.metaKey || e.ctrlKey) {
+      return;
+    }
     e.stopPropagation();
     onItemDoubleClicked();
   };
