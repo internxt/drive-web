@@ -2,7 +2,7 @@ import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import { renderHook, act } from '@testing-library/react';
 import { navigationService } from 'services';
 import { AppView } from 'app/core/types';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import oauthService from 'services/oauth.service';
 import { useOAuthFlow } from './useOAuthFlow';
 import encryptedStorageService from 'services/encrypted-storage.service';
@@ -53,10 +53,6 @@ vi.mock('services/oauth.service', () => ({
 const mockSendAuthSuccess = vi.mocked(oauthService.sendAuthSuccess);
 
 describe('OAuth custom hook', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   describe('Auth origin', () => {
     it('when an auth origin is provided, then the OAuth process is activated', () => {
       const { result } = renderHook(() => useOAuthFlow({ authOrigin: 'https://meet.internxt.com' }));

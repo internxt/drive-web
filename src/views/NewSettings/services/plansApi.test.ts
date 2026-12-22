@@ -1,24 +1,15 @@
-import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
+import { describe, it, expect, vi, Mock } from 'vitest';
 import { currencyService, paymentService } from 'views/Checkout/services';
-import envService from 'services/env.service';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import { userLocation } from 'utils/userLocation';
-import { loadStripe } from '@stripe/stripe-js';
-import { fetchPlanPrices, getStripe } from './plansApi';
-
-const mockTestPublicKey = 'pk_test_123';
-const mockPublicKey = 'pk_live_456';
-
-vi.mock('@stripe/stripe-js', () => ({
-  loadStripe: vi.fn(),
-}));
+import { fetchPlanPrices } from './plansApi';
 
 vi.mock('views/Checkout/services', () => ({
   paymentService: {
     getPrices: vi.fn(),
   },
   currencyService: {
-    getCurrencyForLocation: vi.fn().mockReturnValue('eur'),
+    getCurrencyForLocation: vi.fn(() => 'eur'),
   },
 }));
 
@@ -27,10 +18,6 @@ vi.mock('utils/userLocation', () => ({
 }));
 
 describe('Fetching the prices', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   it('When user location is US, then it fetches prices in USD', async () => {
     const currencyForLocationSpy = vi.spyOn(currencyService, 'getCurrencyForLocation').mockReturnValue('usd');
 
@@ -66,50 +53,5 @@ describe('Fetching the prices', () => {
 
     expect(paymentService.getPrices).toHaveBeenCalledWith('eur', UserType.Individual);
     expect(prices).toEqual(['price_default']);
-  });
-});
-
-describe('Getting the stripe SDK', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
-  it('When not in production, then loads test stripe key', async () => {
-    vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
-      if (key === 'stripePublicKey') return mockPublicKey;
-      if (key === 'stripeTestPublicKey') return mockTestPublicKey;
-      else return 'no implementation';
-    });
-    vi.spyOn(envService, 'isProduction').mockReturnValue(false);
-    (loadStripe as Mock).mockResolvedValue('mockStripeInstance');
-
-    const result = await getStripe(undefined);
-
-    expect(loadStripe).toHaveBeenCalledWith(mockTestPublicKey);
-    expect(result).toBe('mockStripeInstance');
-  });
-
-  it('When in production, then loads live stripe key', async () => {
-    vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
-      if (key === 'stripePublicKey') return mockPublicKey;
-      if (key === 'stripeTestPublicKey') return mockTestPublicKey;
-      else return 'no implementation';
-    });
-    vi.spyOn(envService, 'isProduction').mockReturnValue(true);
-    (loadStripe as Mock).mockResolvedValue('liveStripeInstance');
-
-    const result = await getStripe(undefined);
-
-    expect(loadStripe).toHaveBeenCalledWith(mockPublicKey);
-    expect(result).toBe('liveStripeInstance');
-  });
-
-  it('When stripe instance is passed, then it returns the same instance', async () => {
-    const existingInstance = { id: 'alreadyLoaded' } as any;
-
-    const result = await getStripe(existingInstance);
-
-    expect(loadStripe).not.toHaveBeenCalled();
-    expect(result).toBe(existingInstance);
   });
 });

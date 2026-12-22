@@ -1,13 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { wait } from './timeUtils';
 
 describe('timeUtils', () => {
-  it('waits the especified ms', async () => {
-    const before = new Date().getTime();
-    await wait(800);
-    const after = new Date().getTime();
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
-    expect(after - before).toBeGreaterThanOrEqual(800);
+  it('waits the especified ms', async () => {
+    vi.useFakeTimers();
+    const onDone = vi.fn();
+    wait(800).then(onDone);
+
+    await vi.advanceTimersByTimeAsync(799);
+    expect(onDone).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(onDone).toHaveBeenCalled();
   });
 
   it('not waits if the especified ms is wrong', async () => {

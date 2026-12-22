@@ -1,4 +1,4 @@
-import { describe, expect, vi, Mock, beforeEach, test } from 'vitest';
+import { describe, expect, vi, Mock, test } from 'vitest';
 import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 
 import { generateNewKeys, encryptMessageWithPublicKey } from '../../crypto/services/pgp.service';
@@ -16,7 +16,7 @@ import { generateFileBucketKey } from 'app/network/crypto';
 
 vi.mock('services/error.service', () => ({
   default: {
-    castError: vi.fn().mockImplementation((e) => ({
+    castError: vi.fn((e) => ({
       message: typeof e === 'string' ? e : e.message || 'Default error message',
       requestId: 'test-request-id',
     })),
@@ -77,10 +77,6 @@ async function getMockUser(
 }
 
 describe('should decrypt mnemonics', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   const mnemonic =
     'truck arch rather sell tilt return warm nurse rack vacuum rubber tribe unfold scissors copper sock panel ozone harsh ahead danger soda legal state';
   const bucketId = '0123456789abcdef0123456789abcdef01234567';

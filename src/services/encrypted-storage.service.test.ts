@@ -5,7 +5,6 @@ import { WorkspaceCredentialsDetails } from '@internxt/sdk/dist/workspaces';
 import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 
 beforeEach(() => {
-  vi.restoreAllMocks();
   localStorage.clear();
   encryptedStorageService.clear();
 });

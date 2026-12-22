@@ -1,3 +1,5 @@
+import envService from 'services/env.service';
+
 export const GCLID_COOKIE_LIFESPAN_DAYS = 90;
 export const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -60,4 +62,4 @@ export const HIDDEN_COUPON_CODES = [
   'IDSOFFER',
 ];
 
-export const PRODUCT_CATALOG_ENABLED = false;
+export const PRODUCT_CATALOG_ENABLED = envService.isPreview();

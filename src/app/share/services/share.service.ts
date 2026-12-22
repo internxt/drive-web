@@ -838,15 +838,8 @@ export async function downloadPublicSharedFile({
   });
 }
 
-export const processInvitation = async (
-  isDeclineAction: boolean,
-  invitationId: string,
-  token: string,
-): Promise<void> => {
-  const invitationData = {
-    invitationId,
-    token,
-  };
+export const processInvitation = async (isDeclineAction: boolean, invitationId: string): Promise<void> => {
+  const invitationData = { invitationId };
 
   const response = isDeclineAction
     ? await shareService.declineSharedFolderInvite(invitationData)

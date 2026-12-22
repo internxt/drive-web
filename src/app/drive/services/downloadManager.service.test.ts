@@ -9,7 +9,7 @@ import {
 } from 'app/drive/services/downloadManager.service';
 import { ErrorMessages } from 'app/core/constants';
 import { v7 as uuidV7 } from 'uuid';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, Mock, MockInstance, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, Mock, MockInstance, test, vi } from 'vitest';
 import { DriveFileData, DriveFolderData, DriveItemData } from '../types';
 import {
   checkIfCachedSourceIsOlder,
@@ -52,7 +52,7 @@ vi.mock('app/tasks/services/tasks.service', () => ({
 }));
 vi.mock('services/error.service', () => ({
   default: {
-    castError: vi.fn().mockImplementation((e) => ({ message: e.message ?? 'Default error message' })),
+    castError: vi.fn((e) => ({ message: e.message ?? 'Default error message' })),
     reportError: vi.fn(),
   },
 }));
@@ -64,7 +64,7 @@ vi.mock('file-saver', async () => {
   };
 });
 vi.mock('src/app/network/NetworkFacade.ts', () => ({
-  NetworkFacade: vi.fn().mockImplementation(() => ({
+  NetworkFacade: vi.fn(() => ({
     downloadFile: vi.fn(),
     downloadFolder: vi.fn(),
     downloadItems: vi.fn(),
@@ -114,7 +114,6 @@ vi.mock('./download.service/createFileDownloadStream');
 
 describe('downloadManagerService', () => {
   beforeEach(() => {
-    vi.resetModules();
     const defaultWritableStream = new WritableStream({
       write: vi.fn(),
       close: vi.fn(),
@@ -640,11 +639,6 @@ describe('downloadManagerService', () => {
         vi.spyOn(deviceService, 'isSafari').mockReturnValue(true);
       });
 
-      afterEach(() => {
-        vi.unstubAllGlobals();
-        vi.clearAllMocks();
-      });
-
       test('When the file has type, then the download is done with the default method', async () => {
         const mockUpdateProgress = vi.fn((progress: number) => progress);
 
@@ -899,6 +893,7 @@ describe('downloadManagerService', () => {
 
     (checkIfCachedSourceIsOlder as Mock).mockImplementation(checkIfCachedSourceIsOlderSpy);
     (updateDatabaseFileSourceData as Mock).mockImplementation(vi.fn());
+    (binaryStreamToBlob as Mock).mockResolvedValue({ stream: () => new ReadableStream() });
 
     vi.spyOn(FlatFolderZip.prototype, 'abort').mockImplementation(() => {});
     const closeZipSpy = vi.spyOn(FlatFolderZip.prototype, 'close').mockResolvedValue();
@@ -950,6 +945,7 @@ describe('downloadManagerService', () => {
     (checkIfCachedSourceIsOlder as Mock).mockImplementation(checkIfCachedSourceIsOlderSpy);
 
     vi.spyOn(FlatFolderZip.prototype, 'abort').mockImplementation(() => {});
+    (binaryStreamToBlob as Mock).mockResolvedValue({ stream: () => new ReadableStream() });
     const addFileZipSpy = vi.spyOn(FlatFolderZip.prototype, 'addFile').mockResolvedValueOnce();
     const closeZipSpy = vi.spyOn(FlatFolderZip.prototype, 'close').mockResolvedValue();
 
@@ -1381,7 +1377,7 @@ describe('downloadManagerService', () => {
     let setTimeoutSpy: MockInstance;
     let clearTimeoutSpy: MockInstance;
 
-    beforeAll(() => {
+    beforeEach(() => {
       vi.useFakeTimers();
       navigatorOnLineSpy = vi.spyOn(navigator, 'onLine', 'get');
       addEventListenerSpy = vi.spyOn(window, 'addEventListener');
@@ -1390,13 +1386,8 @@ describe('downloadManagerService', () => {
       clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
     });
 
-    afterAll(() => {
+    afterEach(() => {
       vi.useRealTimers();
-      navigatorOnLineSpy.mockRestore();
-      addEventListenerSpy.mockRestore();
-      removeEventListenerSpy.mockRestore();
-      setTimeoutSpy.mockRestore();
-      clearTimeoutSpy.mockRestore();
     });
 
     describe('checkAndHandleConnectionLost', () => {
@@ -1489,10 +1480,6 @@ describe('downloadManagerService', () => {
         userAgent: 'Mozilla/5.0 (Chrome)',
       });
       vi.spyOn(console, 'log').mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
     });
 
     test('When the download is started, then the worker is started and the handler should be called correctly', async () => {

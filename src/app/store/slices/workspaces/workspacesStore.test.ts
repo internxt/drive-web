@@ -1,4 +1,4 @@
-import { describe, expect, test, vi, beforeEach } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import workspacesReducer, { workspaceThunks } from './workspacesStore';
 import { PendingInvitesResponse, PendingWorkspace } from '@internxt/sdk/dist/workspaces';
 import { generateNewKeys, hybridDecryptMessageWithPrivateKey } from '../../../crypto/services/pgp.service';
@@ -226,10 +226,6 @@ describe('setPendingWorkspacesInvites', () => {
 });
 
 describe('Encryption and Decryption', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   function getMockPendingWorkspace() {
     const mockPendingWorkspace: PendingWorkspace = {
       id: 'mock-id',
@@ -287,9 +283,10 @@ describe('Encryption and Decryption', () => {
     });
     vi.mocked(decryptMnemonic).mockImplementation(async (key) => key);
 
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
     await setupWorkspace({ pendingWorkspace: mockPendingWorkspace })(dispatchMock, getStateMock, undefined);
-
-    await new Promise((resolve) => setTimeout(resolve, 1100));
+    await vi.advanceTimersByTimeAsync(1000);
+    vi.useRealTimers();
 
     expect(encryptedStorageService.setB2BWorkspace).toHaveBeenCalledWith(mockPendingWorkspace.id, 'decrypted-key');
   });
@@ -328,7 +325,10 @@ describe('Encryption and Decryption', () => {
     vi.spyOn(workspacesService, 'setupWorkspace').mockImplementation(mockWorkspaceService.setupWorkspace);
     vi.spyOn(workspacesService, 'getWorkspaces').mockImplementation(mockWorkspaceService.getWorkspaces);
 
+    // The delayed workspace refresh is out of scope here, so its timer is dropped instead of firing after the test.
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
     await setupWorkspace({ pendingWorkspace: mockPendingWorkspace })(dispatchMock, getStateMock, undefined);
+    vi.useRealTimers();
 
     const [workspaceSetupInfo] = mockWorkspaceService.setupWorkspace.mock.calls[0];
     expect(workspaceSetupInfo.encryptedMnemonic).toBeDefined();

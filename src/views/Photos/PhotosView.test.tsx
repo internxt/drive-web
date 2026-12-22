@@ -253,7 +253,6 @@ describe('Photos view', () => {
   });
 
   beforeEach(() => {
-    vi.clearAllMocks();
     nextFileId = 1;
     givenGallerySize(1000, 600);
     vi.stubGlobal('ResizeObserver', FakeResizeObserver);
@@ -268,7 +267,6 @@ describe('Photos view', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     resizeObservers.clear();
     act(() => toast.remove());
   });
@@ -1362,16 +1360,19 @@ describe('Photos view', () => {
           scrollGalleryTo('middle');
           unmount();
           (fetchFileBlob as Mock).mockClear();
+          const nextDownload = new AbortController();
 
           PhotoThumbnailsService.instance
             .getThumbnail(
               { uuid: 'IMG_NEXT', updatedAt: '2025-11-03T09:00:00Z' } as Photo,
               { bucket_id: 'photos-bucket', bucket_file: 'thumbnail-IMG_NEXT' },
-              new AbortController(),
+              nextDownload,
             )
             .catch(() => undefined);
 
           await waitFor(() => expect(thumbnailDownloadOf('IMG_NEXT')).toBeDefined());
+          // The download queue is shared by every test, so the slot is freed for the next ones.
+          nextDownload.abort();
         });
       });
 

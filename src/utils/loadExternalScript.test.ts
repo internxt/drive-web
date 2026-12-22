@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { importFresh } from 'testUtils/importFresh';
 
 let loadExternalScript: typeof import('./loadExternalScript').loadExternalScript;
 
@@ -20,8 +21,9 @@ describe('loadExternalScript', () => {
   beforeEach(async () => {
     findAllTestScripts().forEach((s) => s.remove());
 
-    vi.resetModules();
-    const module = await import('./loadExternalScript');
+    const module = await importFresh<typeof import('./loadExternalScript')>(
+      new URL('./loadExternalScript.ts', import.meta.url),
+    );
     loadExternalScript = module.loadExternalScript;
   });
 

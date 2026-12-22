@@ -189,7 +189,6 @@ const termOption = (key: string, values?: Record<string, number>) =>
 
 describe('Plans in Preferences, one card per plan', () => {
   beforeEach(() => {
-    vi.restoreAllMocks();
     mockPollVersionLimits.mockClear();
     vi.spyOn(navigationService, 'push').mockImplementation(() => undefined);
     vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
@@ -407,7 +406,6 @@ describe('Changing the plan of a subscriber', () => {
   };
 
   beforeEach(() => {
-    vi.restoreAllMocks();
     mockPollVersionLimits.mockReset().mockResolvedValue(undefined);
     mockRefreshPlan.mockReset().mockResolvedValue(undefined);
     vi.spyOn(navigationService, 'push').mockImplementation(() => undefined);
@@ -816,7 +814,6 @@ describe('Changing the plan of a lifetime user', () => {
     fireEvent.click(await screen.findByRole('radio', { name: termOption(key) }));
 
   beforeEach(() => {
-    vi.restoreAllMocks();
     vi.spyOn(navigationService, 'push').mockImplementation(() => undefined);
     vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
     setCurrentPlan(LIFETIME_PREMIUM_USER, 2 * TB);

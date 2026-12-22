@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import streamSaver from '../../../../libs/streamSaver';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from './downloadFile';
 
@@ -13,12 +13,7 @@ const createEmptyStream = () => new ReadableStream<Uint8Array>({ start: (control
 
 describe('Download file', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.mocked(streamSaver.createWriteStream).mockImplementation(() => new WritableStream<Uint8Array>());
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   test('when the file size is given, then the download announces it to the browser', async () => {

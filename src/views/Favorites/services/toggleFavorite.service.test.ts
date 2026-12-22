@@ -5,8 +5,8 @@ import { mockSdkFactory } from 'testUtils/sdk.mock';
 
 describe('toggleFavorite service', () => {
   const mockResponse = { favorited: true };
-  const mockMarkItemAsFavorite = vi.fn().mockResolvedValue(mockResponse);
-  const mockUnmarkItemAsFavorite = vi.fn().mockResolvedValue(mockResponse);
+  const mockMarkItemAsFavorite = vi.fn(async () => mockResponse);
+  const mockUnmarkItemAsFavorite = vi.fn(async () => mockResponse);
 
   beforeEach(() => {
     const mockStorageClient = {

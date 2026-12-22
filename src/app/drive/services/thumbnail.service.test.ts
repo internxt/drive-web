@@ -23,9 +23,8 @@ import { v7 as uuidV7 } from 'uuid';
 
 const { convertImageForPreviewSpy } = vi.hoisted(() => ({ convertImageForPreviewSpy: vi.fn() }));
 
-vi.mock('react-image-file-resizer', () => ({
-  default: { imageFileResizer: vi.fn() },
-}));
+// The package is CommonJS, so the factory result is what its default import receives.
+vi.mock('react-image-file-resizer', () => ({ imageFileResizer: vi.fn() }));
 vi.mock(import('./image-preview.service'), async (importOriginal) => ({
   ...(await importOriginal()),
   convertImageForPreview: convertImageForPreviewSpy,
@@ -113,7 +112,6 @@ describe('Thumbnail Service', () => {
     });
 
     afterEach(() => {
-      vi.restoreAllMocks();
       URL.createObjectURL = originalCreateObjectURL;
       URL.revokeObjectURL = originalRevokeObjectURL;
     });
@@ -229,7 +227,6 @@ describe('Thumbnail Service', () => {
     let mockImage: { onload: (() => void) | null; onerror: (() => void) | null };
 
     beforeEach(() => {
-      (Resizer as any).imageFileResizer = vi.fn();
       URL.createObjectURL = vi.fn(() => 'blob:mock-url');
 
       mockImage = { onload: null, onerror: null };
@@ -242,7 +239,6 @@ describe('Thumbnail Service', () => {
     });
 
     afterEach(() => {
-      vi.unstubAllGlobals();
       URL.createObjectURL = originalCreateObjectURL;
     });
 
@@ -301,10 +297,6 @@ describe('Thumbnail Service', () => {
       const realResizer = await vi.importActual<typeof import('react-image-file-resizer')>('react-image-file-resizer');
       convertImageForPreviewSpy.mockImplementation(convertImageForPreview);
       vi.mocked(Resizer.imageFileResizer).mockImplementation(realResizer.default.imageFileResizer);
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
     });
 
     test('When a TIFF is uploaded, then a thumbnail is generated from its converted preview', async () => {

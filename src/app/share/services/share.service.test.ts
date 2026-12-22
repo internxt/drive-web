@@ -68,10 +68,10 @@ vi.mock('app/drive/services/download.service/downloadFile', () => ({
 }));
 
 vi.mock('services/zip.service', () => ({
-  FlatFolderZip: vi.fn().mockImplementation(function () {
+  FlatFolderZip: vi.fn(function () {
     return {
       addFile: vi.fn(),
-      close: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn(async () => undefined),
     };
   }),
   createFolderWithFilesWritable: vi.fn(),
@@ -93,7 +93,7 @@ vi.mock('../../core/factory/sdk', () => ({
 }));
 vi.mock('services/error.service', () => ({
   default: {
-    castError: vi.fn().mockImplementation((e) => ({
+    castError: vi.fn((e) => ({
       message: typeof e === 'string' ? e : e.message || 'Default error message',
       requestId: 'test-request-id',
     })),
@@ -116,10 +116,6 @@ vi.mock('./DomainManager', () => ({ domainManager: { getDomainsList: vi.fn() } }
 describe('Encryption and Decryption', () => {
   beforeAll(() => {
     globalThis.Buffer = Buffer;
-  });
-
-  beforeEach(() => {
-    vi.resetModules();
   });
 
   it('should return the same UUID if the input is a valid UUIDv4', () => {
@@ -539,10 +535,6 @@ describe('decryptPublicSharingCodeWithOwner', () => {
   });
 
   describe('when user is not found', () => {
-    beforeEach(() => {
-      vi.restoreAllMocks();
-    });
-
     test('createPublicShareFromOwnerUser throws and reports error when user is not found', async () => {
       vi.spyOn(encryptedStorageService, 'getUser').mockResolvedValue(undefined as any);
       const errorService = (await import('services/error.service')).default;
@@ -908,7 +900,6 @@ describe('Download public shared file', () => {
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.mocked(getDownloadSupport).mockResolvedValue(DownloadSupport.PartialStreamApi);
     vi.mocked(downloadFile).mockResolvedValue(NETWORK_STREAM);
     vi.mocked(downloadToFs).mockResolvedValue(undefined);
@@ -1051,5 +1042,24 @@ describe('Download public shared folder', () => {
         sharingVersion: 'inxt-v2',
       }),
     ).rejects.toThrow('No Credentials!');
+  });
+});
+
+describe('Answering a shared folder invitation', () => {
+  test.each([
+    { isDecline: false, method: 'acceptSharedFolderInvite' as const, args: [{ invitationId: 'invitation-id' }] },
+    { isDecline: true, method: 'declineSharedFolderInvite' as const, args: ['invitation-id', undefined] },
+  ])('When decline is $isDecline, then it is answered with the session', async ({ isDecline, method, args }) => {
+    const { SdkFactory } = await import('../../core/factory/sdk');
+    const { processInvitation } = await import('./share.service');
+    const shareClient = {
+      acceptSharedFolderInvite: vi.fn().mockResolvedValue(undefined),
+      declineSharedFolderInvite: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({ createShareClient: () => shareClient } as any);
+
+    await processInvitation(isDecline, 'invitation-id');
+
+    expect(shareClient[method]).toHaveBeenCalledExactlyOnceWith(...args);
   });
 });

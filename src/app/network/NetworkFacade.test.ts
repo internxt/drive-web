@@ -1,5 +1,5 @@
 /* eslint-disable no-constant-condition */
-import { describe, it, expect, vi, beforeEach, afterEach, test } from 'vitest';
+import { describe, it, expect, vi, beforeEach, test } from 'vitest';
 import { NetworkFacade } from './NetworkFacade';
 import { Network as NetworkModule } from '@internxt/sdk';
 import { downloadFile, downloadFileWithBucketKey } from '@internxt/sdk/dist/network/download';
@@ -54,12 +54,7 @@ describe('NetworkFacade', () => {
     networkFacade = new NetworkFacade(mockNetwork);
     mockAbortController = new AbortController();
 
-    vi.clearAllMocks();
-    global.fetch = vi.fn();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
+    vi.stubGlobal('fetch', vi.fn());
   });
 
   const downloadUrl = 'http://s3.inxt.download.com/example';

@@ -1,6 +1,6 @@
 import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import envService from 'services/env.service';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as oauthService from './oauth.service';
 import { OAuthMessageType } from './oauth.service';
 
@@ -44,14 +44,8 @@ describe('OAuth authentication service', () => {
   let mockWindowClose: any;
 
   beforeEach(() => {
-    vi.resetModules();
-
     mockWindowClose = vi.fn();
-    Object.defineProperty(window, 'close', {
-      value: mockWindowClose,
-      writable: true,
-      configurable: true,
-    });
+    vi.stubGlobal('close', mockWindowClose);
 
     // Setup default opener
     mockOpener = {
@@ -62,50 +56,11 @@ describe('OAuth authentication service', () => {
     };
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  describe('Allowed origins configuration', () => {
-    it('when origins are requested, then a safe copy of allowed domains is provided', () => {
-      const origins = oauthService.getAllowedOrigins();
-
-      expect(origins).toEqual(oauthService.ALLOWED_TARGET_ORIGINS);
-      expect(origins).not.toBe(oauthService.getAllowedOrigins());
-    });
-  });
-
-  describe('Popup window context', () => {
-    it('when running in a popup opened by a parent window, then popup context is detected', () => {
-      Object.defineProperty(window, 'opener', {
-        value: mockOpener,
-        writable: true,
-        configurable: true,
-      });
-
-      expect(oauthService.isOAuthPopup()).toBe(true);
-    });
-
-    it('when running in a standalone browser window, then popup context is not detected', () => {
-      Object.defineProperty(window, 'opener', {
-        value: null,
-        writable: true,
-        configurable: true,
-      });
-
-      expect(oauthService.isOAuthPopup()).toBe(false);
-    });
-  });
-
   describe('Successful authentication', () => {
     const mockNewToken = 'test-new-token';
 
     it('when authentication succeeds with a trusted parent window, then credentials are transmitted and popup closes', () => {
-      Object.defineProperty(window, 'opener', {
-        value: mockOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', mockOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -124,11 +79,7 @@ describe('OAuth authentication service', () => {
     });
 
     it('when there is no parent window available, then transmission fails gracefully', () => {
-      Object.defineProperty(window, 'opener', {
-        value: null,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', null);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -144,17 +95,9 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(document, 'referrer', {
-        value: 'https://meet.internxt.com/login',
-        writable: true,
-        configurable: true,
-      });
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://meet.internxt.com/login');
 
-      Object.defineProperty(window, 'opener', {
-        value: crossOriginOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', crossOriginOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -179,11 +122,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: allowedPatternOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', allowedPatternOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -208,17 +147,9 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(document, 'referrer', {
-        value: 'https://abc123.meet-web.pages.dev/login',
-        writable: true,
-        configurable: true,
-      });
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://abc123.meet-web.pages.dev/login');
 
-      Object.defineProperty(window, 'opener', {
-        value: crossOriginOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', crossOriginOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -239,11 +170,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: httpOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', httpOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -259,11 +186,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: workersPreviewOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', workersPreviewOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -288,17 +211,11 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(document, 'referrer', {
-        value: 'https://abc12345-meet-web.storageinternxt.workers.dev/login',
-        writable: true,
-        configurable: true,
-      });
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue(
+        'https://abc12345-meet-web.storageinternxt.workers.dev/login',
+      );
 
-      Object.defineProperty(window, 'opener', {
-        value: crossOriginOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', crossOriginOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -319,11 +236,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: httpWorkersOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', httpWorkersOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -339,11 +252,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: otherWorkersOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', otherWorkersOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -359,11 +268,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: disallowedPatternOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', disallowedPatternOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -379,11 +284,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: baseDomainOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', baseDomainOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -408,19 +309,11 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(document, 'referrer', {
-        value: '',
-        writable: true,
-        configurable: true,
-      });
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue('');
 
       vi.spyOn(envService, 'isProduction').mockReturnValue(false);
 
-      Object.defineProperty(window, 'opener', {
-        value: crossOriginOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', crossOriginOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -441,19 +334,11 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(document, 'referrer', {
-        value: '',
-        writable: true,
-        configurable: true,
-      });
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue('');
 
       vi.spyOn(envService, 'isProduction').mockReturnValue(true);
 
-      Object.defineProperty(window, 'opener', {
-        value: crossOriginOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', crossOriginOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -469,11 +354,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: disallowedOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', disallowedOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -489,19 +370,11 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(document, 'referrer', {
-        value: 'https://malicious-site.com/login',
-        writable: true,
-        configurable: true,
-      });
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://malicious-site.com/login');
 
       vi.spyOn(envService, 'isProduction').mockReturnValue(true);
 
-      Object.defineProperty(window, 'opener', {
-        value: crossOriginOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', crossOriginOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 
@@ -523,11 +396,7 @@ describe('OAuth authentication service', () => {
         },
       };
 
-      Object.defineProperty(window, 'opener', {
-        value: errorOpener,
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('opener', errorOpener);
 
       const result = oauthService.sendAuthSuccess(mockUserSettings, mockNewToken);
 

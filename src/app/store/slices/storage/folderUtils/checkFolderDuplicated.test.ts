@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import { describe, expect, it, Mock, vi } from 'vitest';
 import newStorageService from 'app/drive/services/new-storage.service';
 import { DriveFolderData } from 'app/drive/types';
 
@@ -12,10 +12,6 @@ vi.mock('app/drive/services/new-storage.service', () => ({
 
 describe('checkFolderDuplicated', () => {
   const parentFolderId = 'parent-folder-id';
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   it('should return empty results when there are no folders', async () => {
     const folders = [];

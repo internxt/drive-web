@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, Mock, test, vi } from 'vitest';
+import { beforeEach, describe, expect, Mock, test, vi } from 'vitest';
 import { FlatFolderZip } from 'services/zip.service';
 import { addAllFilesToZip, addAllSharedFilesToZip, addFilesToZip } from './filesZip.service';
 import { binaryStreamToBlob } from 'services/stream.service';
@@ -22,7 +22,7 @@ class MockFlatFolderZip {
       end: vi.fn(),
     };
     this.passThrough = {
-      pipeTo: vi.fn().mockReturnValue(Promise.resolve()),
+      pipeTo: vi.fn(() => Promise.resolve()),
     };
   }
 
@@ -61,26 +61,12 @@ describe('filesZip', () => {
     { name: 'file44', type: 'txt' },
   ];
 
-  let iterator = {
-    next: vi
-      .fn()
-      .mockReturnValueOnce({ value: filesPage1, done: false })
-      .mockReturnValueOnce({ value: filesPage2, done: false })
-      .mockReturnValueOnce({ value: filesPage3, done: true }),
-  };
-
-  let sharedIterator = {
-    next: vi
-      .fn()
-      .mockReturnValueOnce({ value: filesPage1, done: false, token: 'token' })
-      .mockReturnValueOnce({ value: filesPage2, done: false, token: 'token' })
-      .mockReturnValueOnce({ value: filesPage3, done: true, token: 'token' }),
-  };
+  let iterator: { next: Mock };
+  let sharedIterator: { next: Mock };
 
   const zip = new MockFlatFolderZip('folderName') as unknown as MockFlatFolderZip;
 
-  afterEach(() => {
-    vi.resetModules();
+  beforeEach(() => {
     iterator = {
       next: vi
         .fn()

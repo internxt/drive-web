@@ -31,77 +31,85 @@ vi.mock('services/error.service', () => ({
   },
 }));
 
-vi.mock('app/core/factory/sdk', () => ({
-  SdkFactory: {
-    getNewApiInstance: vi.fn().mockReturnValue({
-      createUsersClient: vi.fn().mockResolvedValue({
-        handleIncompleteCheckout: vi.fn(),
-      }),
-      createPaymentsClient: vi.fn().mockResolvedValue({
-        fetchPromotionCodeByName: vi.fn().mockResolvedValue({
-          codeId: 'promo_123',
-          codeName: 'PROMO10',
-          amountOff: undefined,
-          percentOff: 10,
-        }),
-      }),
-      createCheckoutClient: vi.fn().mockResolvedValue({
-        createCustomer: vi.fn().mockResolvedValue({
-          customerId: 'cus_123',
-          token: 'token_123',
-        }),
-        getPriceById: vi.fn().mockResolvedValue({
-          price: {
-            id: 'price_123',
-            currency: 'eur',
-            amount: 11988,
-            bytes: 1099511627776,
-            interval: 'year',
-            decimalAmount: 119.88,
-            type: 'individual',
-            product: 'prod_123',
-          },
-          taxes: {
-            tax: 2517,
-            decimalTax: 25.17,
-            amountWithTax: 14505,
-            decimalAmountWithTax: 145.05,
-          },
-        }),
-        createSubscription: vi.fn().mockResolvedValue({
-          type: 'payment',
-          clientSecret: 'client_secret',
-          subscriptionId: 'sub_123',
-          paymentIntentId: 'py_123',
-        }),
-        createPaymentIntent: vi.fn().mockResolvedValue({
-          clientSecret: 'client_secret',
-          id: 'py_id',
-          invoiceStatus: 'paid',
-        }),
-      }),
-      createCheckoutClientWithoutSession: vi.fn().mockReturnValue({
-        createSubscription: vi.fn().mockResolvedValue({
-          type: 'payment',
-          clientSecret: 'no_session_client_secret',
-          subscriptionId: 'sub_no_session',
-          paymentIntentId: 'py_no_session',
-        }),
-        createPaymentIntent: vi.fn().mockResolvedValue({
-          clientSecret: 'no_session_client_secret',
-          id: 'py_no_session_id',
-          invoiceStatus: 'paid',
-        }),
-      }),
-    }),
-  },
-}));
+vi.mock('app/core/factory/sdk', () => {
+  const usersClient = {
+    handleIncompleteCheckout: vi.fn(),
+  };
+  const paymentsClient = {
+    fetchPromotionCodeByName: vi.fn(async () => ({
+      codeId: 'promo_123',
+      codeName: 'PROMO10',
+      amountOff: undefined,
+      percentOff: 10,
+    })),
+  };
+  const checkoutClient = {
+    createCustomer: vi.fn(async () => ({
+      customerId: 'cus_123',
+      token: 'token_123',
+    })),
+    getPriceById: vi.fn(async () => ({
+      price: {
+        id: 'price_123',
+        currency: 'eur',
+        amount: 11988,
+        bytes: 1099511627776,
+        interval: 'year',
+        decimalAmount: 119.88,
+        type: 'individual',
+        product: 'prod_123',
+      },
+      taxes: {
+        tax: 2517,
+        decimalTax: 25.17,
+        amountWithTax: 14505,
+        decimalAmountWithTax: 145.05,
+      },
+    })),
+    createSubscription: vi.fn(async () => ({
+      type: 'payment',
+      clientSecret: 'client_secret',
+      subscriptionId: 'sub_123',
+      paymentIntentId: 'py_123',
+    })),
+    createPaymentIntent: vi.fn(async () => ({
+      clientSecret: 'client_secret',
+      id: 'py_id',
+      invoiceStatus: 'paid',
+    })),
+  };
+  const checkoutClientWithoutSession = {
+    createSubscription: vi.fn(async () => ({
+      type: 'payment',
+      clientSecret: 'no_session_client_secret',
+      subscriptionId: 'sub_no_session',
+      paymentIntentId: 'py_no_session',
+    })),
+    createPaymentIntent: vi.fn(async () => ({
+      clientSecret: 'no_session_client_secret',
+      id: 'py_no_session_id',
+      invoiceStatus: 'paid',
+    })),
+  };
+  const apiInstance = {
+    createUsersClient: vi.fn(async () => usersClient),
+    createPaymentsClient: vi.fn(async () => paymentsClient),
+    createCheckoutClient: vi.fn(async () => checkoutClient),
+    createCheckoutClientWithoutSession: vi.fn(() => checkoutClientWithoutSession),
+  };
+
+  return {
+    SdkFactory: {
+      getNewApiInstance: vi.fn(() => apiInstance),
+    },
+  };
+});
 
 vi.mock('utils/userLocation', () => ({
-  userLocation: vi.fn().mockResolvedValue({
+  userLocation: vi.fn(async () => ({
     ip: '123.12.12.12',
     location: 'ES',
-  }),
+  })),
 }));
 
 const THEME = {
@@ -146,10 +154,6 @@ const getPaymentMethodsFor = async (plan: ReturnType<typeof buildPlan>) => {
 };
 
 describe('Checkout Service tests', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   describe('Get Customer ID function', () => {
     it('When the customer Id is requested, then the customer ID and the user token are returned', async () => {
       const getCustomerPayload: CreateCustomerPayload = {
