@@ -1,12 +1,17 @@
-import { createRef, useEffect, useRef, useState } from 'react';
+import { createRef, memo, useEffect, useRef, useState } from 'react';
 import UilEllipsisH from '@iconscout/react-unicons/icons/uil-ellipsis-h';
 import { items } from '@internxt/lib';
 
 import DriveItemDropdownActions from '../../DriveItemDropdownActions';
 import iconService from 'app/drive/services/icon.service';
-import useForceUpdate from 'hooks/useForceUpdate';
 import { DriveExplorerItemProps } from '../types';
-import { useDriveItemActions, useDriveItemStoreProps, useDriveItemDrag, useDriveItemDrop } from '../../../hooks';
+import {
+  useDriveItemActions,
+  useDriveItemDrag,
+  useDriveItemDrop,
+  useIsDriveItemEditingName,
+  useIsDriveItemSelected,
+} from '../../../hooks';
 
 import './DriveExplorerGridItem.scss';
 import { Menu, MenuButton, MenuItems } from '@headlessui/react';
@@ -19,21 +24,19 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
   const itemButton = useRef<HTMLButtonElement | null>(null);
   const [lastRowItem, setLastRowItem] = useState(false);
   const { item } = props;
-  const { isItemSelected, isEditingName } = useDriveItemStoreProps();
+  const isSelected = useIsDriveItemSelected(item);
+  const isEditing = useIsDriveItemEditingName(item);
   const { onNameClicked, onItemClicked, onItemDoubleClicked, downloadAndSetThumbnail } = useDriveItemActions(
     props.item,
   );
   const { connectDragSource, isDraggingThisItem } = useDriveItemDrag(item);
   const { connectDropTarget, isDraggingOverThisItem } = useDriveItemDrop(item);
-  const forceUpdate = useForceUpdate();
-  const updateHeight = () => forceUpdate();
-  const ṣpanDisplayClass: string = isEditingName(item) ? 'hidden' : 'block';
+  const ṣpanDisplayClass: string = isEditing ? 'hidden' : 'block';
 
   const isDraggingClassNames: string = isDraggingThisItem ? 'opacity-50' : '';
   const isDraggingOverClassNames: string = isDraggingOverThisItem ? 'drag-over-effect' : '';
-  const selectedClassNames: string = isItemSelected(item) ? 'bg-primary/10 grid-item-shadow' : '';
+  const selectedClassNames: string = isSelected ? 'bg-primary/10 grid-item-shadow' : '';
   const ItemIconComponent = iconService.getItemIcon(item.isFolder, item.type);
-  const height = itemRef.current ? itemRef.current.clientWidth + 'px' : 'auto';
 
   const handleContextMenu = () => {
     const itemElement = itemRef.current;
@@ -54,31 +57,16 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
   };
 
   useEffect(() => {
-    updateHeight();
-
-    window.addEventListener('resize', updateHeight);
-
-    return () => {
-      window.removeEventListener('resize', updateHeight);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (isItemSelected(item)) {
-      handleContextMenu();
-    }
-  }, [isItemSelected(item)]);
-
-  useEffect(() => {
     downloadAndSetThumbnail();
   }, [item]);
 
-  useAppHotkey(HOTKEYS.moveToTrash, () => moveItemsToTrash([item]), { enabled: isItemSelected(item) });
-  useAppHotkey(HOTKEYS.rename, () => props.setEditNameItem?.(item), { enabled: isItemSelected(item) });
+  useAppHotkey(HOTKEYS.moveToTrash, () => moveItemsToTrash([item]), { enabled: isSelected });
+  useAppHotkey(HOTKEYS.rename, () => props.setEditNameItem?.(item), { enabled: isSelected });
 
   const handleRightClick = (e) => {
     e.preventDefault();
-    if (isItemSelected(item)) {
+    handleContextMenu();
+    if (isSelected) {
       itemButton.current?.click();
     } else {
       onItemClicked();
@@ -92,9 +80,8 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
     <div
       role="none"
       ref={itemRef}
-      style={{ height }}
       className={`${selectedClassNames} ${isDraggingOverClassNames} ${isDraggingClassNames}
-        group relative box-border rounded-lg p-4 hover:bg-gray-1`}
+        group relative box-border flex min-h-0 aspect-square flex-col rounded-lg p-4 hover:bg-gray-1`}
       onContextMenu={handleRightClick}
       onClick={onItemClicked}
       onMouseDown={(e) => {
@@ -106,7 +93,7 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
       onMouseEnter={props.onMouseEnter}
       onMouseLeave={props.onMouseLeave}
       draggable={false}
-      onKeyDown={(e) => {}}
+      onKeyDown={() => {}}
     >
       <Menu as="div" className="absolute right-2 top-2 z-10">
         {({ open }) => (
@@ -114,8 +101,14 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
             <MenuButton
               id="dropdown-basic"
               ref={itemButton}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  handleContextMenu();
+                }
+              }}
               onClick={(e) => {
-                if (isItemSelected(item)) {
+                handleContextMenu();
+                if (isSelected) {
                   e.stopPropagation();
                 }
               }}
@@ -137,7 +130,7 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
           </div>
         )}
       </Menu>
-      <div className="flex h-4/6 w-full items-center justify-center drop-shadow-soft">
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center drop-shadow-soft">
         {item.currentThumbnail ? (
           <div className="h-full w-full">
             <img
@@ -150,7 +143,7 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
           <ItemIconComponent className="m-auto h-1/2 w-1/2" />
         )}
       </div>
-      <div className="mt-3 text-center">
+      <div className="mt-3 shrink-0 text-center">
         <div className="mb-1">
           <span
             role="none"
@@ -167,7 +160,7 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
     </div>,
   );
 
-  return (isEditingName(item) ? template : connectDragSource(template)) as JSX.Element;
+  return (isEditing ? template : connectDragSource(template)) as JSX.Element;
 };
 
-export default DriveExplorerGridItem;
+export default memo(DriveExplorerGridItem);

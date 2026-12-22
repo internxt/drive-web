@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import uiReducer, { uiActions } from './index';
+import uiReducer, { uiActions, uiSelectors } from './index';
+import { RootState } from 'app/store';
 import { getExceededFile, getReachedFileSizeLimitDialogInfo } from 'testUtils/fixtures/drive.fixtures';
 
 describe('File size limit reached dialog state', () => {
@@ -34,5 +35,20 @@ describe('File size limit reached dialog state', () => {
 
     expect(state.isReachedFileSizeLimitDialogOpen).toBe(false);
     expect(state.reachedFileSizeLimitDialogInfo).toBeUndefined();
+  });
+});
+
+describe('Edit item name dialog state', () => {
+  test('When the dialog is marked as open, then some dialog is reported open', () => {
+    const ui = uiReducer(undefined, uiActions.setIsEditItemNameDialogOpen(true));
+
+    expect(uiSelectors.isSomeDialogOpen({ ui } as RootState)).toBe(true);
+  });
+
+  test('When the dialog is marked as closed, then no dialog is reported open', () => {
+    const opened = uiReducer(undefined, uiActions.setIsEditItemNameDialogOpen(true));
+    const ui = uiReducer(opened, uiActions.setIsEditItemNameDialogOpen(false));
+
+    expect(uiSelectors.isSomeDialogOpen({ ui } as RootState)).toBe(false);
   });
 });

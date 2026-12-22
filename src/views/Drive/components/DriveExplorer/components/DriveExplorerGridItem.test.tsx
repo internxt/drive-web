@@ -7,7 +7,8 @@ const mockActions = vi.hoisted(() => ({ onItemClicked: vi.fn() }));
 const mockSelection = vi.hoisted(() => ({ isSelected: true }));
 
 vi.mock('views/Drive/hooks', () => ({
-  useDriveItemStoreProps: () => ({ isItemSelected: () => mockSelection.isSelected, isEditingName: () => false }),
+  useIsDriveItemSelected: () => mockSelection.isSelected,
+  useIsDriveItemEditingName: () => false,
   useDriveItemActions: () => ({
     onNameClicked: vi.fn(),
     onItemClicked: mockActions.onItemClicked,

@@ -7,7 +7,7 @@ import databaseService, { DatabaseCollection } from '../../../database/services/
 import { DriveItemData, DriveItemPatch, FileViewMode, FolderPath } from 'app/drive/types';
 import { storageExtraReducers } from '../storage/storage.thunks';
 import { filtersFactory, orderFactory, StorageState } from './storage.model';
-import selectors from './storage.selectors';
+import selectors, { getSelectionKey } from './storage.selectors';
 
 const initialState: StorageState = {
   loadingFolders: {},
@@ -192,22 +192,19 @@ export const storageSlice = createSlice({
       state.order = orderFactory('name', OrderDirection.Asc);
     },
     selectItems: (state: StorageState, action: PayloadAction<DriveItemData[]>) => {
-      const itemsToSelect = action.payload.filter((item) => {
-        return !state.selectedItems.some((i) => item.uuid === i.uuid && item.isFolder === i.isFolder);
-      });
+      const selectedKeys = new Set(state.selectedItems.map(getSelectionKey));
+      const itemsToSelect = action.payload.filter((item) => !selectedKeys.has(getSelectionKey(item)));
 
       state.selectedItems.push(...itemsToSelect);
     },
     deselectItems: (state: StorageState, action: PayloadAction<DriveItemData[]>) => {
-      action.payload.forEach((itemToDeselect) => {
-        const index: number = state.selectedItems.findIndex(
-          (item) => item.uuid === itemToDeselect.uuid && item.isFolder === itemToDeselect.isFolder,
-        );
+      const keysToDeselect = new Set(action.payload.map(getSelectionKey));
 
-        if (index !== -1) {
-          state.selectedItems.splice(index, 1);
-        }
-      });
+      const remainingItems = state.selectedItems.filter((item) => !keysToDeselect.has(getSelectionKey(item)));
+
+      if (remainingItems.length !== state.selectedItems.length) {
+        state.selectedItems = remainingItems;
+      }
     },
     clearSelectedItems: (state: StorageState) => {
       state.selectedItems = [];
