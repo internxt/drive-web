@@ -228,7 +228,7 @@ describe('usePublicSharedDownload', () => {
   });
 
   describe('downloadItems', () => {
-    test('When items are downloaded, then isDownloading is active until the download finishes', async () => {
+    test('When items are downloaded, then isDownloading is active and the progress is exposed until the download finishes', async () => {
       const deferred = createDeferred<void>();
       mockedDownloadPublicSharedItems.mockReturnValue(deferred.promise);
 
@@ -238,6 +238,10 @@ describe('usePublicSharedDownload', () => {
       });
 
       expect(result.current.isDownloading).toBe(true);
+      act(() => {
+        mockedDownloadPublicSharedItems.mock.calls[0][0].onProgress?.(0.456);
+      });
+      expect(result.current.downloadProgress).toBe(45);
       await act(async () => {
         deferred.resolve();
         await deferred.promise;
@@ -260,6 +264,8 @@ describe('usePublicSharedDownload', () => {
         code: CODE,
         accessToken: 'access-token',
         resourcesToken: 'resources-token',
+        updateNumItems: expect.any(Function),
+        onProgress: expect.any(Function),
       });
     });
 
@@ -278,6 +284,8 @@ describe('usePublicSharedDownload', () => {
         code: CODE,
         accessToken: undefined,
         resourcesToken: 'resources-token',
+        updateNumItems: expect.any(Function),
+        onProgress: expect.any(Function),
       });
     });
 

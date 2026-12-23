@@ -1,4 +1,4 @@
-import { BreadcrumbItemData, Breadcrumbs, MenuItemType } from '@internxt/ui';
+import { BreadcrumbItemData, Breadcrumbs, Loader, MenuItemType } from '@internxt/ui';
 import { DownloadSimpleIcon, EyeIcon } from '@phosphor-icons/react';
 import { OrderDirection } from 'app/core/types';
 import FileViewer from 'app/drive/components/FileViewer/FileViewer';
@@ -52,13 +52,22 @@ const PublicSharedFolderContent = ({
   const [selectedItems, setSelectedItems] = useState<AdvancedSharedItem[]>([]);
   const [orderBy, setOrderBy] = useState<{ field: OrderField; direction: OrderDirection }>();
 
-  const { isDownloading, downloadItems, previewItem, previewBlob, previewProgress, openPreview, closePreview } =
-    usePublicSharedDownload({
-      sharingId,
-      code,
-      accessToken,
-      resourcesToken: nextLevelToken,
-    });
+  const {
+    isDownloading,
+    downloadProgress,
+    downloadedItemsCount,
+    downloadItems,
+    previewItem,
+    previewBlob,
+    previewProgress,
+    openPreview,
+    closePreview,
+  } = usePublicSharedDownload({
+    sharingId,
+    code,
+    accessToken,
+    resourcesToken: nextLevelToken,
+  });
 
   useBeforeUnload(() => isDownloading);
 
@@ -187,6 +196,18 @@ const PublicSharedFolderContent = ({
           itemComponent={iconService.getItemIcon(true)}
           useDrop={useDrop}
         />
+        {isDownloading && (
+          <div className="ml-auto flex shrink-0 flex-row items-center space-x-2 pl-4 text-gray-60">
+            <Loader size={20} />
+            {downloadProgress === null ? (
+              <span>{translate('actions.downloadingItems', { nItems: downloadedItemsCount })}</span>
+            ) : (
+              <span>
+                {translate('actions.downloading')} {downloadProgress}%
+              </span>
+            )}
+          </div>
+        )}
       </div>
       <div className="public-shared-list flex min-h-0 w-full flex-1 flex-col overflow-y-auto">
         <PublicSharedItemList

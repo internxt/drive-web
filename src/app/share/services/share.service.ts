@@ -28,6 +28,7 @@ import errorService from 'services/error.service';
 import workspacesService from 'services/workspace.service';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import { DownloadManager } from '../../network/DownloadManager';
+import { DownloadFileOptions } from 'app/network/download/v2';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
 import { FlatFolderZip } from 'services/zip.service';
@@ -648,6 +649,7 @@ export async function downloadPublicSharedItems({
   accessToken,
   resourcesToken,
   updateNumItems,
+  onProgress,
 }: {
   items: AdvancedSharedItem[];
   sharingId: string;
@@ -655,6 +657,8 @@ export async function downloadPublicSharedItems({
   accessToken?: string;
   resourcesToken?: string;
   updateNumItems?: () => void;
+  /** Only reported when a single file is downloaded, because the total size of a zip is unknown */
+  onProgress?: (downloadedRatio: number) => void;
 }): Promise<void> {
   const initPage = 0;
   const itemsPerPage = 15;
@@ -685,14 +689,14 @@ export async function downloadPublicSharedItems({
     batchFileUuids.forEach((uuid) => downloaderByFileUuid.set(uuid, batchDownloader));
   }
 
-  const downloadFileStream = async (file: AdvancedSharedItem) => {
+  const downloadFileStream = async (file: AdvancedSharedItem, options?: DownloadFileOptions) => {
     const fileDownloader = downloaderByFileUuid.get(file.uuid);
 
     if (!fileDownloader) {
       return new Blob([]).stream();
     }
 
-    return fileDownloader.downloadFile(file.uuid, Number(file.size));
+    return fileDownloader.downloadFile(file.uuid, Number(file.size), options);
   };
 
   if (items.length === 1 && !items[0].isFolder) {
@@ -701,7 +705,10 @@ export async function downloadPublicSharedItems({
       filename: getPublicItemDownloadName(file),
       size: Number(file.size),
       isEmptyFile: !hasNetworkContent(file),
-      getSource: () => downloadFileStream(file),
+      getSource: () =>
+        downloadFileStream(file, {
+          notifyProgress: (totalBytes, downloadedBytes) => onProgress?.(downloadedBytes / totalBytes),
+        }),
     });
     updateNumItems?.();
     return;

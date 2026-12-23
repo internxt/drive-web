@@ -22,6 +22,9 @@ const isTypeAllowed = (shareItem: AdvancedSharedItem) =>
 
 const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken }: UsePublicSharedDownloadProps) => {
   const [isDownloading, setIsDownloading] = useState(false);
+  // Null when a zip is downloaded, because its total size is unknown
+  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
+  const [downloadedItemsCount, setDownloadedItemsCount] = useState(0);
   const [previewItem, setPreviewItem] = useState<AdvancedSharedItem | null>(null);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewProgress, setPreviewProgress] = useState(0);
@@ -32,6 +35,9 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
       return;
     }
 
+    const isSingleFile = itemsToDownload.length === 1 && !itemsToDownload[0].isFolder;
+    setDownloadProgress(isSingleFile ? 0 : null);
+    setDownloadedItemsCount(0);
     setIsDownloading(true);
 
     downloadPublicSharedItems({
@@ -40,6 +46,8 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
       code,
       accessToken,
       resourcesToken,
+      updateNumItems: () => setDownloadedItemsCount((previousCount) => previousCount + 1),
+      onProgress: (downloadedRatio) => setDownloadProgress(Math.trunc(downloadedRatio * 100)),
     })
       .catch((err) => {
         const { message } = errorService.castError(err);
@@ -105,6 +113,8 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
 
   return {
     isDownloading,
+    downloadProgress,
+    downloadedItemsCount,
     downloadItems,
     previewItem,
     previewBlob,

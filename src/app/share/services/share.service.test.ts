@@ -606,6 +606,7 @@ describe('Download public shared items', () => {
   test('When a single file is downloaded, then it is streamed to Downloads with its plain name and size', async () => {
     const file = { ...createPublicFile('photo', 'network-file-id'), size: '3' } as AdvancedSharedItem;
     const updateNumItems = vi.fn();
+    const onProgress = vi.fn();
     const fileStream = createStream(new Uint8Array([1, 2, 3]));
     downloadPublicFile.mockResolvedValueOnce(fileStream);
 
@@ -614,9 +615,14 @@ describe('Download public shared items', () => {
       sharingId: SHARING_ID,
       code: CODE,
       updateNumItems,
+      onProgress,
     });
 
-    expect(downloadPublicFile).toHaveBeenCalledWith(file.uuid, 3);
+    const [fileUuid, fileSize, options] = downloadPublicFile.mock.calls[0];
+    options.notifyProgress(4, 1);
+
+    expect([fileUuid, fileSize]).toStrictEqual([file.uuid, 3]);
+    expect(onProgress).toHaveBeenCalledWith(0.25);
     expect(downloadToFs).toHaveBeenCalledWith({
       filename: 'photo.png',
       source: expect.any(Promise),
