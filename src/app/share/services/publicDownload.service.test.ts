@@ -1,4 +1,5 @@
 import { PublicDownloadLink, PublicDownloadType } from '@internxt/sdk/dist/drive/share/types';
+import { AppError } from '@internxt/sdk';
 import { SdkFactory } from 'app/core/factory/sdk';
 import { getFileHmacFromShardHashes, getRipemd160FromHex, getSha256Hasher } from 'app/crypto/services/utils';
 import { shouldUseMultipartDownload } from 'app/network/download/downloadFileBySize';
@@ -115,6 +116,38 @@ describe('Download of public shared files', () => {
       'code',
       'access-token',
     );
+  });
+
+  test('When all the links fail with a server error, then they are requested once more', async () => {
+    requestLinks.mockReset();
+    requestLinks
+      .mockRejectedValueOnce(new AppError('Server error', 500))
+      .mockResolvedValueOnce({ links: [createLink()], failed: [] });
+
+    const stream = await new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile(FILE_UUID, CONTENT.length);
+
+    expect(await readContent(stream)).toBe(CONTENT.toString());
+    expect(requestLinks).toHaveBeenCalledTimes(2);
+  });
+
+  test('When the server error persists, then the download fails after one retry', async () => {
+    requestLinks.mockReset();
+    requestLinks.mockRejectedValue(new AppError('Server error', 500));
+
+    await expect(
+      new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile(FILE_UUID, CONTENT.length),
+    ).rejects.toThrow('Server error');
+    expect(requestLinks).toHaveBeenCalledTimes(2);
+  });
+
+  test('When the request is rejected, then it is not retried', async () => {
+    requestLinks.mockReset();
+    requestLinks.mockRejectedValue(new AppError('Forbidden', 403));
+
+    await expect(
+      new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile(FILE_UUID, CONTENT.length),
+    ).rejects.toThrow('Forbidden');
+    expect(requestLinks).toHaveBeenCalledTimes(1);
   });
 
   test('When the request fails, then the next attempt requests the links again', async () => {

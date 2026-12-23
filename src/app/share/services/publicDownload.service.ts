@@ -125,7 +125,13 @@ export class PublicFilesDownloader {
     };
 
     try {
-      const { links, failed } = await getLinks(this.linksPayload.fileUuids);
+      const { links, failed } = await getLinks(this.linksPayload.fileUuids).catch((error) => {
+        if (!errorService.isServerError(error)) {
+          throw error;
+        }
+
+        return getLinks(this.linksPayload.fileUuids);
+      });
       // Retried only once and not awaited, so the files that already have a link don't wait for it
       const retriedLinks = failed.length > 0 ? retryLinks(failed) : Promise.resolve([]);
 
