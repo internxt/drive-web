@@ -2,7 +2,6 @@ import { DownloadProgressCallback } from '../download';
 
 export interface DownloadOptions {
   key?: Buffer;
-  token?: string;
   bucketKey?: Buffer;
   abortController?: AbortController;
   downloadingCallback?: DownloadProgressCallback;

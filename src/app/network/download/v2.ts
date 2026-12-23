@@ -4,12 +4,12 @@ import { getSha256 } from '../../crypto/services/utils';
 import { NetworkFacade } from '../NetworkFacade';
 import envService from 'services/env.service';
 import { MultipartDownload } from './MultipartDownload';
-import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
+import { NetworkCredentials } from 'app/network/types/helper-types';
 
 type DownloadProgressCallback = (totalBytes: number, downloadedBytes: number) => void;
 type FileStream = ReadableStream<Uint8Array>;
 type DownloadFileResponse = Promise<FileStream>;
-type DownloadFileOptions = { notifyProgress: DownloadProgressCallback; abortController?: AbortController };
+export type DownloadFileOptions = { notifyProgress: DownloadProgressCallback; abortController?: AbortController };
 
 interface DownloadFileParams {
   bucketId: string;
@@ -20,34 +20,18 @@ interface DownloadFileParams {
 interface DownloadOwnFileWithMnemonicParams extends DownloadFileParams {
   creds: NetworkCredentials;
   key: { mnemonic: string; bucketKey?: never };
-  token?: never;
-  encryptionKey?: never;
 }
 
 interface DownloadOwnFileWithBucketKeyParams extends DownloadFileParams {
   creds: NetworkCredentials;
   key: { bucketKey: Buffer; mnemonic?: never };
-  token?: never;
-  encryptionKey?: never;
 }
 
-interface DownloadSharedFileParams extends DownloadFileParams {
-  creds?: never;
-  key: FileKey;
-  token: string;
-  encryptionKey: string;
-}
-
-type DownloadSharedFileFunction = (params: DownloadSharedFileParams) => DownloadFileResponse;
 type DownloadFileFunction = (
-  params: DownloadSharedFileParams | DownloadOwnFileWithMnemonicParams | DownloadOwnFileWithBucketKeyParams,
+  params: DownloadOwnFileWithMnemonicParams | DownloadOwnFileWithBucketKeyParams,
 ) => DownloadFileResponse;
 
-/**
- * Creates a NetworkFacade for the bridge. Pass auth for downloads of the user's own files;
- * omit it for shared-link downloads, which authenticate through the share token instead.
- */
-const createNetworkFacade = (auth?: { username: string; password: string }): NetworkFacade =>
+const createNetworkFacade = (auth: { username: string; password: string }): NetworkFacade =>
   new NetworkFacade(
     Network.client(
       envService.getVariable('storjBridge'),
@@ -56,22 +40,11 @@ const createNetworkFacade = (auth?: { username: string; password: string }): Net
         clientVersion: packageJson.version,
       },
       {
-        bridgeUser: auth?.username ?? '',
-        userId: auth?.password ?? '',
+        bridgeUser: auth.username,
+        userId: auth.password,
       },
     ),
   );
-
-const downloadSharedFile: DownloadSharedFileFunction = (params) => {
-  const { bucketId, fileId, encryptionKey, token, options } = params;
-
-  return createNetworkFacade().download(bucketId, fileId, '', {
-    key: Buffer.from(encryptionKey, 'hex'),
-    token,
-    downloadingCallback: options?.notifyProgress,
-    abortController: options?.abortController,
-  });
-};
 
 async function getAuthFromCredentials(creds: NetworkCredentials): Promise<{ username: string; password: string }> {
   return {
@@ -159,46 +132,15 @@ async function multipartDownloadOwnFileWithBucketKey(
   });
 }
 
-/**
- * Downloads a shared file in chunks. The mnemonic is intentionally empty: shared downloads
- * authenticate through the share token, and options.key overrides the mnemonic-derived
- * decryption key downstream in NetworkFacade.downloadChunk.
- */
-async function multipartDownloadSharedFile(
-  params: DownloadSharedFileParams & { fileSize: number },
-): Promise<FileStream> {
-  const { bucketId, fileId, encryptionKey, token, fileSize, options } = params;
-
-  return new MultipartDownload(createNetworkFacade()).downloadFile({
-    bucketId,
-    fileId,
-    mnemonic: '',
-    fileSize,
-    options: {
-      key: Buffer.from(encryptionKey, 'hex'),
-      token,
-      downloadingCallback: options?.notifyProgress,
-      abortController: options?.abortController,
-    },
-  });
-}
-
-/**
- * Downloads a file in chunks, dispatching to the shared-link flow when the params carry
- * a share token and encryption key, or to the own-file flow when they carry credentials.
- */
 export async function multipartDownload(
-  params: (DownloadOwnFileWithMnemonicParams | DownloadOwnFileWithBucketKeyParams | DownloadSharedFileParams) & {
+  params: (DownloadOwnFileWithMnemonicParams | DownloadOwnFileWithBucketKeyParams) & {
     fileSize: number;
   },
 ): Promise<FileStream> {
-  const isSharedDownload = Boolean(params.token && params.encryptionKey);
   const isOwnFileDownload = Boolean(params.creds && params.key.mnemonic);
   const isOwnFileWithBucketKeyDownload = Boolean(params.creds && params.key.bucketKey);
 
-  if (isSharedDownload) {
-    return multipartDownloadSharedFile(params as DownloadSharedFileParams & { fileSize: number });
-  } else if (isOwnFileDownload) {
+  if (isOwnFileDownload) {
     return multipartDownloadOwnFile(params as DownloadOwnFileWithMnemonicParams & { fileSize: number });
   } else if (isOwnFileWithBucketKeyDownload) {
     return multipartDownloadOwnFileWithBucketKey(params as DownloadOwnFileWithBucketKeyParams & { fileSize: number });
@@ -234,9 +176,7 @@ export async function downloadChunkFile(
 }
 
 const downloadFile: DownloadFileFunction = (params) => {
-  if (params.token && params.encryptionKey) {
-    return downloadSharedFile(params);
-  } else if (params.creds && params.key.mnemonic) {
+  if (params.creds && params.key.mnemonic) {
     return downloadOwnFile(params as DownloadOwnFileWithMnemonicParams);
   } else if (params.creds && params.key.bucketKey) {
     return downloadOwnFileWithBucketKey(params as DownloadOwnFileWithBucketKeyParams);

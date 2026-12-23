@@ -1,8 +1,9 @@
-import { SharedFiles, SharedFolders } from '@internxt/sdk/dist/drive/share/types';
+import { PublicDownloadType, SharedFiles, SharedFolders } from '@internxt/sdk/dist/drive/share/types';
 import { getItemPlainName } from 'app/crypto/services/utils';
+import { PublicFilesDownloader } from 'app/share/services/publicDownload.service';
 import shareService from 'app/share/services/share.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
-import { AdvancedSharedItem, SharedNetworkCredentials } from 'app/share/types';
+import { AdvancedSharedItem } from 'app/share/types';
 import { t } from 'i18next';
 import { useEffect, useRef, useState } from 'react';
 import errorService from 'services/error.service';
@@ -24,19 +25,15 @@ interface CachedFolderLevel {
 const parsePublicSharedItems = (
   responseItems: SharedFiles[] | SharedFolders[],
   isFolder: boolean,
-  credentials?: SharedNetworkCredentials,
+  thumbnailsDownloader: PublicFilesDownloader,
 ): AdvancedSharedItem[] => {
   return responseItems.map((responseItem) => {
     const shareItem = responseItem as AdvancedSharedItem;
     shareItem.isFolder = isFolder;
     shareItem.isRootLink = false;
     shareItem.name = getItemPlainName(shareItem);
-    if (credentials) {
-      shareItem.credentials = {
-        networkUser: credentials.networkUser,
-        networkPass: credentials.networkPass,
-      };
-    }
+    // Size 0: the thumbnail size is unknown and its progress is not shown
+    shareItem.downloadThumbnail = (options) => thumbnailsDownloader.downloadFile(shareItem.uuid, 0, options);
     return shareItem;
   });
 };
@@ -44,11 +41,13 @@ const parsePublicSharedItems = (
 const usePublicSharedFolderContent = ({
   rootFolderUuid,
   rootFolderName,
+  sharingId,
   code,
   accessToken,
 }: {
   rootFolderUuid: string;
   rootFolderName: string;
+  sharingId: string;
   code: string;
   accessToken?: string;
 }) => {
@@ -63,7 +62,6 @@ const usePublicSharedFolderContent = ({
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [nextLevelToken, setNextLevelToken] = useState('');
-  const [credentials, setCredentials] = useState<SharedNetworkCredentials>();
   const levelCacheRef = useRef<Record<string, CachedFolderLevel>>({});
 
   const currentFolder = folderPath.at(-1) as PublicFolderLevel;
@@ -115,11 +113,12 @@ const usePublicSharedFolderContent = ({
     );
 
     setNextLevelToken(response.token);
-    if (response.credentials) {
-      setCredentials(response.credentials);
-    }
 
-    const parsedItems = parsePublicSharedItems(response.items, isFoldersPhase, response.credentials);
+    const thumbnailsDownloader = new PublicFilesDownloader(
+      { sharingId, code, accessToken },
+      { type: PublicDownloadType.Thumbnail, fileUuids: response.items.map(({ uuid }) => uuid), token: response.token },
+    );
+    const parsedItems = parsePublicSharedItems(response.items, isFoldersPhase, thumbnailsDownloader);
     const setItems = isFoldersPhase ? setFolders : setFiles;
     setItems((previousItems) => (page === 0 ? parsedItems : [...previousItems, ...parsedItems]));
 
@@ -184,7 +183,6 @@ const usePublicSharedFolderContent = ({
   return {
     folderPath,
     shareItems,
-    credentials,
     nextLevelToken,
     isLoading: isLoading || isAwaitingInitialFilesLoad,
     hasError,

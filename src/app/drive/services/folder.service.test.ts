@@ -307,6 +307,18 @@ describe('Folder Service', () => {
       expect(result.failedItems).toStrictEqual([]);
     });
 
+    test('When a shared file has its own way of being downloaded, then it is used instead of the network credentials', async () => {
+      const downloadPublicFile = vi.fn().mockResolvedValue(new ReadableStream());
+      const sharedFile = { ...createSharedFile(), downloadFile: downloadPublicFile };
+      vi.mocked(binaryStreamToBlob).mockResolvedValue(new Blob(['downloaded content']));
+
+      const { result } = await downloadSharedFolder([sharedFile]);
+
+      expect(downloadPublicFile).toHaveBeenCalledTimes(1);
+      expect(downloadFile).not.toHaveBeenCalled();
+      expect(result.failedItems).toStrictEqual([]);
+    });
+
     test('when a shared folder with a large file is zipped, then that file is fetched in chunks and streamed into the zip without being kept in memory or cached', async () => {
       const largeFile = createSharedFile({ size: String(MIN_DOWNLOAD_MULTIPART_SIZE) });
       const downloadedStream = new ReadableStream<Uint8Array>();

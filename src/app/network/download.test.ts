@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from 'vitest';
+import { afterEach, describe, test, expect, vi } from 'vitest';
 
 vi.mock('./download/v2');
 vi.mock('./requests');
@@ -6,8 +6,12 @@ vi.mock('./crypto');
 vi.mock('services/stream.service');
 vi.mock('services/env.service');
 
-import { multipartDownloadFile, IDownloadParams } from './download';
+import { createCipheriv } from 'crypto';
+import { buildProgressStream, joinReadableBinaryStreams } from 'services/stream.service';
+import { generateFileKey } from './crypto';
+import { _downloadFile, multipartDownloadFile, IDownloadParams } from './download';
 import { DownloadFailedWithUnknownError } from './errors/download.errors';
+import { getFileInfoWithAuth, getMirrors } from './requests';
 
 describe('Multipart Download File', () => {
   test('When multipart download is called, then it is called with correct params', async () => {
@@ -15,8 +19,8 @@ describe('Multipart Download File', () => {
     const params: IDownloadParams & { fileSize?: number } = {
       bucketId: 'test-bucket',
       fileId: 'test-file',
-      token: 'test-token',
-      encryptionKey: Buffer.from('0'.repeat(64), 'hex'),
+      creds: { user: 'test-user', pass: 'test-pass' },
+      key: { mnemonic: 'test mnemonic' },
       fileSize: 1024,
       options: {
         notifyProgress: vi.fn(),
@@ -38,8 +42,8 @@ describe('Multipart Download File', () => {
     const params: IDownloadParams & { fileSize?: number } = {
       bucketId: 'test-bucket',
       fileId: 'test-file',
-      token: 'test-token',
-      encryptionKey: Buffer.from('0'.repeat(64), 'hex'),
+      creds: { user: 'test-user', pass: 'test-pass' },
+      key: { mnemonic: 'test mnemonic' },
       fileSize: 1024,
       options: {
         notifyProgress: vi.fn(),
@@ -52,5 +56,33 @@ describe('Multipart Download File', () => {
 
     await expect(multipartDownloadFile(params)).rejects.toThrow(unknownError);
     expect(multipartDownload).toHaveBeenCalledWith(params);
+  });
+});
+
+describe('Download of old files (version 1)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test('When an old file is downloaded, then its content is decrypted', async () => {
+    const fileKey = Buffer.alloc(32, 1);
+    const index = Buffer.alloc(32, 2);
+    const content = 'content of an old file';
+    const encryptedContent = createCipheriv('aes-256-ctr', fileKey, index.subarray(0, 16)).update(content);
+    vi.mocked(getFileInfoWithAuth).mockResolvedValue({ index: index.toString('hex') } as never);
+    vi.mocked(getMirrors).mockResolvedValue([{ url: 'https://storage.internxt.test/file' }] as never);
+    vi.mocked(generateFileKey).mockResolvedValue(fileKey);
+    vi.mocked(joinReadableBinaryStreams).mockImplementation(([stream]) => stream);
+    vi.mocked(buildProgressStream).mockImplementation((stream) => stream);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(new Uint8Array(encryptedContent))));
+
+    const stream = await _downloadFile({
+      bucketId: 'test-bucket',
+      fileId: 'test-file',
+      creds: { user: 'test-user', pass: 'test-pass' },
+      key: { mnemonic: 'test mnemonic' },
+    });
+
+    expect(await new Response(stream).text()).toBe(content);
   });
 });

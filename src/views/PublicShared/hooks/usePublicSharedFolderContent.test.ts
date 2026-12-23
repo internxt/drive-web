@@ -1,5 +1,6 @@
 import { ListSharedItemsResponse } from '@internxt/sdk/dist/drive/share/types';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { v7 as uuidV7 } from 'uuid';
 import { describe, expect, test, vi } from 'vitest';
 import usePublicSharedFolderContent from './usePublicSharedFolderContent';
 
@@ -22,7 +23,7 @@ const mockedGetPublicSharedFolderContent = vi.mocked(shareService.getPublicShare
 
 const ROOT_UUID = 'root-folder-uuid';
 const CODE = 'plain-code';
-const CREDENTIALS = { networkUser: 'network-user', networkPass: 'network-pass' };
+const SHARING_ID = uuidV7();
 
 const createFolder = (uuid: string, plainName: string) => ({ id: 1, uuid, plainName, name: 'encrypted-name' });
 const createFile = (uuid: string, plainName: string, size = 100) => ({
@@ -38,13 +39,18 @@ const buildResponse = (items: unknown[], token: string): ListSharedItemsResponse
   ({
     items,
     token,
-    credentials: CREDENTIALS,
     role: 'reader',
   }) as ListSharedItemsResponse;
 
 const renderContentHook = (accessToken?: string) =>
   renderHook(() =>
-    usePublicSharedFolderContent({ rootFolderUuid: ROOT_UUID, rootFolderName: 'Root folder', code: CODE, accessToken }),
+    usePublicSharedFolderContent({
+      rootFolderUuid: ROOT_UUID,
+      rootFolderName: 'Root folder',
+      sharingId: SHARING_ID,
+      code: CODE,
+      accessToken,
+    }),
   );
 
 describe('usePublicSharedFolderContent', () => {
@@ -85,7 +91,6 @@ describe('usePublicSharedFolderContent', () => {
     expect(folder.name).toBe('Documents');
     expect(file.isFolder).toBe(false);
     expect(file.name).toBe('photo');
-    expect(file.credentials).toEqual(CREDENTIALS);
     expect(result.current.hasMoreItems).toBe(false);
     expect(result.current.folderPath).toEqual([{ uuid: ROOT_UUID, name: 'Root folder', token: '' }]);
   });
