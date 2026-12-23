@@ -5,6 +5,7 @@ import {
   CreateSharingPayload,
   ListAllSharedFoldersResponse,
   ListSharedItemsResponse,
+  PublicDownloadType,
   PublicSharedItemInfo,
   Role,
   ShareDomainsResponse,
@@ -33,10 +34,12 @@ import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
 import { FlatFolderZip } from 'services/zip.service';
 import notificationsService, { ToastType } from '../../notifications/services/notifications.service';
-import { AdvancedSharedItem } from '../types';
+import { AdvancedSharedItem, PublicSharingAuth } from '../types';
+import { MAX_FILES_PER_LINKS_REQUEST, PublicFilesDownloader } from './publicDownload.service';
 import { domainManager } from './DomainManager';
 import { generateCaptchaToken } from 'utils';
 import { copyTextToClipboard } from 'utils/copyToClipboard.utils';
+import _ from 'utils/lodash';
 import referralService from 'services/referral.service';
 import { generateFileBucketKey } from 'app/network/crypto';
 import encryptedStorageService from 'services/encrypted-storage.service';
@@ -479,23 +482,24 @@ class DirectoryPublicSharedFolderIterator implements Iterator<SharedFolders> {
   }
 }
 
+interface PublicSharedFilesQuery extends PublicSharingAuth {
+  directoryId: string;
+  resourcesToken?: string;
+}
+
 class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
   private page: number;
   private itemsPerPage: number;
-  private readonly queryValues: { directoryId: string; resourcesToken?: string; code?: string; accessToken?: string };
+  private readonly queryValues: PublicSharedFilesQuery;
 
-  constructor(
-    queryValues: { directoryId: string; resourcesToken?: string; code?: string; accessToken?: string },
-    page?: number,
-    itemsPerPage?: number,
-  ) {
+  constructor(queryValues: PublicSharedFilesQuery, page?: number, itemsPerPage?: number) {
     this.page = page ?? 0;
     this.itemsPerPage = itemsPerPage ?? 15;
     this.queryValues = queryValues;
   }
 
   async next() {
-    const { directoryId, resourcesToken, code, accessToken } = this.queryValues;
+    const { directoryId, resourcesToken, sharingId, code, accessToken } = this.queryValues;
 
     const items = await getPublicSharedFolderContent(
       directoryId,
@@ -507,7 +511,15 @@ class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
       undefined,
       accessToken,
     );
-    const files = items.items.map((file) => ({ ...file, name: file?.plainName ?? file.name }));
+    const pageDownloader = new PublicFilesDownloader(
+      { sharingId, code, accessToken },
+      { type: PublicDownloadType.File, fileUuids: items.items.map((file) => file.uuid), token: items.token },
+    );
+    const files = items.items.map((file) => ({
+      ...file,
+      name: file?.plainName ?? file.name,
+      downloadFile: () => pageDownloader.downloadFile(file.uuid, Number(file.size)),
+    }));
     this.page += 1;
     const done = files.length < this.itemsPerPage;
 
@@ -653,6 +665,7 @@ export async function downloadPublicSharedItems({
   items,
   credentials,
   key,
+  sharingId,
   code,
   accessToken,
   resourcesToken,
@@ -661,6 +674,7 @@ export async function downloadPublicSharedItems({
   items: AdvancedSharedItem[];
   credentials: NetworkCredentials;
   key: FileKey;
+  sharingId: string;
   code: string;
   accessToken?: string;
   resourcesToken?: string;
@@ -679,28 +693,30 @@ export async function downloadPublicSharedItems({
 
   const createFilesIterator = (directoryUuid: string, token?: string) => {
     return new DirectoryPublicSharedFilesIterator(
-      { directoryId: directoryUuid, resourcesToken: token ?? resourcesToken, code, accessToken },
+      { directoryId: directoryUuid, resourcesToken: token ?? resourcesToken, sharingId, code, accessToken },
       initPage,
       itemsPerPage,
     );
   };
 
+  const selectedFileUuids = items.filter((item) => !item.isFolder && hasNetworkContent(item)).map(({ uuid }) => uuid);
+  const downloaderByFileUuid = new Map<string, PublicFilesDownloader>();
+  for (const batchFileUuids of _.chunk(selectedFileUuids, MAX_FILES_PER_LINKS_REQUEST)) {
+    const batchDownloader = new PublicFilesDownloader(
+      { sharingId, code, accessToken },
+      { type: PublicDownloadType.File, fileUuids: batchFileUuids, token: resourcesToken },
+    );
+    batchFileUuids.forEach((uuid) => downloaderByFileUuid.set(uuid, batchDownloader));
+  }
+
   const downloadFileStream = async (file: AdvancedSharedItem) => {
-    if (!hasNetworkContent(file)) {
+    const fileDownloader = downloaderByFileUuid.get(file.uuid);
+
+    if (!fileDownloader) {
       return new Blob([]).stream();
     }
 
-    if (!file.bucket) {
-      throw new Error(`Missing network data to download shared file '${getPublicItemDownloadName(file)}'`);
-    }
-
-    return downloadFileBySize({
-      bucketId: file.bucket,
-      fileId: file.fileId,
-      creds: credentials,
-      key,
-      fileSize: Number(file.size),
-    });
+    return fileDownloader.downloadFile(file.uuid, Number(file.size));
   };
 
   if (items.length === 1 && !items[0].isFolder) {
@@ -752,6 +768,7 @@ export async function downloadPublicSharedFolder({
   encryptionKey,
   item,
   token,
+  sharingId,
   code,
   accessToken,
   incrementItemCount,
@@ -760,6 +777,7 @@ export async function downloadPublicSharedFolder({
   encryptionKey: string;
   item;
   token?: string;
+  sharingId: string;
   code: string;
   accessToken?: string;
   incrementItemCount: () => void;
@@ -790,6 +808,7 @@ export async function downloadPublicSharedFolder({
       pass: credentials.networkPass,
     },
     key,
+    sharingId,
     code,
     accessToken,
     resourcesToken: token,

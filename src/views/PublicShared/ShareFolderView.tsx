@@ -147,6 +147,7 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
         downloadPublicSharedFolder({
           encryptionKey: folderInfo.encryptionKey,
           item: folderInfo.item,
+          sharingId,
           code,
           accessToken: info?.accessToken ?? undefined,
           incrementItemCount,
@@ -272,6 +273,7 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
           <PublicSharedFolderContent
             rootFolderUuid={info?.item?.uuid}
             rootFolderName={info?.item?.plainName}
+            sharingId={sharingId}
             code={code}
             accessToken={info?.accessToken ?? undefined}
             encryptionKey={info?.encryptionKey}

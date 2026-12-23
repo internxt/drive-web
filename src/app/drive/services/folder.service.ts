@@ -213,7 +213,11 @@ export async function getFileStream({
   return sourceBlob.stream();
 }
 
-type SharedFileWithFileId = SharedFiles & { fileId: string };
+type SharedFileWithFileId = SharedFiles & {
+  fileId: string;
+  /** Replaces the download from the bridge. Only public sharings set it for now */
+  downloadFile?: () => Promise<ReadableStream<Uint8Array>>;
+};
 
 const downloadSharedFileForZip = async (
   file: SharedFiles,
@@ -221,13 +225,15 @@ const downloadSharedFileForZip = async (
   key: FileKey,
 ): Promise<ReadableStream<Uint8Array>> => {
   const fileSize = Number(file.size);
-  const downloadedFileStream = await downloadFileBySize({
-    bucketId: file.bucket as string,
-    fileId: (file as SharedFileWithFileId).fileId,
-    creds: credentials,
-    key,
-    fileSize,
-  });
+  const sharedFile = file as SharedFileWithFileId;
+  const downloadedFileStream = await (sharedFile.downloadFile?.() ??
+    downloadFileBySize({
+      bucketId: file.bucket as string,
+      fileId: sharedFile.fileId,
+      creds: credentials,
+      key,
+      fileSize,
+    }));
 
   const isTooLargeToCache = shouldUseMultipartDownload(fileSize);
   if (isTooLargeToCache) {
