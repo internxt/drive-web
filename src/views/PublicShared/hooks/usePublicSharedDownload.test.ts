@@ -1,7 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { v7 as uuidV7 } from 'uuid';
-import { describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { AdvancedSharedItem } from 'app/share/types';
+import tasksService from 'app/tasks/services/tasks.service';
+import { TaskStatus } from 'app/tasks/types';
 import usePublicSharedDownload from './usePublicSharedDownload';
 
 const { mockedDownloadFile } = vi.hoisted(() => ({
@@ -228,6 +230,10 @@ describe('usePublicSharedDownload', () => {
   });
 
   describe('downloadItems', () => {
+    beforeEach(() => {
+      tasksService.clearTasks();
+    });
+
     test('When items are downloaded, then isDownloading is active and the progress is exposed until the download finishes', async () => {
       const deferred = createDeferred<void>();
       mockedDownloadPublicSharedItems.mockReturnValue(deferred.promise);
@@ -238,15 +244,15 @@ describe('usePublicSharedDownload', () => {
       });
 
       expect(result.current.isDownloading).toBe(true);
-      act(() => {
-        mockedDownloadPublicSharedItems.mock.calls[0][0].onProgress?.(0.456);
-      });
-      expect(result.current.downloadProgress).toBe(45);
+      mockedDownloadPublicSharedItems.mock.calls[0][0].onProgress?.(0.45);
+      const [task] = tasksService.getTasks();
+      expect(task).toMatchObject({ status: TaskStatus.InProcess, progress: 0.45 });
       await act(async () => {
         deferred.resolve();
         await deferred.promise;
       });
       expect(result.current.isDownloading).toBe(false);
+      expect(task.status).toBe(TaskStatus.Success);
     });
 
     test('When the link is password protected, then the download is started with the code and the access token', () => {
@@ -264,8 +270,9 @@ describe('usePublicSharedDownload', () => {
         code: CODE,
         accessToken: 'access-token',
         resourcesToken: 'resources-token',
-        updateNumItems: expect.any(Function),
         onProgress: expect.any(Function),
+        onZipProgress: expect.any(Function),
+        abortController: expect.any(AbortController),
       });
     });
 
@@ -284,8 +291,9 @@ describe('usePublicSharedDownload', () => {
         code: CODE,
         accessToken: undefined,
         resourcesToken: 'resources-token',
-        updateNumItems: expect.any(Function),
         onProgress: expect.any(Function),
+        onZipProgress: expect.any(Function),
+        abortController: expect.any(AbortController),
       });
     });
 
@@ -315,6 +323,24 @@ describe('usePublicSharedDownload', () => {
         expect(result.current.isDownloading).toBe(false);
       });
       expect(errorService.reportError).not.toHaveBeenCalled();
+      expect(notificationsService.show).not.toHaveBeenCalled();
+    });
+
+    test('when the download is cancelled from the task panel, then it is aborted without showing an error', async () => {
+      const deferred = createDeferred<void>();
+      mockedDownloadPublicSharedItems.mockReturnValue(deferred.promise);
+
+      const { result } = renderDownloadHook();
+      act(() => {
+        result.current.downloadItems([createFileItem()]);
+      });
+      await act(async () => {
+        await tasksService.cancelTask(tasksService.getTasks()[0].id);
+        deferred.reject(new Error('aborted'));
+      });
+
+      expect(mockedDownloadPublicSharedItems.mock.calls[0][0].abortController?.signal.aborted).toBe(true);
+      expect(result.current.isDownloading).toBe(false);
       expect(notificationsService.show).not.toHaveBeenCalled();
     });
 

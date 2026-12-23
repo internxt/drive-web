@@ -484,6 +484,7 @@ class DirectoryPublicSharedFolderIterator implements Iterator<SharedFolders> {
 interface PublicSharedFilesQuery extends PublicSharingAuth {
   directoryId: string;
   resourcesToken?: string;
+  getDownloadOptions: () => DownloadFileOptions;
 }
 
 class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
@@ -498,7 +499,7 @@ class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
   }
 
   async next() {
-    const { directoryId, resourcesToken, sharingId, code, accessToken } = this.queryValues;
+    const { directoryId, resourcesToken, sharingId, code, accessToken, getDownloadOptions } = this.queryValues;
 
     const items = await getPublicSharedFolderContent(
       directoryId,
@@ -517,7 +518,7 @@ class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
     const files = items.items.map((file) => ({
       ...file,
       name: file?.plainName ?? file.name,
-      downloadFile: () => pageDownloader.downloadFile(file.uuid, Number(file.size)),
+      downloadFile: () => pageDownloader.downloadFile(file.uuid, Number(file.size), getDownloadOptions()),
     }));
     this.page += 1;
     const done = files.length < this.itemsPerPage;
@@ -650,6 +651,8 @@ export async function downloadPublicSharedItems({
   resourcesToken,
   updateNumItems,
   onProgress,
+  onZipProgress,
+  abortController,
 }: {
   items: AdvancedSharedItem[];
   sharingId: string;
@@ -659,9 +662,25 @@ export async function downloadPublicSharedItems({
   updateNumItems?: () => void;
   /** Only reported when a single file is downloaded, because the total size of a zip is unknown */
   onProgress?: (downloadedRatio: number) => void;
+  onZipProgress?: (downloadedBytes: number) => void;
+  abortController?: AbortController;
 }): Promise<void> {
   const initPage = 0;
   const itemsPerPage = 15;
+  let zipDownloadedBytes = 0;
+
+  const getZipFileOptions = (): DownloadFileOptions => {
+    let fileDownloadedBytes = 0;
+
+    return {
+      abortController,
+      notifyProgress: (_totalBytes, downloadedBytes) => {
+        zipDownloadedBytes += downloadedBytes - fileDownloadedBytes;
+        fileDownloadedBytes = downloadedBytes;
+        onZipProgress?.(zipDownloadedBytes);
+      },
+    };
+  };
 
   const createFoldersIterator = (directoryUuid: string, token?: string) => {
     return new DirectoryPublicSharedFolderIterator(
@@ -673,7 +692,14 @@ export async function downloadPublicSharedItems({
 
   const createFilesIterator = (directoryUuid: string, token?: string) => {
     return new DirectoryPublicSharedFilesIterator(
-      { directoryId: directoryUuid, resourcesToken: token ?? resourcesToken, sharingId, code, accessToken },
+      {
+        directoryId: directoryUuid,
+        resourcesToken: token ?? resourcesToken,
+        sharingId,
+        code,
+        accessToken,
+        getDownloadOptions: getZipFileOptions,
+      },
       initPage,
       itemsPerPage,
     );
@@ -689,7 +715,7 @@ export async function downloadPublicSharedItems({
     batchFileUuids.forEach((uuid) => downloaderByFileUuid.set(uuid, batchDownloader));
   }
 
-  const downloadFileStream = async (file: AdvancedSharedItem, options?: DownloadFileOptions) => {
+  const downloadFileStream = async (file: AdvancedSharedItem, options: DownloadFileOptions) => {
     const fileDownloader = downloaderByFileUuid.get(file.uuid);
 
     if (!fileDownloader) {
@@ -705,8 +731,10 @@ export async function downloadPublicSharedItems({
       filename: getPublicItemDownloadName(file),
       size: Number(file.size),
       isEmptyFile: !hasNetworkContent(file),
+      abortController,
       getSource: () =>
         downloadFileStream(file, {
+          abortController,
           notifyProgress: (totalBytes, downloadedBytes) => onProgress?.(downloadedBytes / totalBytes),
         }),
     });
@@ -722,6 +750,7 @@ export async function downloadPublicSharedItems({
       filesIterator: createFilesIterator,
       updateProgress: () => {},
       updateNumItems: updateNumItems ?? (() => {}),
+      abortController,
       options: destination ? { isPublicShare: true, destination, closeWhenFinished: false } : { isPublicShare: true },
     });
 
@@ -730,13 +759,13 @@ export async function downloadPublicSharedItems({
     return;
   }
 
-  const zip = new FlatFolderZip('Internxt', {});
+  const zip = new FlatFolderZip('Internxt', { abortController });
 
   for (const item of items) {
     if (item.isFolder) {
       await downloadFolderToZip(item, zip);
     } else {
-      const fileStream = await downloadFileStream(item);
+      const fileStream = await downloadFileStream(item, getZipFileOptions());
       zip.addFile(getPublicItemDownloadName(item), fileStream);
       updateNumItems?.();
     }

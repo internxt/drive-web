@@ -6,6 +6,8 @@ import notificationsService, { ToastType } from 'app/notifications/services/noti
 import { PublicFilesDownloader } from 'app/share/services/publicDownload.service';
 import { downloadPublicSharedItems } from 'app/share/services/share.service';
 import { AdvancedSharedItem } from 'app/share/types';
+import tasksService from 'app/tasks/services/tasks.service';
+import { DownloadFilesData, DownloadFilesTask, TaskData, TaskStatus, TaskType } from 'app/tasks/types';
 import { isFileSizePreviewable } from 'services';
 import errorService from 'services/error.service';
 import { binaryStreamToBlob } from 'services/stream.service';
@@ -20,11 +22,19 @@ interface UsePublicSharedDownloadProps {
 const isTypeAllowed = (shareItem: AdvancedSharedItem) =>
   !!getIsTypeAllowedAndFileExtensionGroupValues(shareItem)?.isTypeAllowed;
 
+const getDownloadedFile = (items: AdvancedSharedItem[]): DownloadFilesData => {
+  const [firstItem] = items;
+
+  if (items.length > 1) {
+    return { name: 'Internxt', type: 'zip' };
+  }
+
+  const name = firstItem.plainName ?? firstItem.name;
+  return { name, type: firstItem.isFolder ? 'zip' : firstItem.type };
+};
+
 const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken }: UsePublicSharedDownloadProps) => {
   const [isDownloading, setIsDownloading] = useState(false);
-  // Null when a zip is downloaded, because its total size is unknown
-  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
-  const [downloadedItemsCount, setDownloadedItemsCount] = useState(0);
   const [previewItem, setPreviewItem] = useState<AdvancedSharedItem | null>(null);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewProgress, setPreviewProgress] = useState(0);
@@ -35,9 +45,19 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
       return;
     }
 
-    const isSingleFile = itemsToDownload.length === 1 && !itemsToDownload[0].isFolder;
-    setDownloadProgress(isSingleFile ? 0 : null);
-    setDownloadedItemsCount(0);
+    const abortController = new AbortController();
+    const taskId = tasksService.create<DownloadFilesTask>({
+      action: TaskType.DownloadFile,
+      file: getDownloadedFile(itemsToDownload),
+      showNotification: true,
+      cancellable: true,
+      stop: async () => abortController.abort(),
+      // Hides the retry button, which only works with the private downloads
+      retry: async () => undefined,
+    });
+    const updateTask = (merge: Partial<TaskData>) => tasksService.updateTask({ taskId, merge });
+
+    updateTask({ status: TaskStatus.InProcess });
     setIsDownloading(true);
 
     downloadPublicSharedItems({
@@ -46,14 +66,20 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
       code,
       accessToken,
       resourcesToken,
-      updateNumItems: () => setDownloadedItemsCount((previousCount) => previousCount + 1),
-      onProgress: (downloadedRatio) => setDownloadProgress(Math.trunc(downloadedRatio * 100)),
+      onProgress: (downloadedRatio) => updateTask({ progress: downloadedRatio }),
+      onZipProgress: (downloadedBytes) => updateTask({ downloadedProgress: downloadedBytes }),
+      abortController,
     })
+      .then(() => updateTask({ status: TaskStatus.Success }))
       .catch((err) => {
         const { message } = errorService.castError(err);
         const isCancelledFromBrowser = message === ErrorMessages.DownloadCancelledFromBrowser;
-        if (isCancelledFromBrowser) return;
+        if (isCancelledFromBrowser || abortController.signal.aborted) {
+          updateTask({ status: TaskStatus.Cancelled });
+          return;
+        }
 
+        updateTask({ status: TaskStatus.Error });
         errorService.reportError(err);
         notificationsService.show({ text: message, type: ToastType.Error });
       })
@@ -113,8 +139,6 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
 
   return {
     isDownloading,
-    downloadProgress,
-    downloadedItemsCount,
     downloadItems,
     previewItem,
     previewBlob,
