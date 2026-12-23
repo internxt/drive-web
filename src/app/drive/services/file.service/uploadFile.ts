@@ -86,16 +86,25 @@ interface ReplaceFileEntryProps {
   file: FileToUpload;
   replacedFile: ReplacedFile;
   fileId?: string;
+  workspacesToken?: string;
 }
 
-const replaceFileEntry = async ({ file, replacedFile, fileId }: ReplaceFileEntryProps): Promise<DriveFileData> => {
-  // Desktop only takes remote content newer than its local copy, otherwise it uploads its old copy over this one.
+const replaceFileEntry = async ({
+  file,
+  replacedFile,
+  fileId,
+  workspacesToken,
+}: ReplaceFileEntryProps): Promise<DriveFileData> => {
   const modificationTime = new Date().toISOString();
-  const response = await replaceFileService.replaceFile(replacedFile.uuid, {
-    ...(fileId && { fileId }),
-    size: file.size,
-    modificationTime,
-  });
+  const response = await replaceFileService.replaceFile(
+    replacedFile.uuid,
+    {
+      ...(fileId && { fileId }),
+      size: file.size,
+      modificationTime,
+    },
+    workspacesToken,
+  );
 
   return { ...response, size: file.size, modificationTime, updatedAt: modificationTime, thumbnails: [] };
 };
@@ -122,7 +131,7 @@ export async function uploadFile(
 
   if (isFileEmpty(file.content) && (replacedFile || !isWorkspacesUpload)) {
     if (replacedFile) {
-      return replaceFileEntry({ file, replacedFile });
+      return replaceFileEntry({ file, replacedFile, workspacesToken });
     }
 
     return createFileEntry({
@@ -161,7 +170,7 @@ export async function uploadFile(
   if (fileId === undefined) throw new FileIdRequiredError();
 
   let response = replacedFile
-    ? await replaceFileEntry({ file, replacedFile, fileId })
+    ? await replaceFileEntry({ file, replacedFile, fileId, workspacesToken })
     : await createFileEntry({
         bucketId: bucketId,
         fileId: fileId,

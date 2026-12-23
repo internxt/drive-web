@@ -201,7 +201,7 @@ export const storageSlice = createSlice({
     deselectItems: (state: StorageState, action: PayloadAction<DriveItemData[]>) => {
       action.payload.forEach((itemToDeselect) => {
         const index: number = state.selectedItems.findIndex(
-          (item) => item.uuid === itemToDeselect.uuid && item.isFolder === itemToDeselect.isFolder,
+          (item) => item.uuid === itemToDeselect.uuid && !!item.isFolder === !!itemToDeselect.isFolder,
         );
 
         if (index !== -1) {

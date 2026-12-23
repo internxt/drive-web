@@ -33,6 +33,8 @@ const createUploadContext = (dispatch: AppDispatch, state: RootState): UploadCon
     dispatch(storageActions.pushItems({ updateRecents: true, folderIds: [parentFolderUuid], items: [uploadedItem] }));
     // Runs after every successful upload, retries included, so a replaced file never keeps a stale version history.
     dispatch(fileVersionsActions.invalidateCache(uploadedItem.uuid));
+    // A replaced file that stayed selected would still be downloaded with its old content.
+    dispatch(storageActions.deselectItems([uploadedItem]));
   },
   onItemRemoved: (removedItem, parentFolderUuid) =>
     dispatch(storageActions.popItems({ folderIds: [parentFolderUuid], items: [removedItem] })),

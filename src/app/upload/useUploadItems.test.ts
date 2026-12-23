@@ -126,7 +126,7 @@ describe('Uploading items into the Drive the user is in', () => {
     ]);
   });
 
-  test('When an item is uploaded or replaced, then the folder listing is updated and its version history is invalidated', async () => {
+  test('When an item is uploaded or replaced, then the folder listing is updated, its version history is invalidated and it is deselected', async () => {
     const context = await startUpload(personalDriveState);
     const item = { uuid: 'item-uuid' } as DriveItemData;
 
@@ -136,6 +136,7 @@ describe('Uploading items into the Drive the user is in', () => {
     expect(dispatchedActions()).toStrictEqual([
       storageActions.pushItems({ updateRecents: true, folderIds: ['parent-uuid'], items: [item] }),
       fileVersionsActions.invalidateCache('item-uuid'),
+      storageActions.deselectItems([item]),
       storageActions.popItems({ folderIds: ['parent-uuid'], items: [item] }),
     ]);
   });

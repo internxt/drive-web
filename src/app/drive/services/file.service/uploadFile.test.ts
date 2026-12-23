@@ -397,9 +397,8 @@ describe('Uploading a file that replaces another', () => {
       vi.useRealTimers();
     });
     const storageClient = { replaceFile: vi.fn().mockResolvedValue(oldEntry), createFileEntryByUuid: vi.fn() };
-    mockSdkFactory.getNewApiInstance.mockReturnValue({
-      createNewStorageClient: () => storageClient,
-    } as unknown as SdkFactory);
+    const createNewStorageClient = vi.fn(() => storageClient);
+    mockSdkFactory.getNewApiInstance.mockReturnValue({ createNewStorageClient } as unknown as SdkFactory);
     const workspaceEntrySpy = vi.spyOn(workspacesService, 'createFileEntry');
     workspaceEntrySpy.mockClear();
     const networkUpload = vi.fn().mockReturnValue([Promise.resolve('new-file-id'), { abort: vi.fn() }]);
@@ -424,7 +423,7 @@ describe('Uploading a file that replaces another', () => {
       { taskId: 'task-1', isPaused: false, isRetriedUpload: false },
     );
 
-    return { result, storageClient, workspaceEntrySpy, networkUpload };
+    return { result, storageClient, createNewStorageClient, workspaceEntrySpy, networkUpload };
   };
 
   test('When a file replaces another, then the existing entry is updated with the new content and no entry is created', async () => {
@@ -458,4 +457,18 @@ describe('Uploading a file that replaces another', () => {
     expect(storageClient.createFileEntryByUuid).not.toHaveBeenCalled();
     expect(workspaceEntrySpy).not.toHaveBeenCalled();
   });
+
+  test.each<[string, Record<string, string>, string | undefined]>([
+    ['personal storage', {}, undefined],
+    ['a workspace', { workspaceId: 'workspace-id', workspacesToken: 'workspaces-token' }, 'workspaces-token'],
+  ])(
+    'When a file replaces another in %s, then the update uses the workspace the upload started in',
+    async (_, workspace, workspaceToken) => {
+      for (const content of ['content', '']) {
+        const { createNewStorageClient } = await replace(getReplacement(content), workspace);
+
+        expect(createNewStorageClient).toHaveBeenCalledWith({ workspaceToken });
+      }
+    },
+  );
 });

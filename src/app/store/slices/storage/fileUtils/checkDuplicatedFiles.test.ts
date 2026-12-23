@@ -34,4 +34,17 @@ describe('Check for duplicated files', () => {
     expect(result.filesWithDuplicates).toEqual([fileWithoutExtension]);
     expect(result.filesWithoutDuplicates).toEqual([]);
   });
+
+  test('When the existing file without extension has an empty type, then it should be detected as duplicated', async () => {
+    const fileWithoutExtension = new File(['content'], 'LICENSE', { type: '' });
+
+    vi.spyOn(newStorageService, 'checkDuplicatedFiles').mockResolvedValue({
+      existentFiles: [{ plainName: 'LICENSE', type: '' }] as unknown as DriveFileData[],
+    });
+
+    const result = await checkDuplicatedFiles([fileWithoutExtension], parentFolderId);
+
+    expect(result.filesWithDuplicates).toEqual([fileWithoutExtension]);
+    expect(result.filesWithoutDuplicates).toEqual([]);
+  });
 });
