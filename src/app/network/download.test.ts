@@ -15,8 +15,8 @@ describe('Multipart Download File', () => {
     const params: IDownloadParams & { fileSize?: number } = {
       bucketId: 'test-bucket',
       fileId: 'test-file',
-      token: 'test-token',
-      encryptionKey: Buffer.from('0'.repeat(64), 'hex'),
+      creds: { user: 'test-user', pass: 'test-pass' },
+      key: { mnemonic: 'test mnemonic' },
       fileSize: 1024,
       options: {
         notifyProgress: vi.fn(),
@@ -38,8 +38,8 @@ describe('Multipart Download File', () => {
     const params: IDownloadParams & { fileSize?: number } = {
       bucketId: 'test-bucket',
       fileId: 'test-file',
-      token: 'test-token',
-      encryptionKey: Buffer.from('0'.repeat(64), 'hex'),
+      creds: { user: 'test-user', pass: 'test-pass' },
+      key: { mnemonic: 'test mnemonic' },
       fileSize: 1024,
       options: {
         notifyProgress: vi.fn(),
