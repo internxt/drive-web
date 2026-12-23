@@ -4,7 +4,6 @@ import { RootState } from 'app/store';
 import { useAppDispatch, useAppSelector } from 'app/store/hooks';
 import { uiActions } from 'app/store/slices/ui';
 import { IRoot } from 'app/store/slices/storage/types';
-import workspacesSelectors from 'app/store/slices/workspaces/workspaces.selectors';
 import { useUploadItems } from 'app/upload/useUploadItems';
 import { NameCollisionContext, resolveCollision } from './nameCollision.actions';
 import { findExistingItemFor, findPendingGroupIndex, getRemainingGroups } from './nameCollision.utils';
@@ -21,11 +20,8 @@ const NameCollisionContainer: FC = () => {
   const existingItems = useMemo(() => collisionGroups.flatMap((g) => g.existingItems), [collisionGroups]);
   const remainingItemsCount = newItems.length;
 
-  const selectedWorkspace = useAppSelector(workspacesSelectors.getSelectedWorkspace);
-
   const context: NameCollisionContext = {
     dispatch,
-    selectedWorkspace,
     startUpload,
   };
 

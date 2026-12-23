@@ -1,5 +1,4 @@
 import { items as itemUtils } from '@internxt/lib';
-import { WorkspaceData } from '@internxt/sdk/dist/workspaces';
 import { renameFile } from 'app/crypto/services/utils';
 import { DriveItemData } from 'app/drive/types';
 import { AppDispatch } from 'app/store';
@@ -34,7 +33,6 @@ export type CollisionOperation = 'keep' | 'replace' | 'skip';
 
 export interface NameCollisionContext {
   dispatch: AppDispatch;
-  selectedWorkspace: WorkspaceData | null;
   startUpload: UploadItemsHandler;
 }
 
@@ -375,7 +373,11 @@ const resolveUploadCollision = async (
 
   const pairs = getCollisionPairs(items, existingItems);
   if (operation === 'replace') {
-    await replaceAndUploadItems(pairs, destinationUuid, context);
+    const { replacingPairs, leftoverItems } = splitReplacingPairs(pairs);
+    const itemsToKeep = [...leftoverItems, ...getUnpairedItems(items, existingItems)];
+
+    await replaceAndUploadItems(replacingPairs, destinationUuid, context);
+    await keepAndUploadItems(itemsToKeep, destinationUuid, context);
   } else {
     await skipAndUploadItems(pairs, destinationUuid, context);
   }

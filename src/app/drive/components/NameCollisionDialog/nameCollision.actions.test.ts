@@ -58,7 +58,6 @@ const getRoot = (name = 'Photos', children: Partial<Pick<IRoot, 'childrenFiles' 
 
 const getContext = (overrides: Partial<NameCollisionContext> = {}): NameCollisionContext => ({
   dispatch: mocks.dispatch as unknown as NameCollisionContext['dispatch'],
-  selectedWorkspace: null,
   startUpload: mocks.startUpload,
   ...overrides,
 });
@@ -352,12 +351,13 @@ describe('resolveCollision', () => {
     ]);
   });
 
-  test('when uploading with replace, then only matched files are replaced whatever their type and size and nothing is trashed', async () => {
+  test('when uploading with replace, then matched files are replaced whatever their type and size, unmatched files are uploaded under a free name and nothing is trashed', async () => {
     const pdf = new File(['content'], 'report.pdf');
     const video = new File(['x'.repeat(1024)], 'clip.mp4');
     const unmatched = new File(['content'], 'other.txt');
     const existingPdf = getDriveItemData({ uuid: 'existing-pdf', plainName: 'report', type: 'pdf' });
     const existingVideo = getDriveItemData({ uuid: 'existing-mp4', plainName: 'clip', type: 'mp4' });
+    mocks.getUniqueFilename.mockResolvedValue('other (1)');
 
     await resolve({
       operationType: 'upload',
@@ -379,6 +379,7 @@ describe('resolveCollision', () => {
           ],
         },
       ],
+      [{ destinationFolderUuid: DESTINATION, roots: [], files: [expect.objectContaining({ name: 'other (1).txt' })] }],
     ]);
     expect(mocks.dispatch.mock.calls).toEqual([[asRefreshAction(DESTINATION)]]);
   });
@@ -410,6 +411,43 @@ describe('resolveCollision', () => {
           replacements: [{ file, existing: existingFile }],
         },
       ],
+    ]);
+  });
+
+  test('when two uploaded files collide with the same existing file and the user replaces, then the first replaces it and the second is uploaded under a free name', async () => {
+    const first = new File(['first'], 'report.pdf');
+    const second = new File(['second'], 'report.pdf');
+    const existing = getDriveItemData({ uuid: 'existing-pdf', plainName: 'report', type: 'pdf' });
+
+    await resolve({ operationType: 'upload', operation: 'replace', items: [first, second], existingItems: [existing] });
+
+    expect(mocks.startUpload.mock.calls).toEqual([
+      [{ destinationFolderUuid: DESTINATION, roots: [], files: [], replacements: [{ file: first, existing }] }],
+      [{ destinationFolderUuid: DESTINATION, roots: [], files: [expect.objectContaining({ name: 'report (1).pdf' })] }],
+    ]);
+  });
+
+  test('when an uploaded file has no existing file left to replace and the user replaces, then it is uploaded under a free name', async () => {
+    const file = new File(['content'], 'report.pdf');
+
+    await resolve({ operationType: 'upload', operation: 'replace', items: [file], existingItems: [] });
+
+    expect(mocks.startUpload.mock.calls).toEqual([
+      [{ destinationFolderUuid: DESTINATION, roots: [], files: [expect.objectContaining({ name: 'report (1).pdf' })] }],
+    ]);
+  });
+
+  test('when two uploaded folders collide with the same existing folder and the user replaces, then the existing folder is trashed once and the second is uploaded under a free name', async () => {
+    const first = getRoot();
+    const second = getRoot();
+    const existing = getDriveItemData({ uuid: 'existing-folder', plainName: 'Photos', isFolder: true });
+
+    await resolve({ operationType: 'upload', operation: 'replace', items: [first, second], existingItems: [existing] });
+
+    expect(mocks.moveItemsToTrash.mock.calls).toEqual([[[existing]]]);
+    expect(mocks.startUpload.mock.calls).toEqual([
+      [{ destinationFolderUuid: DESTINATION, roots: [first], files: [], replacements: [] }],
+      [{ destinationFolderUuid: DESTINATION, roots: [{ ...second, name: 'Photos (1)' }], files: [] }],
     ]);
   });
 
