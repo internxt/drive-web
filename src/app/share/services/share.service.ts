@@ -699,26 +699,21 @@ export async function downloadPublicSharedItems({
     );
   };
 
-  // The selected files belong to the same folder, so their links are requested in groups
-  const fileUuids = items.filter((item) => !item.isFolder && hasNetworkContent(item)).map(({ uuid }) => uuid);
-  const fileDownloaders = new Map<string, PublicFilesDownloader>();
-  for (const groupUuids of _.chunk(fileUuids, MAX_FILES_PER_LINKS_REQUEST)) {
-    const groupDownloader = new PublicFilesDownloader(
+  const selectedFileUuids = items.filter((item) => !item.isFolder && hasNetworkContent(item)).map(({ uuid }) => uuid);
+  const downloaderByFileUuid = new Map<string, PublicFilesDownloader>();
+  for (const batchFileUuids of _.chunk(selectedFileUuids, MAX_FILES_PER_LINKS_REQUEST)) {
+    const batchDownloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
-      { type: PublicDownloadType.File, fileUuids: groupUuids, token: resourcesToken },
+      { type: PublicDownloadType.File, fileUuids: batchFileUuids, token: resourcesToken },
     );
-    groupUuids.forEach((uuid) => fileDownloaders.set(uuid, groupDownloader));
+    batchFileUuids.forEach((uuid) => downloaderByFileUuid.set(uuid, batchDownloader));
   }
 
   const downloadFileStream = async (file: AdvancedSharedItem) => {
-    const fileDownloader = fileDownloaders.get(file.uuid);
+    const fileDownloader = downloaderByFileUuid.get(file.uuid);
 
     if (!fileDownloader) {
       return new Blob([]).stream();
-    }
-
-    if (!file.bucket) {
-      throw new Error(`Missing network data to download shared file '${getPublicItemDownloadName(file)}'`);
     }
 
     return fileDownloader.downloadFile(file.uuid, Number(file.size));

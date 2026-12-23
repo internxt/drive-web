@@ -26,20 +26,14 @@ const parsePublicSharedItems = (
   responseItems: SharedFiles[] | SharedFolders[],
   isFolder: boolean,
   thumbnailsDownloader: PublicFilesDownloader,
-  credentials?: SharedNetworkCredentials,
 ): AdvancedSharedItem[] => {
   return responseItems.map((responseItem) => {
     const shareItem = responseItem as AdvancedSharedItem;
     shareItem.isFolder = isFolder;
     shareItem.isRootLink = false;
     shareItem.name = getItemPlainName(shareItem);
+    // Size 0: the thumbnail size is unknown and its progress is not shown
     shareItem.downloadThumbnail = (options) => thumbnailsDownloader.downloadFile(shareItem.uuid, 0, options);
-    if (credentials) {
-      shareItem.credentials = {
-        networkUser: credentials.networkUser,
-        networkPass: credentials.networkPass,
-      };
-    }
     return shareItem;
   });
 };
@@ -128,12 +122,7 @@ const usePublicSharedFolderContent = ({
       { sharingId, code, accessToken },
       { type: PublicDownloadType.Thumbnail, fileUuids: response.items.map(({ uuid }) => uuid), token: response.token },
     );
-    const parsedItems = parsePublicSharedItems(
-      response.items,
-      isFoldersPhase,
-      thumbnailsDownloader,
-      response.credentials,
-    );
+    const parsedItems = parsePublicSharedItems(response.items, isFoldersPhase, thumbnailsDownloader);
     const setItems = isFoldersPhase ? setFolders : setFiles;
     setItems((previousItems) => (page === 0 ? parsedItems : [...previousItems, ...parsedItems]));
 

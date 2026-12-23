@@ -748,21 +748,6 @@ describe('Download public shared items', () => {
     expect(downloadPublicFile).toHaveBeenCalledTimes(51);
   });
 
-  test('When a shared file has no storage location, then the download fails with a clear message and nothing is requested', async () => {
-    const fileWithoutBucket = { ...createPublicFile('photo', 'network-file-id'), bucket: undefined, size: '3' };
-
-    await expect(
-      downloadPublicSharedItems({
-        items: [fileWithoutBucket as unknown as AdvancedSharedItem],
-        credentials: CREDENTIALS,
-        key: KEY,
-        sharingId: 'sharing-id',
-        code: CODE,
-      }),
-    ).rejects.toThrow("Missing network data to download shared file 'photo.png'");
-    expect(downloadPublicFile).not.toHaveBeenCalled();
-  });
-
   test('When a folder is downloaded, then the folders/files iterator factories build public iterators without throwing', async () => {
     const folder = createPublicFolder('Documents');
 

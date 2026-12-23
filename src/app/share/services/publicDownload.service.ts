@@ -17,8 +17,8 @@ const LINKS_MAX_AGE_MS = 30 * 60 * 1000;
 export const MAX_FILES_PER_LINKS_REQUEST = 50;
 
 /**
- * Downloads a page of public shared files using links from Drive, requested once for the whole page.
- * Private sharings can't use this yet: their file keys have to be generated here, not by Drive.
+ * Downloads public shared files individually, but requests the links of the whole group together.
+ * All the files must belong to the same folder, because the request accepts a single folder token.
  */
 export class PublicFilesDownloader {
   private links?: Promise<PublicDownloadLink[]>;
@@ -58,6 +58,7 @@ export class PublicFilesDownloader {
     return networkFacade.downloadWithBucketKey('', fileUuid, emptyBucketKey, downloadOptions);
   }
 
+  // Replaces only the links request to the bridge, to reuse the download and decryption of NetworkFacade
   private createNetworkWithDriveLinks(fileSize: number): Network {
     const network = Network.client(
       envService.getVariable('storjBridge'),
@@ -73,6 +74,7 @@ export class PublicFilesDownloader {
         bucket,
         index,
         created: new Date(),
+        // The SDK rejects version 1
         version: 2,
         size: fileSize,
         shards: urls.map((url, shardIndex) => ({ url, index: shardIndex, size: 0, hash: '' })),

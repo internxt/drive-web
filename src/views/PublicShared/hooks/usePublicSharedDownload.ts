@@ -80,8 +80,8 @@ const usePublicSharedDownload = ({
     setPreviewBlob(null);
     setPreviewProgress(0);
 
-    const { bucket, fileId, uuid } = shareItem;
-    if (!isTypeAllowed(shareItem) || !isFileSizePreviewable(Number(shareItem.size)) || !bucket || !fileId) return;
+    const { fileId, uuid } = shareItem;
+    if (!isTypeAllowed(shareItem) || !isFileSizePreviewable(Number(shareItem.size)) || !fileId) return;
 
     const previewDownloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },

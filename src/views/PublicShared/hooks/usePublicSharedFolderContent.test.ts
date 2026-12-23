@@ -91,7 +91,6 @@ describe('usePublicSharedFolderContent', () => {
     expect(folder.name).toBe('Documents');
     expect(file.isFolder).toBe(false);
     expect(file.name).toBe('photo');
-    expect(file.credentials).toEqual(CREDENTIALS);
     expect(result.current.hasMoreItems).toBe(false);
     expect(result.current.folderPath).toEqual([{ uuid: ROOT_UUID, name: 'Root folder', token: '' }]);
   });

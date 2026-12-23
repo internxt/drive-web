@@ -215,7 +215,7 @@ export async function getFileStream({
 
 type SharedFileWithFileId = SharedFiles & {
   fileId: string;
-  /** Only public sharings use this for now */
+  /** Replaces the download from the bridge. Only public sharings set it for now */
   downloadFile?: () => Promise<ReadableStream<Uint8Array>>;
 };
 
