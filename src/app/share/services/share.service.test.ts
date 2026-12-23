@@ -9,7 +9,6 @@ import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
-import { downloadFile } from 'app/network/download';
 import { FlatFolderZip } from 'services/zip.service';
 import { AdvancedSharedItem } from '../types';
 import shareService, {
@@ -818,46 +817,48 @@ describe('Download public shared items', () => {
 });
 
 describe('Download public shared file', () => {
+  const FILE_UUID = uuidV7();
   const FILE_SIZE = 1000;
+  const sharingAuth = { sharingId: SHARING_ID, code: 'code', accessToken: 'access-token' };
   const FILENAME = 'report.pdf';
   const NETWORK_STREAM = new ReadableStream<Uint8Array>();
 
   const createSharedFile = (overrides: Partial<PublicSharedFile> = {}): PublicSharedFile => ({
-    bucketId: 'bucket-id',
+    uuid: FILE_UUID,
     fileId: 'file-id',
     size: FILE_SIZE,
-    encryptionKey: 'abcd',
-    token: 'item-token',
     ...overrides,
   });
 
   const downloadSharedFile = (file = createSharedFile()) => {
     const abortController = new AbortController();
     const onProgress = vi.fn();
-    const download = downloadPublicSharedFile({ file, filename: FILENAME, abortController, onProgress });
+    const download = downloadPublicSharedFile({
+      sharingAuth,
+      file,
+      filename: FILENAME,
+      abortController,
+      onProgress,
+    });
     return { download, abortController, onProgress };
   };
 
   beforeEach(() => {
     vi.mocked(getDownloadSupport).mockResolvedValue(DownloadSupport.PartialStreamApi);
-    vi.mocked(downloadFile).mockResolvedValue(NETWORK_STREAM);
+    downloadPublicFile.mockResolvedValue(NETWORK_STREAM);
     vi.mocked(downloadToFs).mockResolvedValue(undefined);
   });
 
-  test('when the file is downloaded, then it is streamed with the share token and key and the progress is reported as a fraction', async () => {
+  test('when the file is downloaded, then it is streamed with its temporary link and the progress is reported as a fraction', async () => {
     const { download, abortController, onProgress } = downloadSharedFile();
     await download;
 
-    const { options, ...networkParams } = vi.mocked(downloadFile).mock.calls[0][0];
-    options?.notifyProgress(FILE_SIZE, FILE_SIZE / 2);
+    const [fileUuid, fileSize, options] = downloadPublicFile.mock.calls[0];
+    options.notifyProgress(FILE_SIZE, FILE_SIZE / 2);
 
-    expect(networkParams).toStrictEqual({
-      bucketId: 'bucket-id',
-      fileId: 'file-id',
-      encryptionKey: Buffer.from('abcd', 'hex'),
-      token: 'item-token',
-    });
-    expect(options?.abortController).toBe(abortController);
+    expect(PublicFilesDownloader).toHaveBeenCalledWith(sharingAuth, { type: 'file', fileUuids: [FILE_UUID] });
+    expect([fileUuid, fileSize]).toStrictEqual([FILE_UUID, FILE_SIZE]);
+    expect(options.abortController).toBe(abortController);
     expect(onProgress).toHaveBeenCalledWith(0.5);
     await expect(vi.mocked(downloadToFs).mock.calls[0][0].source).resolves.toBe(NETWORK_STREAM);
   });
@@ -890,12 +891,12 @@ describe('Download public shared file', () => {
     vi.mocked(getDownloadSupport).mockReturnValue(new Promise((resolve) => (resolveSupport = resolve)));
 
     const { download } = downloadSharedFile();
-    const hasDownloadStartedBeforeSupport = vi.mocked(downloadFile).mock.calls.length > 0;
+    const hasDownloadStartedBeforeSupport = downloadPublicFile.mock.calls.length > 0;
     resolveSupport(DownloadSupport.PartialStreamApi);
     await download;
 
     expect(hasDownloadStartedBeforeSupport).toBe(false);
-    expect(downloadFile).toHaveBeenCalledTimes(1);
+    expect(downloadPublicFile).toHaveBeenCalledTimes(1);
   });
 
   test('when the shared file is empty, then an empty file is saved without downloading anything', async () => {
@@ -903,7 +904,7 @@ describe('Download public shared file', () => {
     await download;
 
     expect(downloadService.downloadFileFromBlob).toHaveBeenCalledWith(new Blob([]), FILENAME);
-    expect(downloadFile).not.toHaveBeenCalled();
+    expect(downloadPublicFile).not.toHaveBeenCalled();
     expect(downloadToFs).not.toHaveBeenCalled();
   });
 });

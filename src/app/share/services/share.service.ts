@@ -28,7 +28,6 @@ import errorService from 'services/error.service';
 import workspacesService from 'services/workspace.service';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import { DownloadManager } from '../../network/DownloadManager';
-import { downloadFileBySize } from 'app/network/download/downloadFileBySize';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
 import { FlatFolderZip } from 'services/zip.service';
@@ -765,43 +764,51 @@ export async function downloadPublicSharedFolder({
 }
 
 export interface PublicSharedFile {
-  bucketId: string;
+  uuid: string;
   fileId: string | null;
   size: number;
-  encryptionKey: string;
-  token: string;
 }
 
-export interface DownloadPublicSharedFileOptions {
+interface PublicSharedFileStreamOptions {
+  sharingAuth: PublicSharingAuth;
   file: PublicSharedFile;
-  filename: string;
   abortController: AbortController;
   onProgress: (downloadedRatio: number) => void;
 }
 
-export async function downloadPublicSharedFile({
+export interface DownloadPublicSharedFileOptions extends PublicSharedFileStreamOptions {
+  filename: string;
+}
+
+export function getPublicSharedFileStream({
+  sharingAuth,
   file,
-  filename,
   abortController,
   onProgress,
+}: PublicSharedFileStreamOptions): Promise<ReadableStream<Uint8Array>> {
+  const fileDownloader = new PublicFilesDownloader(sharingAuth, {
+    type: PublicDownloadType.File,
+    fileUuids: [file.uuid],
+  });
+
+  return fileDownloader.downloadFile(file.uuid, file.size, {
+    abortController,
+    notifyProgress: (totalBytes, downloadedBytes) => onProgress(downloadedBytes / totalBytes),
+  });
+}
+
+export async function downloadPublicSharedFile({
+  filename,
+  ...streamOptions
 }: DownloadPublicSharedFileOptions): Promise<void> {
+  const { file, abortController } = streamOptions;
+
   return saveToDownloads({
     filename,
     size: file.size,
     abortController,
-    isEmptyFile: !file.encryptionKey || file.size === 0 || !file.fileId,
-    getSource: () =>
-      downloadFileBySize({
-        bucketId: file.bucketId,
-        fileId: file.fileId,
-        encryptionKey: Buffer.from(file.encryptionKey, 'hex'),
-        token: file.token,
-        fileSize: file.size,
-        options: {
-          abortController,
-          notifyProgress: (totalBytes, downloadedBytes) => onProgress(downloadedBytes / totalBytes),
-        },
-      }),
+    isEmptyFile: file.size === 0 || !file.fileId,
+    getSource: () => getPublicSharedFileStream(streamOptions),
   });
 }
 
@@ -918,6 +925,7 @@ const shareService = {
   inviteUserToSharedFolder,
   getSharedFolderInvitationsAsInvitedUser,
   getSharingRoles,
+  getPublicSharedFileStream,
   downloadPublicSharedFile,
 };
 
