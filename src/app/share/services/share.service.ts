@@ -29,7 +29,6 @@ import workspacesService from 'services/workspace.service';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import { DownloadManager } from '../../network/DownloadManager';
 import { downloadFileBySize } from 'app/network/download/downloadFileBySize';
-import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
 import { FlatFolderZip } from 'services/zip.service';
@@ -607,24 +606,6 @@ export async function downloadSharedFiles({
   }
 }
 
-export function derivePublicSharingKey({
-  encryptionKey,
-  code,
-  sharingVersion,
-}: {
-  encryptionKey: string;
-  code: string;
-  sharingVersion: string;
-}): FileKey {
-  const decrypted = aes.decrypt(encryptionKey, code);
-
-  if (sharingVersion === NEW_SHARING_VERSION) {
-    return { bucketKey: Buffer.from(decrypted, 'hex') };
-  }
-
-  return { mnemonic: decrypted };
-}
-
 const getPublicItemDownloadName = (item: AdvancedSharedItem): string => {
   const extension = item.type ? `.${item.type}` : '';
   return `${item.plainName ?? item.name}${extension}`;
@@ -663,8 +644,6 @@ const hasNetworkContent = (item: AdvancedSharedItem): item is AdvancedSharedItem
 
 export async function downloadPublicSharedItems({
   items,
-  credentials,
-  key,
   sharingId,
   code,
   accessToken,
@@ -672,8 +651,6 @@ export async function downloadPublicSharedItems({
   updateNumItems,
 }: {
   items: AdvancedSharedItem[];
-  credentials: NetworkCredentials;
-  key: FileKey;
   sharingId: string;
   code: string;
   accessToken?: string;
@@ -739,9 +716,7 @@ export async function downloadPublicSharedItems({
       filesIterator: createFilesIterator,
       updateProgress: () => {},
       updateNumItems: updateNumItems ?? (() => {}),
-      options: destination
-        ? { credentials, key, isPublicShare: true, destination, closeWhenFinished: false }
-        : { credentials, key, isPublicShare: true },
+      options: destination ? { isPublicShare: true, destination, closeWhenFinished: false } : { isPublicShare: true },
     });
 
   if (items.length === 1) {
@@ -765,49 +740,22 @@ export async function downloadPublicSharedItems({
 }
 
 export async function downloadPublicSharedFolder({
-  encryptionKey,
   item,
   token,
   sharingId,
   code,
   accessToken,
   incrementItemCount,
-  sharingVersion,
 }: {
-  encryptionKey: string;
   item;
   token?: string;
   sharingId: string;
   code: string;
   accessToken?: string;
   incrementItemCount: () => void;
-  sharingVersion: string;
 }): Promise<void> {
-  const key = derivePublicSharingKey({ encryptionKey, code, sharingVersion });
-
-  const { credentials } = await shareService.getPublicSharedFolderContent(
-    // folderUUID
-    item.uuid,
-    'files',
-    '',
-    0,
-    15,
-    code,
-    undefined,
-    accessToken,
-  );
-
-  if (!credentials) {
-    throw Error('No Credentials!');
-  }
-
   await downloadPublicSharedItems({
     items: [{ ...item, isFolder: true } as AdvancedSharedItem],
-    credentials: {
-      user: credentials.networkUser,
-      pass: credentials.networkPass,
-    },
-    key,
     sharingId,
     code,
     accessToken,

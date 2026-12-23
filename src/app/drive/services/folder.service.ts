@@ -39,14 +39,15 @@ interface GetFileStreamParams {
   downloadProgress?: (progress: number) => void;
 }
 
-interface DownloadFolderAsZipOptions {
+type DownloadFolderAsZipOptions = {
   destination?: FlatFolderZip;
   closeWhenFinished?: boolean;
-  credentials: NetworkCredentials;
-  key: FileKey;
-  isPublicShare?: boolean;
   workspaceId?: string;
-}
+} & (
+  | { isPublicShare?: false; credentials: NetworkCredentials; key: FileKey }
+  // Public shares download each file with its own link, so they don't need network credentials
+  | { isPublicShare: true; credentials?: undefined; key?: undefined }
+);
 
 export function createFolderByUuid(
   parentFolderUuid: string,
@@ -347,8 +348,8 @@ export async function downloadFolderAsZip({
           updateNumItems();
           return await getFileStream({
             file,
-            creds: options.credentials,
-            key: options.key,
+            creds: options.credentials as NetworkCredentials,
+            key: options.key as FileKey,
             abortController,
             downloadProgress,
           });
@@ -407,7 +408,11 @@ export async function downloadFolderAsZip({
             return new Blob([]).stream();
           }
 
-          return await downloadSharedFileForZip(file, options.credentials, options.key);
+          return await downloadSharedFileForZip(
+            file,
+            options.credentials as NetworkCredentials,
+            options.key as FileKey,
+          );
         } catch (error: unknown) {
           if (isLostConnectionError(error)) {
             throw error;

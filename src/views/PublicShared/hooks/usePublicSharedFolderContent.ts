@@ -3,7 +3,7 @@ import { getItemPlainName } from 'app/crypto/services/utils';
 import { PublicFilesDownloader } from 'app/share/services/publicDownload.service';
 import shareService from 'app/share/services/share.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
-import { AdvancedSharedItem, SharedNetworkCredentials } from 'app/share/types';
+import { AdvancedSharedItem } from 'app/share/types';
 import { t } from 'i18next';
 import { useEffect, useRef, useState } from 'react';
 import errorService from 'services/error.service';
@@ -62,7 +62,6 @@ const usePublicSharedFolderContent = ({
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [nextLevelToken, setNextLevelToken] = useState('');
-  const [credentials, setCredentials] = useState<SharedNetworkCredentials>();
   const levelCacheRef = useRef<Record<string, CachedFolderLevel>>({});
 
   const currentFolder = folderPath.at(-1) as PublicFolderLevel;
@@ -114,9 +113,6 @@ const usePublicSharedFolderContent = ({
     );
 
     setNextLevelToken(response.token);
-    if (response.credentials) {
-      setCredentials(response.credentials);
-    }
 
     const thumbnailsDownloader = new PublicFilesDownloader(
       { sharingId, code, accessToken },
@@ -187,7 +183,6 @@ const usePublicSharedFolderContent = ({
   return {
     folderPath,
     shareItems,
-    credentials,
     nextLevelToken,
     isLoading: isLoading || isAwaitingInitialFilesLoad,
     hasError,

@@ -4,7 +4,6 @@ import { OrderDirection } from 'app/core/types';
 import FileViewer from 'app/drive/components/FileViewer/FileViewer';
 import iconService from 'app/drive/services/icon.service';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
-import { derivePublicSharingKey } from 'app/share/services/share.service';
 import { AdvancedSharedItem } from 'app/share/types';
 import { useAppDispatch, useAppSelector } from 'app/store/hooks';
 import { useMemo, useState } from 'react';
@@ -23,8 +22,6 @@ interface PublicSharedFolderContentProps {
   sharingId: string;
   code: string;
   accessToken?: string;
-  encryptionKey: string;
-  sharingVersion: string;
   onExitPreview: () => void;
 }
 
@@ -36,20 +33,13 @@ const PublicSharedFolderContent = ({
   sharingId,
   code,
   accessToken,
-  encryptionKey,
-  sharingVersion,
   onExitPreview,
 }: PublicSharedFolderContentProps) => {
   const { translate } = useTranslationContext();
   const dispatch = useAppDispatch();
-  const publicShareKey = useMemo(
-    () => derivePublicSharingKey({ encryptionKey, code, sharingVersion }),
-    [encryptionKey, code, sharingVersion],
-  );
   const {
     folderPath,
     shareItems,
-    credentials,
     nextLevelToken,
     isLoading,
     hasError,
@@ -62,12 +52,8 @@ const PublicSharedFolderContent = ({
   const [selectedItems, setSelectedItems] = useState<AdvancedSharedItem[]>([]);
   const [orderBy, setOrderBy] = useState<{ field: OrderField; direction: OrderDirection }>();
 
-  const shareCredentials = credentials ? { user: credentials.networkUser, pass: credentials.networkPass } : undefined;
-
   const { isDownloading, downloadItems, previewItem, previewBlob, previewProgress, openPreview, closePreview } =
     usePublicSharedDownload({
-      credentials: shareCredentials,
-      publicShareKey,
       sharingId,
       code,
       accessToken,

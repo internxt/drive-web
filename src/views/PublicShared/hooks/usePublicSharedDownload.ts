@@ -2,7 +2,6 @@ import { PublicDownloadType } from '@internxt/sdk/dist/drive/share/types';
 import { useRef, useState } from 'react';
 import { ErrorMessages } from 'app/core/constants';
 import { getIsTypeAllowedAndFileExtensionGroupValues } from 'app/drive/components/FileViewer/utils/fileViewerUtils';
-import { FileKey, NetworkCredentials } from 'app/network/types/helper-types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { PublicFilesDownloader } from 'app/share/services/publicDownload.service';
 import { downloadPublicSharedItems } from 'app/share/services/share.service';
@@ -12,8 +11,6 @@ import errorService from 'services/error.service';
 import { binaryStreamToBlob } from 'services/stream.service';
 
 interface UsePublicSharedDownloadProps {
-  credentials?: NetworkCredentials;
-  publicShareKey: FileKey;
   sharingId: string;
   code: string;
   accessToken?: string;
@@ -23,14 +20,7 @@ interface UsePublicSharedDownloadProps {
 const isTypeAllowed = (shareItem: AdvancedSharedItem) =>
   !!getIsTypeAllowedAndFileExtensionGroupValues(shareItem)?.isTypeAllowed;
 
-const usePublicSharedDownload = ({
-  credentials,
-  publicShareKey,
-  sharingId,
-  code,
-  accessToken,
-  resourcesToken,
-}: UsePublicSharedDownloadProps) => {
+const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken }: UsePublicSharedDownloadProps) => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [previewItem, setPreviewItem] = useState<AdvancedSharedItem | null>(null);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
@@ -38,14 +28,14 @@ const usePublicSharedDownload = ({
   const previewRequestIdRef = useRef(0);
 
   const downloadItems = (itemsToDownload: AdvancedSharedItem[]) => {
-    if (isDownloading || itemsToDownload.length === 0 || !credentials) return;
+    if (isDownloading || itemsToDownload.length === 0) {
+      return;
+    }
 
     setIsDownloading(true);
 
     downloadPublicSharedItems({
       items: itemsToDownload,
-      credentials,
-      key: publicShareKey,
       sharingId,
       code,
       accessToken,
@@ -72,7 +62,9 @@ const usePublicSharedDownload = ({
   };
 
   const openPreview = (shareItem: AdvancedSharedItem) => {
-    if (shareItem.isFolder || !credentials) return;
+    if (shareItem.isFolder) {
+      return;
+    }
 
     previewRequestIdRef.current += 1;
     const requestId = previewRequestIdRef.current;
