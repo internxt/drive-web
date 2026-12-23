@@ -69,10 +69,6 @@ function getFileInfo(bucketId: string, fileId: string, opts?: AxiosRequestConfig
     });
 }
 
-export function getFileInfoWithToken(bucketId: string, fileId: string, token: string): Promise<FileInfo> {
-  return getFileInfo(bucketId, fileId, { headers: { 'x-token': token } });
-}
-
 export async function getFileInfoWithAuth(
   bucketId: string,
   fileId: string,
@@ -130,19 +126,13 @@ function getFileMirrors(
     });
 }
 
-export async function getMirrors(
-  bucketId: string,
-  fileId: string,
-  creds: NetworkCredentials | null,
-  token?: string,
-): Promise<Mirror[]> {
+export async function getMirrors(bucketId: string, fileId: string, creds: NetworkCredentials): Promise<Mirror[]> {
   const mirrors: Mirror[] = [];
   const limit = 3;
 
   let results: Mirror[] = [];
   const requestConfig: AxiosRequestConfig = {
-    auth: creds ? await getAuthFromCredentials(creds) : undefined,
-    headers: token ? { 'x-token': token } : {},
+    auth: await getAuthFromCredentials(creds),
   };
 
   do {

@@ -75,48 +75,6 @@ describe('Download V2', () => {
       expect(result).toStrictEqual(mockStream);
     });
 
-    test('When token and encryptionKey are provided, the shared facade is created with empty auth and the encryptionKey is forwarded as options.key', async () => {
-      const abortController = new AbortController();
-      const progressCallback = vi.fn();
-      const encryptionKey = 'aabbccdd';
-      const token = 'shared-token';
-
-      const networkClientSpy = vi.spyOn(Network, 'client').mockReturnValue(mockNetworkClient as any);
-      const downloadFileSpy = vi.spyOn(MultipartDownload.prototype, 'downloadFile').mockResolvedValue(mockStream);
-
-      const result = await multipartDownload({
-        bucketId: 'test-bucket',
-        fileId: 'test-file',
-        key: {} as any,
-        token,
-        encryptionKey,
-        fileSize: 2048,
-        options: {
-          notifyProgress: progressCallback,
-          abortController,
-        },
-      } as any);
-
-      expect(networkClientSpy).toHaveBeenCalledWith(
-        mockBridgeUrl,
-        { clientName: 'drive-web', clientVersion: packageJson.version },
-        { bridgeUser: '', userId: '' },
-      );
-      expect(downloadFileSpy).toHaveBeenCalledWith({
-        bucketId: 'test-bucket',
-        fileId: 'test-file',
-        mnemonic: '',
-        fileSize: 2048,
-        options: {
-          key: Buffer.from(encryptionKey, 'hex'),
-          token,
-          downloadingCallback: progressCallback,
-          abortController,
-        },
-      });
-      expect(result).toStrictEqual(mockStream);
-    });
-
     test('when a large file is shared with a bucket key, then it is downloaded in chunks authenticated with the share credentials and decrypted with that bucket key', async () => {
       const abortController = new AbortController();
       const progressCallback = vi.fn();
@@ -203,38 +161,6 @@ describe('Download V2', () => {
   });
 
   describe('downloadFile dispatcher', () => {
-    test('When token and encryptionKey are provided, downloadSharedFile is called', async () => {
-      const abortController = new AbortController();
-      const progressCallback = vi.fn();
-      const encryptionKey = 'aabbccdd';
-      const token = 'shared-token';
-
-      const downloadSpy = vi.spyOn(NetworkFacade.prototype, 'download').mockResolvedValue(mockStream);
-      const networkClientSpy = vi.spyOn(Network, 'client').mockReturnValue(mockNetworkClient as any);
-
-      const result = await downloadFile({
-        bucketId: 'test-bucket',
-        fileId: 'test-file',
-        key: { fileEncryptionKey: 'unused' } as any,
-        token,
-        encryptionKey,
-        options: { notifyProgress: progressCallback, abortController },
-      } as any);
-
-      expect(networkClientSpy).toHaveBeenCalledWith(
-        mockBridgeUrl,
-        { clientName: 'drive-web', clientVersion: packageJson.version },
-        { bridgeUser: '', userId: '' },
-      );
-      expect(downloadSpy).toHaveBeenCalledWith('test-bucket', 'test-file', '', {
-        key: Buffer.from(encryptionKey, 'hex'),
-        token,
-        downloadingCallback: progressCallback,
-        abortController,
-      });
-      expect(result).toStrictEqual(mockStream);
-    });
-
     test('When creds and key.mnemonic are provided, downloadOwnFile is called', async () => {
       const abortController = new AbortController();
       const progressCallback = vi.fn();
