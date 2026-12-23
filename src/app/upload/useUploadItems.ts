@@ -5,7 +5,7 @@ import notificationsService, { ToastType } from 'app/notifications/services/noti
 import DatabaseUploadRepository from 'app/repositories/DatabaseUploadRepository';
 import { AppDispatch, RootState } from 'app/store';
 import { useAppDispatch } from 'app/store/hooks';
-import { fileVersionsSelectors } from 'app/store/slices/fileVersions';
+import { fileVersionsActions, fileVersionsSelectors } from 'app/store/slices/fileVersions';
 import { planSelectors, planThunks } from 'app/store/slices/plan';
 import { storageActions } from 'app/store/slices/storage';
 import { fetchSortedFolderContentThunk } from 'app/store/slices/storage/storage.thunks/fetchSortedFolderContentThunk';
@@ -29,8 +29,11 @@ const createUploadContext = (dispatch: AppDispatch, state: RootState): UploadCon
     dispatch(
       uiActions.setIsNameCollisionDialogOpen({ open: true, info: { groups: collisionGroups, operation: 'upload' } }),
     ),
-  onItemUploaded: (uploadedItem, parentFolderUuid) =>
-    dispatch(storageActions.pushItems({ updateRecents: true, folderIds: [parentFolderUuid], items: [uploadedItem] })),
+  onItemUploaded: (uploadedItem, parentFolderUuid) => {
+    dispatch(storageActions.pushItems({ updateRecents: true, folderIds: [parentFolderUuid], items: [uploadedItem] }));
+    // Runs after every successful upload, retries included, so a replaced file never keeps a stale version history.
+    dispatch(fileVersionsActions.invalidateCache(uploadedItem.uuid));
+  },
   onItemRemoved: (removedItem, parentFolderUuid) =>
     dispatch(storageActions.popItems({ folderIds: [parentFolderUuid], items: [removedItem] })),
   onUploadFinished: (destinationFolderUuid) => {

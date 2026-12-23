@@ -5,7 +5,6 @@ import { useAppDispatch, useAppSelector } from 'app/store/hooks';
 import { uiActions } from 'app/store/slices/ui';
 import { IRoot } from 'app/store/slices/storage/types';
 import workspacesSelectors from 'app/store/slices/workspaces/workspaces.selectors';
-import { fileVersionsSelectors } from 'app/store/slices/fileVersions';
 import { useUploadItems } from 'app/upload/useUploadItems';
 import { NameCollisionContext, resolveCollision } from './nameCollision.actions';
 import { findExistingItemFor, findPendingGroupIndex, getRemainingGroups } from './nameCollision.utils';
@@ -23,15 +22,10 @@ const NameCollisionContainer: FC = () => {
   const remainingItemsCount = newItems.length;
 
   const selectedWorkspace = useAppSelector(workspacesSelectors.getSelectedWorkspace);
-  const limits = useAppSelector(fileVersionsSelectors.getLimits);
-  const isVersioningEnabled = limits?.versioning?.enabled ?? false;
-  const versioningMaxFileSize = limits?.versioning?.maxFileSize ?? 0;
 
   const context: NameCollisionContext = {
     dispatch,
     selectedWorkspace,
-    isVersioningEnabled,
-    versioningMaxFileSize,
     startUpload,
   };
 

@@ -93,15 +93,19 @@ test.describe('Internxt name collision skip option', () => {
     expect(requests.fileEntries).toHaveLength(0);
   });
 
-  test('TC5: Validate that replacing a duplicated file sends its matching existing file to trash', async () => {
+  test('TC5: Validate that replacing a duplicated file keeps the existing one and trashes nothing', async ({
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Bridge requests can only be intercepted in Chromium');
     const { drivePage, collisionDialog, requests } = drive;
 
     await drivePage.uploadFiles([duplicatedInvoice]);
     await collisionDialog.resolve('invoice.pdf', staticData.collisionReplaceOption);
 
-    await expect
-      .poll(() => requests.trash, { timeout: 10000 })
-      .toEqual([{ items: [{ uuid: existingInvoice.uuid, type: 'file' }] }]);
     await collisionDialog.expectClosed();
+    await expect(drivePage.taskItem('invoice.pdf')).toBeVisible({ timeout: 10000 });
+    await expect.poll(() => requests.replacedFileUuids, { timeout: 15000 }).toEqual([existingInvoice.uuid]);
+    expect(requests.trash).toHaveLength(0);
+    expect(requests.fileEntries).toHaveLength(0);
   });
 });

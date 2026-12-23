@@ -1,5 +1,5 @@
 import { StorageTypes } from '@internxt/sdk/dist/drive';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { createFileEntry, uploadFile } from './uploadFile';
 import { FileToUpload } from './types';
 
@@ -369,5 +369,93 @@ describe('Uploading a file', () => {
     await expect(
       uploadFile(file, vi.fn(), { isTeam: false }, { taskId: 'task-1', isPaused: false, isRetriedUpload: false }),
     ).rejects.toThrow(FileIdRequiredError);
+  });
+});
+
+describe('Uploading a file that replaces another', () => {
+  const NOW = '2026-01-02T03:04:05.000Z';
+  const replacedFile = { uuid: 'replaced-uuid', bucket: 'replaced-bucket' };
+  const oldEntry = {
+    uuid: replacedFile.uuid,
+    size: 1,
+    modificationTime: '2020-01-01T00:00:00.000Z',
+    updatedAt: '2020-01-01T00:00:00.000Z',
+  };
+
+  const getReplacement = (content: string): FileToUpload => ({
+    name: 'report',
+    size: content.length,
+    type: 'txt',
+    content: new File([content], 'report.txt', { lastModified: 0 }),
+    parentFolderId: 'folder-uuid',
+    replacedFile,
+  });
+
+  const replace = async (file: FileToUpload, workspace: Record<string, string> = {}) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const storageClient = { replaceFile: vi.fn().mockResolvedValue(oldEntry), createFileEntryByUuid: vi.fn() };
+    mockSdkFactory.getNewApiInstance.mockReturnValue({
+      createNewStorageClient: () => storageClient,
+    } as unknown as SdkFactory);
+    const workspaceEntrySpy = vi.spyOn(workspacesService, 'createFileEntry');
+    workspaceEntrySpy.mockClear();
+    const networkUpload = vi.fn().mockReturnValue([Promise.resolve('new-file-id'), { abort: vi.fn() }]);
+    mockNetwork.mockImplementation(function () {
+      return { uploadFile: networkUpload } as unknown as Network;
+    });
+
+    const result = await uploadFile(
+      file,
+      vi.fn(),
+      {
+        isTeam: false,
+        ownerUserAuthenticationData: {
+          bridgePass: 'pass',
+          bridgeUser: 'user',
+          encryptionKey: 'key',
+          bucketId: 'bucket-123',
+          token: 'token',
+          ...workspace,
+        },
+      },
+      { taskId: 'task-1', isPaused: false, isRetriedUpload: false },
+    );
+
+    return { result, storageClient, workspaceEntrySpy, networkUpload };
+  };
+
+  test('When a file replaces another, then the existing entry is updated with the new content and no entry is created', async () => {
+    const { result, storageClient, workspaceEntrySpy, networkUpload } = await replace(getReplacement('content'));
+
+    expect(networkUpload).toHaveBeenCalledWith('replaced-bucket', expect.anything(), expect.anything());
+    expect(storageClient.replaceFile).toHaveBeenCalledWith('replaced-uuid', {
+      fileId: 'new-file-id',
+      size: 7,
+      modificationTime: NOW,
+    });
+    expect(storageClient.createFileEntryByUuid).not.toHaveBeenCalled();
+    expect(workspaceEntrySpy).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      uuid: 'replaced-uuid',
+      size: 7,
+      modificationTime: NOW,
+      updatedAt: NOW,
+      thumbnails: [],
+    });
+  });
+
+  test.each<[string, Record<string, string>]>([
+    ['personal storage', {}],
+    ['a workspace', { workspaceId: 'workspace-id', workspacesToken: 'workspaces-token' }],
+  ])('When an empty file replaces another in %s, then the entry is updated without content', async (_, workspace) => {
+    const { storageClient, workspaceEntrySpy, networkUpload } = await replace(getReplacement(''), workspace);
+
+    expect(storageClient.replaceFile.mock.calls).toStrictEqual([['replaced-uuid', { size: 0, modificationTime: NOW }]]);
+    expect(networkUpload).not.toHaveBeenCalled();
+    expect(storageClient.createFileEntryByUuid).not.toHaveBeenCalled();
+    expect(workspaceEntrySpy).not.toHaveBeenCalled();
   });
 });
