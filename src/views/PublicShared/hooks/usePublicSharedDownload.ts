@@ -23,14 +23,18 @@ const isTypeAllowed = (shareItem: AdvancedSharedItem) =>
   !!getIsTypeAllowedAndFileExtensionGroupValues(shareItem)?.isTypeAllowed;
 
 const getDownloadedFile = (items: AdvancedSharedItem[]): DownloadFilesData => {
-  const [firstItem] = items;
-
   if (items.length > 1) {
     return { name: 'Internxt', type: 'zip' };
   }
 
-  const name = firstItem.plainName ?? firstItem.name;
-  return { name, type: firstItem.isFolder ? 'zip' : firstItem.type };
+  const [item] = items;
+  const name = item.plainName ?? item.name;
+
+  if (item.isFolder) {
+    return { name, type: 'zip' };
+  }
+
+  return { name, type: item.type };
 };
 
 const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken }: UsePublicSharedDownloadProps) => {
@@ -74,14 +78,7 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
       onZipProgress: (downloadedBytes) => updateTask({ downloadedProgress: downloadedBytes }),
       abortController,
     })
-      .then(() => {
-        // Failed downloads also abort the controller, and an aborted zip ends without an error
-        if (abortController.signal.aborted) {
-          throw new Error('Download aborted');
-        }
-
-        updateTask({ status: TaskStatus.Success });
-      })
+      .then(() => updateTask({ status: TaskStatus.Success }))
       .catch((err) => {
         const { message } = errorService.castError(err);
         const isCancelledFromBrowser = message === ErrorMessages.DownloadCancelledFromBrowser;

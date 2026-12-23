@@ -695,6 +695,23 @@ describe('Download public shared items', () => {
     expect(zipInstance.close).toHaveBeenCalledTimes(1);
   });
 
+  test('when a failed download aborts the zip, then an error is thrown instead of ending as completed', async () => {
+    const abortController = new AbortController();
+    vi.mocked(downloadFolderAsZip).mockImplementationOnce(async () => {
+      abortController.abort();
+      return { totalItems: [], failedItems: [], allItemsFailed: false };
+    });
+
+    await expect(
+      downloadPublicSharedItems({
+        items: [createPublicFolder('Documents')],
+        sharingId: SHARING_ID,
+        code: CODE,
+        abortController,
+      }),
+    ).rejects.toThrow();
+  });
+
   test('When more than 50 files are downloaded, then their links are requested in groups of 50', async () => {
     const files = Array.from({ length: 51 }, (_, index) => createPublicFile(`photo-${index}`, `file-id-${index}`));
     const fileUuids = files.map(({ uuid }) => uuid);

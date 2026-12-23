@@ -309,6 +309,7 @@ describe('usePublicSharedDownload', () => {
         expect(result.current.isDownloading).toBe(false);
       });
       expect(notificationsService.show).toHaveBeenCalledWith({ text: 'zip failed', type: 'error' });
+      expect(tasksService.getTasks()[0].status).toBe(TaskStatus.Error);
     });
 
     test('when the download is cancelled from the browser, then it ends without reporting or showing an error', async () => {
@@ -342,20 +343,6 @@ describe('usePublicSharedDownload', () => {
       expect(mockedDownloadPublicSharedItems.mock.calls[0][0].abortController?.signal.aborted).toBe(true);
       expect(result.current.isDownloading).toBe(false);
       expect(notificationsService.show).not.toHaveBeenCalled();
-    });
-
-    test('when a failed download aborts the zip, then it is shown as failed instead of completed', async () => {
-      mockedDownloadPublicSharedItems.mockImplementation(async ({ abortController }) => abortController?.abort());
-
-      const { result } = renderDownloadHook();
-      act(() => {
-        result.current.downloadItems([createFileItem({ isFolder: true })]);
-      });
-
-      await waitFor(() => {
-        expect(tasksService.getTasks()[0].status).toBe(TaskStatus.Error);
-      });
-      expect(notificationsService.show).toHaveBeenCalledWith({ text: 'Download aborted', type: 'error' });
     });
 
     test('When there are no items, then no download is started', () => {

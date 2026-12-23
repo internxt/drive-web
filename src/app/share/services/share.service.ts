@@ -756,22 +756,26 @@ export async function downloadPublicSharedItems({
 
   if (items.length === 1) {
     await downloadFolderToZip(items[0]);
-    return;
-  }
+  } else {
+    const zip = new FlatFolderZip('Internxt', { abortController });
 
-  const zip = new FlatFolderZip('Internxt', { abortController });
-
-  for (const item of items) {
-    if (item.isFolder) {
-      await downloadFolderToZip(item, zip);
-    } else {
-      const fileStream = await downloadFileStream(item, getZipFileOptions());
-      zip.addFile(getPublicItemDownloadName(item), fileStream);
-      updateNumItems?.();
+    for (const item of items) {
+      if (item.isFolder) {
+        await downloadFolderToZip(item, zip);
+      } else {
+        const fileStream = await downloadFileStream(item, getZipFileOptions());
+        zip.addFile(getPublicItemDownloadName(item), fileStream);
+        updateNumItems?.();
+      }
     }
+
+    await zip.close();
   }
 
-  await zip.close();
+  // An aborted zip ends without an error, even when it was aborted because a download failed
+  if (abortController?.signal.aborted) {
+    throw new Error(t('tasks.messages.failedToDownload'));
+  }
 }
 
 export async function downloadPublicSharedFolder({
