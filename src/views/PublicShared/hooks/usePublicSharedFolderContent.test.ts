@@ -24,7 +24,6 @@ const mockedGetPublicSharedFolderContent = vi.mocked(shareService.getPublicShare
 const ROOT_UUID = 'root-folder-uuid';
 const CODE = 'plain-code';
 const SHARING_ID = uuidV7();
-const CREDENTIALS = { networkUser: 'network-user', networkPass: 'network-pass' };
 
 const createFolder = (uuid: string, plainName: string) => ({ id: 1, uuid, plainName, name: 'encrypted-name' });
 const createFile = (uuid: string, plainName: string, size = 100) => ({
@@ -40,7 +39,6 @@ const buildResponse = (items: unknown[], token: string): ListSharedItemsResponse
   ({
     items,
     token,
-    credentials: CREDENTIALS,
     role: 'reader',
   }) as ListSharedItemsResponse;
 

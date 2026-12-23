@@ -56,8 +56,6 @@ import { binaryStreamToBlob } from 'services/stream.service';
 const mockedDownloadPublicSharedItems = vi.mocked(downloadPublicSharedItems);
 const mockedBinaryStreamToBlob = vi.mocked(binaryStreamToBlob);
 
-const CREDENTIALS = { user: 'network-user', pass: 'network-pass' };
-const PUBLIC_SHARE_KEY = { mnemonic: 'mnemonic' };
 const CODE = 'plain-code';
 const SHARING_ID = uuidV7();
 const FILE_UUID = uuidV7();
@@ -86,14 +84,9 @@ const createDeferred = <T>() => {
   return { promise, resolve, reject };
 };
 
-const renderDownloadHook = ({
-  withCredentials = true,
-  accessToken,
-}: { withCredentials?: boolean; accessToken?: string } = {}) =>
+const renderDownloadHook = ({ accessToken }: { accessToken?: string } = {}) =>
   renderHook(() =>
     usePublicSharedDownload({
-      credentials: withCredentials ? CREDENTIALS : undefined,
-      publicShareKey: PUBLIC_SHARE_KEY,
       sharingId: SHARING_ID,
       code: CODE,
       accessToken,
@@ -223,18 +216,12 @@ describe('usePublicSharedDownload', () => {
       expect(notificationsService.show).toHaveBeenCalledWith({ text: 'download failed', type: 'error' });
     });
 
-    test('When the item is a folder or there are no credentials, then no preview is opened', () => {
-      const { result: withoutCredentials } = renderDownloadHook({ withCredentials: false });
-      act(() => {
-        withoutCredentials.current.openPreview(createFileItem());
-      });
-
+    test('When the item is a folder, then no preview is opened', () => {
       const { result } = renderDownloadHook();
       act(() => {
         result.current.openPreview(createFileItem({ isFolder: true }));
       });
 
-      expect(withoutCredentials.current.previewItem).toBeNull();
       expect(result.current.previewItem).toBeNull();
       expect(mockedDownloadFile).not.toHaveBeenCalled();
     });
@@ -269,8 +256,6 @@ describe('usePublicSharedDownload', () => {
 
       expect(mockedDownloadPublicSharedItems).toHaveBeenCalledWith({
         items,
-        credentials: CREDENTIALS,
-        key: PUBLIC_SHARE_KEY,
         sharingId: SHARING_ID,
         code: CODE,
         accessToken: 'access-token',
@@ -289,8 +274,6 @@ describe('usePublicSharedDownload', () => {
 
       expect(mockedDownloadPublicSharedItems).toHaveBeenCalledWith({
         items,
-        credentials: CREDENTIALS,
-        key: PUBLIC_SHARE_KEY,
         sharingId: SHARING_ID,
         code: CODE,
         accessToken: undefined,
@@ -327,15 +310,10 @@ describe('usePublicSharedDownload', () => {
       expect(notificationsService.show).not.toHaveBeenCalled();
     });
 
-    test('When there are no items or no credentials, then no download is started', () => {
+    test('When there are no items, then no download is started', () => {
       const { result } = renderDownloadHook();
       act(() => {
         result.current.downloadItems([]);
-      });
-
-      const { result: withoutCredentials } = renderDownloadHook({ withCredentials: false });
-      act(() => {
-        withoutCredentials.current.downloadItems([createFileItem()]);
       });
 
       expect(mockedDownloadPublicSharedItems).not.toHaveBeenCalled();

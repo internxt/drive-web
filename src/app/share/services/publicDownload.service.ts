@@ -16,12 +16,17 @@ const LINKS_MAX_AGE_MS = 30 * 60 * 1000;
 // Limit of the Drive endpoint
 export const MAX_FILES_PER_LINKS_REQUEST = 50;
 
+interface RequestedLinks {
+  links: PublicDownloadLink[];
+  retriedLinks: Promise<PublicDownloadLink[]>;
+}
+
 /**
  * Downloads public shared files individually, but requests the links of the whole group together.
  * All the files must belong to the same folder, because the request accepts a single folder token.
  */
 export class PublicFilesDownloader {
-  private links?: Promise<PublicDownloadLink[]>;
+  private links?: Promise<RequestedLinks>;
   private linksRequestedAt = 0;
 
   constructor(
@@ -93,8 +98,9 @@ export class PublicFilesDownloader {
       this.links = this.requestLinks();
     }
 
-    const links = await this.links;
-    const fileLink = links.find((link) => link.fileUuid === fileUuid);
+    const { links, retriedLinks } = await this.links;
+    const isRequestedFile = (link: PublicDownloadLink) => link.fileUuid === fileUuid;
+    const fileLink = links.find(isRequestedFile) ?? (await retriedLinks).find(isRequestedFile);
 
     if (!fileLink?.index || !fileLink.encryptionKey) {
       throw new Error('The shared file is not available');
@@ -103,13 +109,33 @@ export class PublicFilesDownloader {
     return { ...fileLink, index: fileLink.index, encryptionKey: fileLink.encryptionKey };
   }
 
-  private async requestLinks(): Promise<PublicDownloadLink[]> {
+  private async requestLinks(): Promise<RequestedLinks> {
     const { sharingId, code, accessToken } = this.sharingAuth;
     const shareClient = SdkFactory.getNewApiInstance().createShareClient();
+    const getLinks = (fileUuids: string[]) =>
+      shareClient.getPublicDownloadLinks(sharingId, { ...this.linksPayload, fileUuids }, code, accessToken);
+    const retryLinks = async (fileUuids: string[]) => {
+      try {
+        const { links } = await getLinks(fileUuids);
+        return links;
+      } catch (error) {
+        errorService.reportError(error);
+        return [];
+      }
+    };
 
     try {
-      const { links } = await shareClient.getPublicDownloadLinks(sharingId, this.linksPayload, code, accessToken);
-      return links;
+      const { links, failed } = await getLinks(this.linksPayload.fileUuids).catch((error) => {
+        if (!errorService.isServerError(error)) {
+          throw error;
+        }
+
+        return getLinks(this.linksPayload.fileUuids);
+      });
+      // Retried only once and not awaited, so the files that already have a link don't wait for it
+      const retriedLinks = failed.length > 0 ? retryLinks(failed) : Promise.resolve([]);
+
+      return { links, retriedLinks };
     } catch (error) {
       this.links = undefined;
       throw errorService.castError(error);

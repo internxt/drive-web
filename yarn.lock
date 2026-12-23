@@ -897,10 +897,10 @@
   resolved "https://registry.yarnpkg.com/@internxt/prettier-config/-/prettier-config-2.0.1.tgz#a25e7a16f62a990aed2bd1804e04140cc8c33e77"
   integrity sha512-sCnOMX7GR7BYDJ5OH1RiV/JaOBLE3uhL6QN6tYhMKi7QXK/cnM/77qmDlIEBlhTNIFEMLFljSkc0vZEvf6m2xA==
 
-"@internxt/sdk@=1.29.7":
-  version "1.29.7"
-  resolved "https://registry.yarnpkg.com/@internxt/sdk/-/sdk-1.29.7.tgz#c403e29832c28e5fdd73cf955b052e47cc4767e0"
-  integrity sha512-EeE4bIDmrYWeRGhpWBcQ2lEvNBfMVD+MIEPjIEcWu/urQQpgkNNJzkRg9eiUAdHgdEVhZykLVKWIH/8WtT3Shw==
+"@internxt/sdk@=1.29.8":
+  version "1.29.8"
+  resolved "https://registry.yarnpkg.com/@internxt/sdk/-/sdk-1.29.8.tgz#609d7f7a45539968327b0147449bbeb2671c3560"
+  integrity sha512-fP+B2AXJzfaWr5Y72l83bp/b4MgCd7dxWPDc9UNTmiYdktgBuWo0myQfs4hv7c1YMov2X4I+KYSRmgnEXhzZyg==
   dependencies:
     axios "^1.20.0"
 

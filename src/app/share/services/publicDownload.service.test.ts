@@ -1,4 +1,5 @@
 import { PublicDownloadLink, PublicDownloadType } from '@internxt/sdk/dist/drive/share/types';
+import { AppError } from '@internxt/sdk';
 import { SdkFactory } from 'app/core/factory/sdk';
 import { getFileHmacFromShardHashes, getRipemd160FromHex, getSha256Hasher } from 'app/crypto/services/utils';
 import { shouldUseMultipartDownload } from 'app/network/download/downloadFileBySize';
@@ -50,7 +51,7 @@ describe('Download of public shared files', () => {
   };
 
   beforeEach(() => {
-    requestLinks.mockResolvedValue({ links: [createLink(), createLink({ fileUuid: OTHER_FILE_UUID })] });
+    requestLinks.mockResolvedValue({ links: [createLink(), createLink({ fileUuid: OTHER_FILE_UUID })], failed: [] });
     vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({
       createShareClient: () => ({ getPublicDownloadLinks: requestLinks }),
     } as never);
@@ -85,7 +86,7 @@ describe('Download of public shared files', () => {
   });
 
   test('When a file is not available, then only its download fails', async () => {
-    requestLinks.mockResolvedValue({ links: [createLink()] });
+    requestLinks.mockResolvedValue({ links: [createLink()], failed: [] });
     const downloader = new PublicFilesDownloader(SHARING_AUTH, payload);
 
     await expect(downloader.downloadFile(OTHER_FILE_UUID, CONTENT.length)).rejects.toThrow(
@@ -93,6 +94,60 @@ describe('Download of public shared files', () => {
     );
     const stream = await downloader.downloadFile(FILE_UUID, CONTENT.length);
     expect(await readContent(stream)).toBe(CONTENT.toString());
+  });
+
+  test('When the link of a file fails, then only that link is requested again and the other files do not wait for it', async () => {
+    let resolveRetry: (response: unknown) => void = () => undefined;
+    requestLinks
+      .mockResolvedValueOnce({ links: [createLink()], failed: [OTHER_FILE_UUID] })
+      .mockReturnValueOnce(new Promise((resolve) => (resolveRetry = resolve)));
+    const downloader = new PublicFilesDownloader(SHARING_AUTH, payload);
+
+    const failedFileDownload = downloader.downloadFile(OTHER_FILE_UUID, CONTENT.length);
+    const stream = await downloader.downloadFile(FILE_UUID, CONTENT.length);
+    expect(await readContent(stream)).toBe(CONTENT.toString());
+
+    resolveRetry({ links: [createLink({ fileUuid: OTHER_FILE_UUID })], failed: [] });
+    expect(await readContent(await failedFileDownload)).toBe(CONTENT.toString());
+    expect(requestLinks).toHaveBeenCalledTimes(2);
+    expect(requestLinks).toHaveBeenLastCalledWith(
+      SHARING_ID,
+      { ...payload, fileUuids: [OTHER_FILE_UUID] },
+      'code',
+      'access-token',
+    );
+  });
+
+  test('When all the links fail with a server error, then they are requested once more', async () => {
+    requestLinks.mockReset();
+    requestLinks
+      .mockRejectedValueOnce(new AppError('Server error', 500))
+      .mockResolvedValueOnce({ links: [createLink()], failed: [] });
+
+    const stream = await new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile(FILE_UUID, CONTENT.length);
+
+    expect(await readContent(stream)).toBe(CONTENT.toString());
+    expect(requestLinks).toHaveBeenCalledTimes(2);
+  });
+
+  test('When the server error persists, then the download fails after one retry', async () => {
+    requestLinks.mockReset();
+    requestLinks.mockRejectedValue(new AppError('Server error', 500));
+
+    await expect(
+      new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile(FILE_UUID, CONTENT.length),
+    ).rejects.toThrow('Server error');
+    expect(requestLinks).toHaveBeenCalledTimes(2);
+  });
+
+  test('When the request is rejected, then it is not retried', async () => {
+    requestLinks.mockReset();
+    requestLinks.mockRejectedValue(new AppError('Forbidden', 403));
+
+    await expect(
+      new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile(FILE_UUID, CONTENT.length),
+    ).rejects.toThrow('Forbidden');
+    expect(requestLinks).toHaveBeenCalledTimes(1);
   });
 
   test('When the request fails, then the next attempt requests the links again', async () => {
@@ -106,7 +161,7 @@ describe('Download of public shared files', () => {
   });
 
   test('When a file is downloaded, then its content is decrypted and its progress is reported over its size', async () => {
-    requestLinks.mockResolvedValue({ links: [createLink({ hmac: await getHmac(encrypt(CONTENT)) })] });
+    requestLinks.mockResolvedValue({ links: [createLink({ hmac: await getHmac(encrypt(CONTENT)) })], failed: [] });
     const notifyProgress = vi.fn();
 
     const stream = await new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile(FILE_UUID, CONTENT.length, {
@@ -118,7 +173,7 @@ describe('Download of public shared files', () => {
   });
 
   test('When the content is damaged, then the download fails', async () => {
-    requestLinks.mockResolvedValue({ links: [createLink({ hmac: 'hmac-of-the-original-content' })] });
+    requestLinks.mockResolvedValue({ links: [createLink({ hmac: 'hmac-of-the-original-content' })], failed: [] });
 
     const stream = await new PublicFilesDownloader(SHARING_AUTH, payload).downloadFile(FILE_UUID, CONTENT.length);
 
@@ -139,7 +194,7 @@ describe('Download of public shared files', () => {
     vi.mocked(shouldUseMultipartDownload).mockReturnValueOnce(true);
     const encrypted = encrypt(CONTENT);
     const urls = ['https://storage.test/1', 'https://storage.test/2'];
-    requestLinks.mockResolvedValue({ links: [createLink({ urls })] });
+    requestLinks.mockResolvedValue({ links: [createLink({ urls })], failed: [] });
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(new Response(new Uint8Array(encrypted.subarray(0, 10))))

@@ -39,14 +39,32 @@ interface GetFileStreamParams {
   downloadProgress?: (progress: number) => void;
 }
 
-interface DownloadFolderAsZipOptions {
+interface ZipOptions {
   destination?: FlatFolderZip;
   closeWhenFinished?: boolean;
-  credentials: NetworkCredentials;
-  key: FileKey;
-  isPublicShare?: boolean;
   workspaceId?: string;
 }
+
+interface PrivateZipOptions extends ZipOptions {
+  isPublicShare?: false;
+  credentials: NetworkCredentials;
+  key: FileKey;
+}
+
+/** Each file is downloaded with its own link, so no credentials are needed */
+interface PublicZipOptions extends ZipOptions {
+  isPublicShare: true;
+}
+
+type DownloadFolderAsZipOptions = PrivateZipOptions | PublicZipOptions;
+
+const getNetworkAccess = (options: DownloadFolderAsZipOptions) => {
+  if (options.isPublicShare) {
+    throw new Error('Public shares have no network credentials');
+  }
+
+  return { creds: options.credentials, key: options.key };
+};
 
 export function createFolderByUuid(
   parentFolderUuid: string,
@@ -221,19 +239,25 @@ type SharedFileWithFileId = SharedFiles & {
 
 const downloadSharedFileForZip = async (
   file: SharedFiles,
-  credentials: NetworkCredentials,
-  key: FileKey,
+  options: DownloadFolderAsZipOptions,
 ): Promise<ReadableStream<Uint8Array>> => {
   const fileSize = Number(file.size);
   const sharedFile = file as SharedFileWithFileId;
-  const downloadedFileStream = await (sharedFile.downloadFile?.() ??
-    downloadFileBySize({
+  let downloadedFileStream: ReadableStream<Uint8Array>;
+
+  if (sharedFile.downloadFile) {
+    downloadedFileStream = await sharedFile.downloadFile();
+  } else {
+    // Private sharings still use the old flow, with network credentials
+    const { creds, key } = getNetworkAccess(options);
+    downloadedFileStream = await downloadFileBySize({
       bucketId: file.bucket as string,
       fileId: sharedFile.fileId,
-      creds: credentials,
+      creds,
       key,
       fileSize,
-    }));
+    });
+  }
 
   const isTooLargeToCache = shouldUseMultipartDownload(fileSize);
   if (isTooLargeToCache) {
@@ -345,10 +369,11 @@ export async function downloadFolderAsZip({
         addUniqueItem(file);
         try {
           updateNumItems();
+          const { creds, key } = getNetworkAccess(options);
           return await getFileStream({
             file,
-            creds: options.credentials,
-            key: options.key,
+            creds,
+            key,
             abortController,
             downloadProgress,
           });
@@ -407,7 +432,7 @@ export async function downloadFolderAsZip({
             return new Blob([]).stream();
           }
 
-          return await downloadSharedFileForZip(file, options.credentials, options.key);
+          return await downloadSharedFileForZip(file, options);
         } catch (error: unknown) {
           if (isLostConnectionError(error)) {
             throw error;

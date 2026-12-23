@@ -145,13 +145,11 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
         setIsDownloading(true);
 
         downloadPublicSharedFolder({
-          encryptionKey: folderInfo.encryptionKey,
           item: folderInfo.item,
           sharingId,
           code,
           accessToken: info?.accessToken ?? undefined,
           incrementItemCount,
-          sharingVersion: info.encryptionAlgorithm,
         })
           .then(() => {
             updateProgress(1);
@@ -276,8 +274,6 @@ export default function ShareFolderView(props: ShareViewProps): JSX.Element {
             sharingId={sharingId}
             code={code}
             accessToken={info?.accessToken ?? undefined}
-            encryptionKey={info?.encryptionKey}
-            sharingVersion={info?.encryptionAlgorithm}
             onExitPreview={() => setIsPreviewingContent(false)}
           />
         </>
