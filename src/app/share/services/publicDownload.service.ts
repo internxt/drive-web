@@ -13,6 +13,9 @@ import { PublicSharingAuth } from '../types';
 // The urls expire after one hour, so they are renewed before that
 const LINKS_MAX_AGE_MS = 30 * 60 * 1000;
 
+// Limit of the Drive endpoint
+export const MAX_FILES_PER_LINKS_REQUEST = 50;
+
 /**
  * Downloads a page of public shared files using links from Drive, requested once for the whole page.
  * Private sharings can't use this yet: their file keys have to be generated here, not by Drive.

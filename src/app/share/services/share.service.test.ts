@@ -20,6 +20,7 @@ import shareService, {
   getPublicShareLink,
   PublicSharedFile,
 } from './share.service';
+import { PublicFilesDownloader } from './publicDownload.service';
 import { decryptMnemonic } from './share.crypto';
 import { stringUtils, aes } from '@internxt/lib';
 import notificationsService from 'app/notifications/services/notifications.service';
@@ -112,6 +113,7 @@ vi.mock('services/workspace.service', () => ({
 }));
 const { downloadPublicFile } = vi.hoisted(() => ({ downloadPublicFile: vi.fn() }));
 vi.mock('./publicDownload.service', () => ({
+  MAX_FILES_PER_LINKS_REQUEST: 50,
   PublicFilesDownloader: vi.fn(function () {
     return { downloadFile: downloadPublicFile };
   }),
@@ -722,6 +724,28 @@ describe('Download public shared items', () => {
     );
     expect(zipInstance.addFile).toHaveBeenCalledWith('photo.png', expect.anything());
     expect(zipInstance.close).toHaveBeenCalledTimes(1);
+  });
+
+  test('When more than 50 files are downloaded, then their links are requested in groups of 50', async () => {
+    const files = Array.from({ length: 51 }, (_, index) => createPublicFile(`photo-${index}`, `file-id-${index}`));
+    const fileUuids = files.map(({ uuid }) => uuid);
+    downloadPublicFile.mockImplementation(async () => createStream(new Uint8Array([1])));
+
+    await downloadPublicSharedItems({
+      items: files,
+      credentials: CREDENTIALS,
+      key: KEY,
+      sharingId: 'sharing-id',
+      code: CODE,
+      resourcesToken: 'level-token',
+    });
+
+    const requestedGroups = vi.mocked(PublicFilesDownloader).mock.calls.map(([, payload]) => payload);
+    expect(requestedGroups).toEqual([
+      { type: 'file', fileUuids: fileUuids.slice(0, 50), token: 'level-token' },
+      { type: 'file', fileUuids: fileUuids.slice(50), token: 'level-token' },
+    ]);
+    expect(downloadPublicFile).toHaveBeenCalledTimes(51);
   });
 
   test('When a shared file has no storage location, then the download fails with a clear message and nothing is requested', async () => {

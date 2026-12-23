@@ -35,10 +35,11 @@ import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/ser
 import { FlatFolderZip } from 'services/zip.service';
 import notificationsService, { ToastType } from '../../notifications/services/notifications.service';
 import { AdvancedSharedItem, PublicSharingAuth } from '../types';
-import { PublicFilesDownloader } from './publicDownload.service';
+import { MAX_FILES_PER_LINKS_REQUEST, PublicFilesDownloader } from './publicDownload.service';
 import { domainManager } from './DomainManager';
 import { generateCaptchaToken } from 'utils';
 import { copyTextToClipboard } from 'utils/copyToClipboard.utils';
+import _ from 'utils/lodash';
 import referralService from 'services/referral.service';
 import { generateFileBucketKey } from 'app/network/crypto';
 import encryptedStorageService from 'services/encrypted-storage.service';
@@ -698,19 +699,27 @@ export async function downloadPublicSharedItems({
     );
   };
 
+  // The selected files belong to the same folder, so their links are requested in groups
+  const fileUuids = items.filter((item) => !item.isFolder && hasNetworkContent(item)).map(({ uuid }) => uuid);
+  const fileDownloaders = new Map<string, PublicFilesDownloader>();
+  for (const groupUuids of _.chunk(fileUuids, MAX_FILES_PER_LINKS_REQUEST)) {
+    const groupDownloader = new PublicFilesDownloader(
+      { sharingId, code, accessToken },
+      { type: PublicDownloadType.File, fileUuids: groupUuids, token: resourcesToken },
+    );
+    groupUuids.forEach((uuid) => fileDownloaders.set(uuid, groupDownloader));
+  }
+
   const downloadFileStream = async (file: AdvancedSharedItem) => {
-    if (!hasNetworkContent(file)) {
+    const fileDownloader = fileDownloaders.get(file.uuid);
+
+    if (!fileDownloader) {
       return new Blob([]).stream();
     }
 
     if (!file.bucket) {
       throw new Error(`Missing network data to download shared file '${getPublicItemDownloadName(file)}'`);
     }
-
-    const fileDownloader = new PublicFilesDownloader(
-      { sharingId, code, accessToken },
-      { type: PublicDownloadType.File, fileUuids: [file.uuid], token: resourcesToken },
-    );
 
     return fileDownloader.downloadFile(file.uuid, Number(file.size));
   };
