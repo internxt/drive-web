@@ -46,12 +46,16 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
     }
 
     const abortController = new AbortController();
+    let isCancelledByUser = false;
     const taskId = tasksService.create<DownloadFilesTask>({
       action: TaskType.DownloadFile,
       file: getDownloadedFile(itemsToDownload),
       showNotification: true,
       cancellable: true,
-      stop: async () => abortController.abort(),
+      stop: async () => {
+        isCancelledByUser = true;
+        abortController.abort();
+      },
       // Hides the retry button, which only works with the private downloads
       retry: async () => undefined,
     });
@@ -70,11 +74,18 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
       onZipProgress: (downloadedBytes) => updateTask({ downloadedProgress: downloadedBytes }),
       abortController,
     })
-      .then(() => updateTask({ status: TaskStatus.Success }))
+      .then(() => {
+        // Failed downloads also abort the controller, and an aborted zip ends without an error
+        if (abortController.signal.aborted) {
+          throw new Error('Download aborted');
+        }
+
+        updateTask({ status: TaskStatus.Success });
+      })
       .catch((err) => {
         const { message } = errorService.castError(err);
         const isCancelledFromBrowser = message === ErrorMessages.DownloadCancelledFromBrowser;
-        if (isCancelledFromBrowser || abortController.signal.aborted) {
+        if (isCancelledFromBrowser || isCancelledByUser) {
           updateTask({ status: TaskStatus.Cancelled });
           return;
         }
