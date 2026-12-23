@@ -13,10 +13,12 @@ const TwoFactorAuthenticationEnableModal = ({
   isOpen,
   onClose,
   onEnabled,
+  password,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onEnabled: () => void;
+  password: string;
 }): JSX.Element => {
   const { translate } = useTranslationContext();
   useEffect(() => {
@@ -101,7 +103,7 @@ const TwoFactorAuthenticationEnableModal = ({
     if (qr) {
       try {
         setActivateState('loading');
-        await authService.store2FA(qr.key, activateValue);
+        await authService.store2FA(qr.key, activateValue, password);
         notificationsService.show({ text: translate('success.twoFactorAuthActivated'), type: ToastType.Success });
         onEnabled();
         onClose();

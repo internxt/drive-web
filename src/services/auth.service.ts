@@ -513,10 +513,13 @@ export const getRedirectUrl = (urlSearchParams: URLSearchParams, token: string):
   return url.origin + url.pathname + '?' + currentParams.toString();
 };
 
-const store2FA = async (code: string, twoFactorCode: string): Promise<void> => {
+const store2FA = async (code: string, twoFactorCode: string, password: string): Promise<void> => {
+  const salt = await getSalt();
+  const { hash } = passToHash({ password, salt });
+  const encPass = encryptText(hash);
   const token = encryptedStorageService.getToken();
   const authClient = SdkFactory.getNewApiInstance().createAuthClient();
-  return authClient.storeTwoFactorAuthKey(code, twoFactorCode, token);
+  return authClient.storeTwoFactorAuthKey(code, twoFactorCode, encPass, token);
 };
 
 /**

@@ -1436,6 +1436,7 @@ describe('extractOneUseCredentialsForAutoSubmit', () => {
 describe('authService default export', () => {
   it('should allow storing two-factor authentication keys and sending password reset emails', async () => {
     const mockAuthClient = {
+      securityDetails: vi.fn().mockResolvedValue({ encryptedSalt: encryptText('test-salt') }),
       storeTwoFactorAuthKey: vi.fn().mockResolvedValue(undefined),
       sendChangePasswordEmail: vi.fn().mockResolvedValue(undefined),
       resetAccountWithToken: vi.fn().mockResolvedValue(undefined),
@@ -1445,8 +1446,13 @@ describe('authService default export', () => {
 
     vi.spyOn(encryptedStorageService, 'getToken').mockReturnValue('auth-token');
 
-    await authService.default.store2FA('secret-code', '123456');
-    expect(mockAuthClient.storeTwoFactorAuthKey).toHaveBeenCalledWith('secret-code', '123456', 'auth-token');
+    await authService.default.store2FA('secret-code', '123456', 'test-password');
+    expect(mockAuthClient.storeTwoFactorAuthKey).toHaveBeenCalledWith(
+      'secret-code',
+      '123456',
+      expect.any(String),
+      'auth-token',
+    );
 
     await authService.default.sendChangePasswordEmail('test@example.com');
     expect(mockAuthClient.sendChangePasswordEmail).toHaveBeenCalledWith('test@example.com');
@@ -1454,6 +1460,7 @@ describe('authService default export', () => {
 
   it('should allow storing two-factor authentication keys and sending password reset emails without token', async () => {
     const mockAuthClient = {
+      securityDetails: vi.fn().mockResolvedValue({ encryptedSalt: encryptText('test-salt') }),
       storeTwoFactorAuthKey: vi.fn().mockResolvedValue(undefined),
       sendChangePasswordEmail: vi.fn().mockResolvedValue(undefined),
       resetAccountWithToken: vi.fn().mockResolvedValue(undefined),
@@ -1463,8 +1470,13 @@ describe('authService default export', () => {
 
     vi.spyOn(encryptedStorageService, 'getToken').mockReturnValue(undefined);
 
-    await authService.default.store2FA('secret-code', '123456');
-    expect(mockAuthClient.storeTwoFactorAuthKey).toHaveBeenCalledWith('secret-code', '123456', undefined);
+    await authService.default.store2FA('secret-code', '123456', 'test-password');
+    expect(mockAuthClient.storeTwoFactorAuthKey).toHaveBeenCalledWith(
+      'secret-code',
+      '123456',
+      expect.any(String),
+      undefined,
+    );
 
     await authService.default.sendChangePasswordEmail('test@example.com');
     expect(mockAuthClient.sendChangePasswordEmail).toHaveBeenCalledWith('test@example.com');
