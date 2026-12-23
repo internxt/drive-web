@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { v7 as uuidV7 } from 'uuid';
 import { describe, expect, test, vi } from 'vitest';
 import { AdvancedSharedItem } from 'app/share/types';
 import usePublicSharedDownload from './usePublicSharedDownload';
@@ -58,11 +59,13 @@ const mockedBinaryStreamToBlob = vi.mocked(binaryStreamToBlob);
 const CREDENTIALS = { user: 'network-user', pass: 'network-pass' };
 const PUBLIC_SHARE_KEY = { mnemonic: 'mnemonic' };
 const CODE = 'plain-code';
+const SHARING_ID = uuidV7();
+const FILE_UUID = uuidV7();
 
 const createFileItem = (overrides: Partial<AdvancedSharedItem> = {}): AdvancedSharedItem =>
   ({
     id: 1,
-    uuid: 'file-uuid',
+    uuid: FILE_UUID,
     plainName: 'file',
     name: 'encrypted-name',
     type: 'png',
@@ -91,7 +94,7 @@ const renderDownloadHook = ({
     usePublicSharedDownload({
       credentials: withCredentials ? CREDENTIALS : undefined,
       publicShareKey: PUBLIC_SHARE_KEY,
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: CODE,
       accessToken,
       resourcesToken: 'resources-token',
@@ -107,7 +110,7 @@ describe('usePublicSharedDownload', () => {
       mockedBinaryStreamToBlob.mockResolvedValue(fileBlob);
       const item = createFileItem();
 
-      const { result } = renderDownloadHook();
+      const { result } = renderDownloadHook({ accessToken: 'access-token' });
       act(() => {
         result.current.openPreview(item);
       });
@@ -116,7 +119,11 @@ describe('usePublicSharedDownload', () => {
       await waitFor(() => {
         expect(result.current.previewBlob).toBe(fileBlob);
       });
-      expect(mockedDownloadFile).toHaveBeenCalledWith('file-uuid', 100, { notifyProgress: expect.any(Function) });
+      expect(PublicFilesDownloader).toHaveBeenCalledWith(
+        { sharingId: SHARING_ID, code: CODE, accessToken: 'access-token' },
+        { type: 'file', fileUuids: [FILE_UUID], token: 'resources-token' },
+      );
+      expect(mockedDownloadFile).toHaveBeenCalledWith(FILE_UUID, 100, { notifyProgress: expect.any(Function) });
     });
 
     test('When an empty file is opened, then it is not previewable and the network is not requested', () => {
@@ -162,7 +169,7 @@ describe('usePublicSharedDownload', () => {
       const secondBlob = new Blob(['second']);
       mockedDownloadFile.mockReturnValueOnce(firstDeferred.promise).mockReturnValueOnce(secondDeferred.promise);
       mockedBinaryStreamToBlob.mockImplementation(async (stream) => (stream === firstStream ? firstBlob : secondBlob));
-      const secondItem = createFileItem({ uuid: 'second-file-uuid', fileId: 'second-network-file-id' });
+      const secondItem = createFileItem({ uuid: uuidV7(), fileId: 'second-network-file-id' });
 
       const { result } = renderDownloadHook();
       act(() => {
@@ -264,7 +271,7 @@ describe('usePublicSharedDownload', () => {
         items,
         credentials: CREDENTIALS,
         key: PUBLIC_SHARE_KEY,
-        sharingId: 'sharing-id',
+        sharingId: SHARING_ID,
         code: CODE,
         accessToken: 'access-token',
         resourcesToken: 'resources-token',
@@ -284,7 +291,7 @@ describe('usePublicSharedDownload', () => {
         items,
         credentials: CREDENTIALS,
         key: PUBLIC_SHARE_KEY,
-        sharingId: 'sharing-id',
+        sharingId: SHARING_ID,
         code: CODE,
         accessToken: undefined,
         resourcesToken: 'resources-token',

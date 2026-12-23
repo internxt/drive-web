@@ -408,39 +408,15 @@ describe('Thumbnail Service', () => {
   });
 
   describe('Download Public Thumbnail', () => {
-    test('When downloading a public thumbnail, then its content is returned', async () => {
+    test('When downloading a public thumbnail, then its content is returned and the download can be aborted', async () => {
       const thumbnailContent = new Uint8Array([1, 2, 3]);
+      const abortController = new AbortController();
+      const downloadThumbnail = vi.fn().mockResolvedValueOnce(new Response(thumbnailContent).body);
 
-      const downloadThumbnail = vi.fn().mockResolvedValueOnce(
-        new ReadableStream<Uint8Array>({
-          start(controller) {
-            controller.enqueue(thumbnailContent);
-            controller.close();
-          },
-        }),
-      );
-
-      const thumbnailBlob = await downloadPublicThumbnail(downloadThumbnail);
+      const thumbnailBlob = await downloadPublicThumbnail(downloadThumbnail, abortController);
 
       expect(new Uint8Array(await thumbnailBlob.arrayBuffer())).toEqual(thumbnailContent);
-    });
-
-    test('When downloading a public thumbnail with an abort controller, then it is forwarded to the download options', async () => {
-      const abortController = new AbortController();
-
-      const downloadThumbnail = vi.fn().mockResolvedValueOnce(
-        new ReadableStream<Uint8Array>({
-          start(controller) {
-            controller.close();
-          },
-        }),
-      );
-
-      await downloadPublicThumbnail(downloadThumbnail, abortController);
-
-      const options = downloadThumbnail.mock.lastCall?.[0];
-      expect(options.abortController).toBe(abortController);
-      expect(options.notifyProgress(100, 50)).toBeUndefined();
+      expect(downloadThumbnail).toHaveBeenCalledWith(expect.objectContaining({ abortController }));
     });
   });
 

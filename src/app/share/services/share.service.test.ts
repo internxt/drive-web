@@ -32,6 +32,9 @@ import referralService from 'services/referral.service';
 import { ToastType } from 'app/notifications/services/notifications.service';
 import encryptedStorageService from 'services/encrypted-storage.service';
 import { encryptMnemonic } from './share.crypto';
+import { v7 as uuidV7 } from 'uuid';
+
+const SHARING_ID = uuidV7();
 
 vi.mock('utils/copyToClipboard.utils', () => ({
   copyTextToClipboard: vi.fn(),
@@ -607,7 +610,7 @@ describe('Download public shared items', () => {
 
   const createPublicFile = (plainName: string, fileId: string): AdvancedSharedItem =>
     ({
-      uuid: `${plainName}-uuid`,
+      uuid: uuidV7(),
       plainName,
       name: 'encrypted-name',
       type: 'png',
@@ -619,7 +622,7 @@ describe('Download public shared items', () => {
   const createPublicFolder = (plainName: string): AdvancedSharedItem =>
     ({
       id: 10,
-      uuid: `${plainName}-uuid`,
+      uuid: uuidV7(),
       plainName,
       name: 'encrypted-name',
       isFolder: true,
@@ -642,12 +645,12 @@ describe('Download public shared items', () => {
       items: [file],
       credentials: CREDENTIALS,
       key: KEY,
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: CODE,
       updateNumItems,
     });
 
-    expect(downloadPublicFile).toHaveBeenCalledWith('photo-uuid', 3);
+    expect(downloadPublicFile).toHaveBeenCalledWith(file.uuid, 3);
     expect(downloadToFs).toHaveBeenCalledWith({
       filename: 'photo.png',
       source: expect.any(Promise),
@@ -667,7 +670,7 @@ describe('Download public shared items', () => {
       items: [file],
       credentials: CREDENTIALS,
       key: KEY,
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: CODE,
       updateNumItems,
     });
@@ -687,7 +690,7 @@ describe('Download public shared items', () => {
       items: [folder],
       credentials: CREDENTIALS,
       key: KEY,
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: CODE,
       resourcesToken: 'level-token',
     });
@@ -711,7 +714,7 @@ describe('Download public shared items', () => {
       items: [folder, file],
       credentials: CREDENTIALS,
       key: KEY,
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: CODE,
     });
 
@@ -735,7 +738,7 @@ describe('Download public shared items', () => {
       items: files,
       credentials: CREDENTIALS,
       key: KEY,
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: CODE,
       resourcesToken: 'level-token',
     });
@@ -746,27 +749,6 @@ describe('Download public shared items', () => {
       { type: 'file', fileUuids: fileUuids.slice(50), token: 'level-token' },
     ]);
     expect(downloadPublicFile).toHaveBeenCalledTimes(51);
-  });
-
-  test('When a folder is downloaded, then the folders/files iterator factories build public iterators without throwing', async () => {
-    const folder = createPublicFolder('Documents');
-
-    await downloadPublicSharedItems({
-      items: [folder],
-      credentials: CREDENTIALS,
-      key: KEY,
-      sharingId: 'sharing-id',
-      code: CODE,
-      resourcesToken: 'level-token',
-    });
-
-    const { foldersIterator, filesIterator } = vi.mocked(downloadFolderAsZip).mock.calls[0][0] as {
-      foldersIterator: (directoryUuid: string, token?: string) => unknown;
-      filesIterator: (directoryUuid: string, token?: string) => unknown;
-    };
-
-    expect(() => foldersIterator('sub-folder-uuid')).not.toThrow();
-    expect(() => filesIterator('sub-folder-uuid')).not.toThrow();
   });
 
   describe('Listing the folder contents while zipping', () => {
@@ -781,7 +763,7 @@ describe('Download public shared items', () => {
         items: [createPublicFolder('Documents')],
         credentials: CREDENTIALS,
         key: KEY,
-        sharingId: 'sharing-id',
+        sharingId: SHARING_ID,
         code: CODE,
         accessToken,
         resourcesToken: 'level-token',
@@ -789,7 +771,10 @@ describe('Download public shared items', () => {
 
       const { foldersIterator, filesIterator } = vi.mocked(downloadFolderAsZip).mock.calls.at(-1)![0] as {
         foldersIterator: (directoryUuid: string, token?: string) => { next: () => Promise<unknown> };
-        filesIterator: (directoryUuid: string, token?: string) => { next: () => Promise<unknown> };
+        filesIterator: (
+          directoryUuid: string,
+          token?: string,
+        ) => { next: () => Promise<{ value: (SharedFiles & { downloadFile?: () => Promise<unknown> })[] }> };
       };
       return { foldersIterator, filesIterator, getPublicSharedFolderContentFn };
     };
@@ -848,6 +833,29 @@ describe('Download public shared items', () => {
         undefined,
         undefined,
       );
+    });
+
+    test('When a page of files is listed, then their links are requested together with the token of that page', async () => {
+      const firstUuid = uuidV7();
+      const secondUuid = uuidV7();
+      const { filesIterator, getPublicSharedFolderContentFn } = await getIterators('access-token');
+      getPublicSharedFolderContentFn.mockResolvedValue({
+        items: [
+          { uuid: firstUuid, size: '3' },
+          { uuid: secondUuid, size: '5' },
+        ],
+        token: 'page-token',
+      });
+
+      const { value: files } = await filesIterator(uuidV7()).next();
+      await files[1].downloadFile?.();
+
+      expect(PublicFilesDownloader).toHaveBeenCalledTimes(1);
+      expect(PublicFilesDownloader).toHaveBeenCalledWith(
+        { sharingId: SHARING_ID, code: CODE, accessToken: 'access-token' },
+        { type: 'file', fileUuids: [firstUuid, secondUuid], token: 'page-token' },
+      );
+      expect(downloadPublicFile).toHaveBeenCalledWith(secondUuid, 5);
     });
   });
 });
@@ -955,7 +963,7 @@ describe('Download public shared folder', () => {
     await downloadPublicSharedFolder({
       encryptionKey,
       item: { uuid: 'folder-uuid', plainName: 'Documents' },
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: 'plain-code',
       incrementItemCount: vi.fn(),
       sharingVersion: 'inxt-v2',
@@ -982,7 +990,7 @@ describe('Download public shared folder', () => {
     await downloadPublicSharedFolder({
       encryptionKey,
       item: { uuid: 'folder-uuid', plainName: 'Documents' },
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: 'plain-code',
       accessToken: 'access-token',
       incrementItemCount: vi.fn(),
@@ -1013,7 +1021,7 @@ describe('Download public shared folder', () => {
       downloadPublicSharedFolder({
         encryptionKey,
         item: { uuid: 'folder-uuid', plainName: 'Documents' },
-        sharingId: 'sharing-id',
+        sharingId: SHARING_ID,
         code: 'plain-code',
         incrementItemCount: vi.fn(),
         sharingVersion: 'inxt-v2',

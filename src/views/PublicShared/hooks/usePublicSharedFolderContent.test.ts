@@ -1,5 +1,6 @@
 import { ListSharedItemsResponse } from '@internxt/sdk/dist/drive/share/types';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { v7 as uuidV7 } from 'uuid';
 import { describe, expect, test, vi } from 'vitest';
 import usePublicSharedFolderContent from './usePublicSharedFolderContent';
 
@@ -22,6 +23,7 @@ const mockedGetPublicSharedFolderContent = vi.mocked(shareService.getPublicShare
 
 const ROOT_UUID = 'root-folder-uuid';
 const CODE = 'plain-code';
+const SHARING_ID = uuidV7();
 const CREDENTIALS = { networkUser: 'network-user', networkPass: 'network-pass' };
 
 const createFolder = (uuid: string, plainName: string) => ({ id: 1, uuid, plainName, name: 'encrypted-name' });
@@ -47,7 +49,7 @@ const renderContentHook = (accessToken?: string) =>
     usePublicSharedFolderContent({
       rootFolderUuid: ROOT_UUID,
       rootFolderName: 'Root folder',
-      sharingId: 'sharing-id',
+      sharingId: SHARING_ID,
       code: CODE,
       accessToken,
     }),
