@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { RootState } from 'app/store';
 import { planThunks } from 'app/store/slices/plan';
+import { fileVersionsActions } from 'app/store/slices/fileVersions';
 import { storageActions } from 'app/store/slices/storage';
 import { fetchSortedFolderContentThunk } from 'app/store/slices/storage/storage.thunks/fetchSortedFolderContentThunk';
 import { uiActions } from 'app/store/slices/ui';
@@ -125,7 +126,7 @@ describe('Uploading items into the Drive the user is in', () => {
     ]);
   });
 
-  test('When an item is uploaded or replaced, then the folder listing is updated', async () => {
+  test('When an item is uploaded or replaced, then the folder listing is updated, its version history is invalidated and it is deselected', async () => {
     const context = await startUpload(personalDriveState);
     const item = { uuid: 'item-uuid' } as DriveItemData;
 
@@ -134,6 +135,8 @@ describe('Uploading items into the Drive the user is in', () => {
 
     expect(dispatchedActions()).toStrictEqual([
       storageActions.pushItems({ updateRecents: true, folderIds: ['parent-uuid'], items: [item] }),
+      fileVersionsActions.invalidateCache('item-uuid'),
+      storageActions.deselectItems([item]),
       storageActions.popItems({ folderIds: ['parent-uuid'], items: [item] }),
     ]);
   });

@@ -79,10 +79,12 @@ export class SdkFactory {
     return Auth.client(apiUrl, appDetails, apiSecurity, SdkFactory.getAuthHttpOptions());
   }
 
-  public createNewStorageClient(): Storage {
+  public createNewStorageClient(options?: { workspaceToken: string | undefined }): Storage {
     const apiUrl = this.getApiUrl();
     const appDetails = SdkFactory.getAppDetails();
-    const apiSecurity = this.getNewApiSecurity();
+    const apiSecurity = options
+      ? { ...this.getNewApiSecurity(), workspaceToken: options.workspaceToken }
+      : this.getNewApiSecurity();
     return Storage.client(apiUrl, appDetails, apiSecurity);
   }
 

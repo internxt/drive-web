@@ -1,5 +1,5 @@
 import { OwnerUserAuthenticationData } from 'app/network/types';
-import { UploadedItem, UploadItem, UploadManagerEvents } from 'app/upload/types';
+import { FileReplacement, UploadedItem, UploadItem, UploadManagerEvents } from 'app/upload/types';
 import { UploadManager, uploadManager, UploadRunOptions } from './UploadManager';
 import { createFileItem, createFolderItem, getParentFolderUuid, getTopLevelItem, isFolderItem } from './uploadItemTree';
 import { PersistUploadRepository } from 'app/repositories/DatabaseUploadRepository';
@@ -12,6 +12,7 @@ interface UploadProps {
   destinationFolderUuid: string;
   roots: IRoot[];
   files: File[];
+  replacements?: FileReplacement[];
   ownerUserAuthenticationData?: OwnerUserAuthenticationData;
   uploadRepository: PersistUploadRepository;
   onItemUploaded?: (uploadedItem: UploadedItem, parentFolderUuid: string, isFolder: boolean) => void;
@@ -20,9 +21,12 @@ interface UploadProps {
   uploadManager?: UploadManager;
 }
 
-const createItemsToUpload = ({ roots, files, destinationFolderUuid }: UploadProps): UploadItem[] => [
+const createItemsToUpload = ({ roots, files, replacements = [], destinationFolderUuid }: UploadProps): UploadItem[] => [
   ...roots.map((root) => createFolderItem(root, destinationFolderUuid)),
   ...files.map((file) => createFileItem(file, destinationFolderUuid)),
+  ...replacements.map(({ file, existing }) =>
+    createFileItem(file, destinationFolderUuid, undefined, { uuid: existing.uuid, bucket: existing.bucket }),
+  ),
 ];
 
 export class Upload {

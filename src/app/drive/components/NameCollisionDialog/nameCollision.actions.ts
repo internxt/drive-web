@@ -1,10 +1,7 @@
 import { items as itemUtils } from '@internxt/lib';
-import { WorkspaceData } from '@internxt/sdk/dist/workspaces';
 import { renameFile } from 'app/crypto/services/utils';
-import { Network, getEnvironmentConfig } from 'app/drive/services/network.service';
 import { DriveItemData } from 'app/drive/types';
 import { AppDispatch } from 'app/store';
-import { fileVersionsActions } from 'app/store/slices/fileVersions';
 import { storageActions } from 'app/store/slices/storage';
 import { checkDuplicatedFiles } from 'app/store/slices/storage/fileUtils/checkDuplicatedFiles';
 import { getUniqueFilename } from 'app/store/slices/storage/fileUtils/getUniqueFilename';
@@ -19,8 +16,6 @@ import {
 } from 'app/store/slices/storage/storage.thunks/renameItemsThunk';
 import { IRoot } from 'app/store/slices/storage/types';
 import { UploadItemsHandler } from 'app/upload/uploadItems';
-import { isVersioningExtensionAllowed } from 'views/Drive/components/VersionHistory/utils';
-import replaceFileService from 'views/Drive/services/replaceFile.service';
 import { moveItemsToTrash } from 'views/Trash/services';
 import {
   CollisionItem,
@@ -38,9 +33,6 @@ export type CollisionOperation = 'keep' | 'replace' | 'skip';
 
 export interface NameCollisionContext {
   dispatch: AppDispatch;
-  selectedWorkspace: WorkspaceData | null;
-  isVersioningEnabled: boolean;
-  versioningMaxFileSize: number;
   startUpload: UploadItemsHandler;
 }
 
@@ -242,67 +234,14 @@ const resolveMoveCollision = async (
   context.dispatch(storageActions.popItemsToDelete(movedItems));
 };
 
-const uploadFileAndGetFileId = async (
-  file: File,
-  itemToReplace: DriveItemData,
-  { selectedWorkspace }: NameCollisionContext,
-): Promise<string> => {
-  const { bridgeUser, bridgePass, encryptionKey, bucketId } = await getEnvironmentConfig(!!selectedWorkspace);
-  const network = new Network(bridgeUser, bridgePass, encryptionKey);
-  const taskId = `replace-${itemToReplace.uuid}-${Date.now()}`;
-  const [uploadPromise] = network.uploadFile(
-    bucketId,
-    { filecontent: file, filesize: file.size, progressCallback: () => {} },
-    { taskId },
-  );
-  return uploadPromise;
-};
-
-const replaceFileVersion = async (file: File, itemToReplace: DriveItemData, context: NameCollisionContext) => {
-  const newFileId = await uploadFileAndGetFileId(file, itemToReplace, context);
-  await replaceFileService.replaceFile(itemToReplace.uuid, { fileId: newFileId, size: file.size });
-  context.dispatch(fileVersionsActions.invalidateCache(itemToReplace.uuid));
-};
-
 const splitFoldersAndFiles = (items: (IRoot | File)[]) => ({
   folders: items.filter((item): item is IRoot => !isLocalFile(item)),
   files: items.filter(isLocalFile),
 });
 
-const isVersionedFilePair = (
-  pair: CollisionPair<IRoot | File>,
-  { isVersioningEnabled, versioningMaxFileSize }: NameCollisionContext,
-) =>
-  isLocalFile(pair.item) &&
-  isVersioningEnabled &&
-  isVersioningExtensionAllowed(pair.existing) &&
-  pair.item.size <= versioningMaxFileSize;
-
 /**
- * Versioned files are replaced one at a time because that upload bypasses the upload queue.
- */
-const replaceFileVersions = async (pairs: CollisionPair<IRoot | File>[], context: NameCollisionContext) => {
-  for (const pair of pairs) {
-    await replaceFileVersion(pair.item as File, pair.existing, context);
-  }
-};
-
-const trashAndUploadItems = async (
-  pairs: CollisionPair<IRoot | File>[],
-  destinationUuid: string,
-  context: NameCollisionContext,
-) => {
-  if (pairs.length === 0) return;
-
-  await moveItemsToTrash(pairs.map((pair) => pair.existing));
-  const { folders, files } = splitFoldersAndFiles(pairs.map((pair) => pair.item));
-  await context.startUpload({ destinationFolderUuid: destinationUuid, roots: folders, files });
-};
-
-/**
- * Replaces the colliding drive items with the uploaded ones. Files whose extension supports
- * versioning and whose size is within the versioning limit become a new version of the existing
- * file; everything else is trashed and re-uploaded.
+ * Uploaded files replace the content of the existing ones, which keep their uuid. Existing folders are trashed and
+ * uploaded again as new ones.
  */
 const replaceAndUploadItems = async (
   pairs: CollisionPair<IRoot | File>[],
@@ -311,15 +250,16 @@ const replaceAndUploadItems = async (
 ): Promise<void> => {
   if (pairs.length === 0) return;
 
-  await trashAndUploadItems(
-    pairs.filter((pair) => !isVersionedFilePair(pair, context)),
-    destinationUuid,
-    context,
-  );
-  await replaceFileVersions(
-    pairs.filter((pair) => isVersionedFilePair(pair, context)),
-    context,
-  );
+  const folderPairs = pairs.filter((pair) => !isLocalFile(pair.item));
+  const filePairs = pairs.filter((pair) => isLocalFile(pair.item));
+
+  if (folderPairs.length > 0) await moveItemsToTrash(folderPairs.map((pair) => pair.existing));
+  await context.startUpload({
+    destinationFolderUuid: destinationUuid,
+    roots: folderPairs.map((pair) => pair.item as IRoot),
+    files: [],
+    replacements: filePairs.map((pair) => ({ file: pair.item as File, existing: pair.existing })),
+  });
 
   await context.dispatch(fetchSortedFolderContentThunk(destinationUuid));
 };
@@ -433,7 +373,11 @@ const resolveUploadCollision = async (
 
   const pairs = getCollisionPairs(items, existingItems);
   if (operation === 'replace') {
-    await replaceAndUploadItems(pairs, destinationUuid, context);
+    const { replacingPairs, leftoverItems } = splitReplacingPairs(pairs);
+    const itemsToKeep = [...leftoverItems, ...getUnpairedItems(items, existingItems)];
+
+    await replaceAndUploadItems(replacingPairs, destinationUuid, context);
+    await keepAndUploadItems(itemsToKeep, destinationUuid, context);
   } else {
     await skipAndUploadItems(pairs, destinationUuid, context);
   }

@@ -9,7 +9,8 @@ import notificationsService, { ToastType } from 'app/notifications/services/noti
 import { getEnvironmentConfig } from '../network.service';
 import { generateThumbnailFromFile } from '../thumbnail.service';
 import { OwnerUserAuthenticationData } from 'app/network/types';
-import { FileToUpload } from './types';
+import { FileToUpload, ReplacedFile } from './types';
+import replaceFileService from 'views/Drive/services/replaceFile.service';
 import { DriveFileData } from '@internxt/sdk/dist/drive/storage/types';
 import { BucketNotFoundError, FileIdRequiredError } from './upload.errors';
 import { isFileEmpty } from 'utils/isFileEmpty';
@@ -81,6 +82,33 @@ export const createFileEntry = async ({
   }
 };
 
+interface ReplaceFileEntryProps {
+  file: FileToUpload;
+  replacedFile: ReplacedFile;
+  fileId?: string;
+  workspacesToken?: string;
+}
+
+const replaceFileEntry = async ({
+  file,
+  replacedFile,
+  fileId,
+  workspacesToken,
+}: ReplaceFileEntryProps): Promise<DriveFileData> => {
+  const modificationTime = new Date().toISOString();
+  const response = await replaceFileService.replaceFile(
+    replacedFile.uuid,
+    {
+      ...(fileId && { fileId }),
+      size: file.size,
+      modificationTime,
+    },
+    workspacesToken,
+  );
+
+  return { ...response, size: file.size, modificationTime, updatedAt: modificationTime, thumbnails: [] };
+};
+
 export async function uploadFile(
   file: FileToUpload,
   updateProgressCallback: (progress: number) => void,
@@ -99,7 +127,13 @@ export async function uploadFile(
 
   const isWorkspacesUpload = workspaceId && workspacesToken;
 
-  if (isFileEmpty(file.content) && !isWorkspacesUpload) {
+  const { replacedFile } = file;
+
+  if (isFileEmpty(file.content) && (replacedFile || !isWorkspacesUpload)) {
+    if (replacedFile) {
+      return replaceFileEntry({ file, replacedFile, workspacesToken });
+    }
+
     return createFileEntry({
       bucketId: bucketId,
       file,
@@ -118,7 +152,7 @@ export async function uploadFile(
   }
 
   const [promise, abort] = new Network(bridgeUser, bridgePass, encryptionKey).uploadFile(
-    bucketId,
+    replacedFile?.bucket || bucketId,
     {
       filecontent: file.content,
       filesize: file.size,
@@ -135,15 +169,17 @@ export async function uploadFile(
   const fileId = await promise;
   if (fileId === undefined) throw new FileIdRequiredError();
 
-  let response = await createFileEntry({
-    bucketId: bucketId,
-    fileId: fileId,
-    file,
-    isWorkspaceUpload: !!isWorkspacesUpload,
-    resourcesToken: resourcesToken,
-    workspaceId: workspaceId,
-    ownerToken: workspacesToken,
-  });
+  let response = replacedFile
+    ? await replaceFileEntry({ file, replacedFile, fileId, workspacesToken })
+    : await createFileEntry({
+        bucketId: bucketId,
+        fileId: fileId,
+        file,
+        isWorkspaceUpload: !!isWorkspacesUpload,
+        resourcesToken: resourcesToken,
+        workspaceId: workspaceId,
+        ownerToken: workspacesToken,
+      });
 
   if (!response.thumbnails) {
     response = {

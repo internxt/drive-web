@@ -3,7 +3,7 @@ import { SdkFactory } from './index';
 import { LocalStorageService } from 'services/local-storage.service';
 import { userThunks } from '../../../store/slices/user';
 import { LocalStorageItem } from '../../types';
-import { Payments, Photos, Share, Users } from '@internxt/sdk/dist/drive';
+import { Payments, Photos, Share, Storage, Users } from '@internxt/sdk/dist/drive';
 import { Checkout } from '@internxt/sdk/dist/payments';
 import packageJson from '../../../../../package.json';
 import { Auth } from '@internxt/sdk/dist/auth';
@@ -476,6 +476,31 @@ describe('SdkFactory', () => {
         });
 
         getVariable.mockImplementation(defaultImpl!);
+      });
+    });
+
+    describe('Creating the storage client with a given workspace token', () => {
+      const selectAnotherWorkspace = () => {
+        vi.spyOn(mockEncryptedStorage, 'getToken').mockReturnValue('test-token');
+        vi.spyOn(mockLocalStorage, 'get').mockImplementation((key) =>
+          key === LocalStorageItem.B2BworkspaceId ? 'workspace-b' : null,
+        );
+        vi.spyOn(mockEncryptedStorage, 'getWorkspaceCredentials').mockReturnValue({
+          tokenHeader: 'workspace-b-token',
+        } as WorkspaceCredentialsDetails);
+      };
+
+      test.each<[string, string | undefined]>([
+        ['of another workspace', 'other'],
+        ['of no workspace', undefined],
+      ])('When a workspace is selected and the token %s is given, then the given one is used', (_, workspaceToken) => {
+        selectAnotherWorkspace();
+
+        SdkFactory.getNewApiInstance().createNewStorageClient({ workspaceToken });
+
+        const apiSecurity = vi.mocked(Storage.client).mock.lastCall?.[2];
+        expect(apiSecurity?.token).toBe('test-token');
+        expect(apiSecurity?.workspaceToken).toBe(workspaceToken);
       });
     });
 

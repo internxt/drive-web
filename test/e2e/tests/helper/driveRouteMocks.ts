@@ -89,6 +89,7 @@ type FinishUploadRequest = {
 
 type ExistenceCheckRequest = { files: { plainName: string; type: string }[] };
 type FolderExistenceCheckRequest = { plainNames: string[] };
+type ReplaceFileRequest = { fileId: string; size: number };
 export type TrashRequest = { items: { uuid: string; type: string }[] };
 export type MoveRequest = { uuid: string; destinationFolder: string; name?: string };
 export type CreateFolderRequest = { plainName: string; parentFolderUuid: string };
@@ -325,6 +326,15 @@ class InMemoryDrive {
     return file;
   }
 
+  replaceFile(uuid: string, { fileId, size }: ReplaceFileRequest) {
+    const file = this.findFile(uuid);
+    if (!file) return undefined;
+
+    file.fileId = fileId;
+    file.size = size;
+    return file;
+  }
+
   addThumbnail(entry: ThumbnailEntryRequest) {
     const file = this.findFile(entry.fileUuid);
     if (!file) return undefined;
@@ -500,10 +510,11 @@ const mockMoveFileRoute = (page: Page, drive: InMemoryDrive, requests: RecordedR
     return route.fulfill({ json: {} });
   });
 
-const mockReplaceFileRoute = (page: Page, requests: RecordedRequests) =>
+const mockReplaceFileRoute = (page: Page, drive: InMemoryDrive, requests: RecordedRequests) =>
   mockRouteForMethod(page, `${BASE_API_URL}/files/*`, HTTP_METHOD.put, (route, request) => {
-    requests.replacedFileUuids.push(request.url().split('/').pop() ?? '');
-    return route.fulfill({ json: {} });
+    const uuid = request.url().split('/').pop() ?? '';
+    requests.replacedFileUuids.push(uuid);
+    return fulfillJsonIfFound(route, drive.replaceFile(uuid, request.postDataJSON() as ReplaceFileRequest));
   });
 
 const mockTrashRoute = (page: Page, drive: InMemoryDrive, requests: RecordedRequests) =>
@@ -578,7 +589,7 @@ export const mockDriveRoutes = async (page: Page, options: MockedDriveOptions = 
   await mockFileEntryRoutes(page, drive, requests);
   await mockCreateFolderRoute(page, drive, requests);
   await mockMoveFileRoute(page, drive, requests, options.failingMoveUuids ?? []);
-  await mockReplaceFileRoute(page, requests);
+  await mockReplaceFileRoute(page, drive, requests);
   await mockTrashRoute(page, drive, requests);
   await mockTrashListingRoute(page, drive);
   await mockBridgeStorageRoutes(page, requests);

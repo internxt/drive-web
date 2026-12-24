@@ -15,7 +15,7 @@ const isDriveFile = (item: IRoot | DriveItemData): item is DriveFileItem => !ite
 
 const matchesName = (existing: DriveItemData, name: string) => (existing.plainName ?? existing.name) === name;
 
-const matchesType = (existing: DriveItemData, type?: string | null) => (existing.type ?? null) === (type ?? null);
+const matchesType = (existing: DriveItemData, type?: string | null) => (existing.type || null) === (type || null);
 
 /**
  * Finds the drive item that collides with the given item. Folders only match folders by name,
