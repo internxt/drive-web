@@ -13,6 +13,7 @@ import { ShieldCheck, Password, Key, Eye } from '@phosphor-icons/react';
 import { getDatabaseProfileAvatar } from 'app/drive/services/database.service';
 import { Avatar, Button } from '@internxt/ui';
 import envService from 'services/env.service';
+import TaskLogger from 'app/tasks/components/TaskLogger/TaskLogger';
 
 interface ShareLayoutProps {
   children: JSX.Element;
@@ -202,6 +203,9 @@ export default function ShareLayout(props: Readonly<ShareLayoutProps>): JSX.Elem
               <ReportButton />
             </div>
           </div>
+        </div>
+        <div className="absolute bottom-0 right-0 z-50 w-80">
+          <TaskLogger />
         </div>
       </div>
     </>

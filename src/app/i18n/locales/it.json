@@ -1533,7 +1533,7 @@
     "change": "Cambia",
     "download": "Scarica",
     "downloading": "Downloading",
-    "downloadingItems": "Scaricamento in corso di {{Items}} elementi...",
+    "downloadingItems": "Scaricamento in corso di {{nItems}} elementi...",
     "downloaded": "Scaricato",
     "view": "Anteprima",
     "upgradeNow": "Aggiornare ora",

@@ -1513,7 +1513,7 @@
     "change": "Changer",
     "download": "Télécharger",
     "downloading": "Téléchargement",
-    "downloadingItems": "Téléchargement de {{Items}} éléments...",
+    "downloadingItems": "Téléchargement de {{nItems}} éléments...",
     "downloaded": "Téléchargé",
     "view": "Aperçu",
     "upgradeNow": "Acheter de l'espace",

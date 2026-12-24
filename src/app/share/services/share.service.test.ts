@@ -606,6 +606,7 @@ describe('Download public shared items', () => {
   test('When a single file is downloaded, then it is streamed to Downloads with its plain name and size', async () => {
     const file = { ...createPublicFile('photo', 'network-file-id'), size: '3' } as AdvancedSharedItem;
     const updateNumItems = vi.fn();
+    const onProgress = vi.fn();
     const fileStream = createStream(new Uint8Array([1, 2, 3]));
     downloadPublicFile.mockResolvedValueOnce(fileStream);
 
@@ -614,9 +615,14 @@ describe('Download public shared items', () => {
       sharingId: SHARING_ID,
       code: CODE,
       updateNumItems,
+      onProgress,
     });
 
-    expect(downloadPublicFile).toHaveBeenCalledWith(file.uuid, 3);
+    const [fileUuid, fileSize, options] = downloadPublicFile.mock.calls[0];
+    options.notifyProgress(4, 1);
+
+    expect([fileUuid, fileSize]).toStrictEqual([file.uuid, 3]);
+    expect(onProgress).toHaveBeenCalledWith(0.25);
     expect(downloadToFs).toHaveBeenCalledWith({
       filename: 'photo.png',
       source: expect.any(Promise),
@@ -689,6 +695,23 @@ describe('Download public shared items', () => {
     expect(zipInstance.close).toHaveBeenCalledTimes(1);
   });
 
+  test('when a failed download aborts the zip, then an error is thrown instead of ending as completed', async () => {
+    const abortController = new AbortController();
+    vi.mocked(downloadFolderAsZip).mockImplementationOnce(async () => {
+      abortController.abort();
+      return { totalItems: [], failedItems: [], allItemsFailed: false };
+    });
+
+    await expect(
+      downloadPublicSharedItems({
+        items: [createPublicFolder('Documents')],
+        sharingId: SHARING_ID,
+        code: CODE,
+        abortController,
+      }),
+    ).rejects.toThrow();
+  });
+
   test('When more than 50 files are downloaded, then their links are requested in groups of 50', async () => {
     const files = Array.from({ length: 51 }, (_, index) => createPublicFile(`photo-${index}`, `file-id-${index}`));
     const fileUuids = files.map(({ uuid }) => uuid);
@@ -710,7 +733,7 @@ describe('Download public shared items', () => {
   });
 
   describe('Listing the folder contents while zipping', () => {
-    const getIterators = async (accessToken?: string) => {
+    const getIterators = async (accessToken?: string, onZipProgress?: (downloadedBytes: number) => void) => {
       const { SdkFactory } = await import('../../core/factory/sdk');
       const getPublicSharedFolderContentFn = vi.fn().mockResolvedValue({ items: [], token: 'next-token' });
       vi.mocked(SdkFactory.getNewApiInstance).mockReturnValue({
@@ -723,6 +746,7 @@ describe('Download public shared items', () => {
         code: CODE,
         accessToken,
         resourcesToken: 'level-token',
+        onZipProgress,
       });
 
       const { foldersIterator, filesIterator } = vi.mocked(downloadFolderAsZip).mock.calls.at(-1)![0] as {
@@ -791,10 +815,11 @@ describe('Download public shared items', () => {
       );
     });
 
-    test('When a page of files is listed, then their links are requested together with the token of that page', async () => {
+    test('When a page of files is listed, then their links are requested together and their progress is added up', async () => {
       const firstUuid = uuidV7();
       const secondUuid = uuidV7();
-      const { filesIterator, getPublicSharedFolderContentFn } = await getIterators('access-token');
+      const onZipProgress = vi.fn();
+      const { filesIterator, getPublicSharedFolderContentFn } = await getIterators('access-token', onZipProgress);
       getPublicSharedFolderContentFn.mockResolvedValue({
         items: [
           { uuid: firstUuid, size: '3' },
@@ -804,14 +829,20 @@ describe('Download public shared items', () => {
       });
 
       const { value: files } = await filesIterator(uuidV7()).next();
+      await files[0].downloadFile?.();
       await files[1].downloadFile?.();
+      const [firstCall, secondCall] = downloadPublicFile.mock.calls;
+      firstCall[2].notifyProgress(3, 2);
+      secondCall[2].notifyProgress(5, 5);
+      firstCall[2].notifyProgress(3, 3);
 
       expect(PublicFilesDownloader).toHaveBeenCalledTimes(1);
       expect(PublicFilesDownloader).toHaveBeenCalledWith(
         { sharingId: SHARING_ID, code: CODE, accessToken: 'access-token' },
         { type: 'file', fileUuids: [firstUuid, secondUuid], token: 'page-token' },
       );
-      expect(downloadPublicFile).toHaveBeenCalledWith(secondUuid, 5);
+      expect(secondCall.slice(0, 2)).toStrictEqual([secondUuid, 5]);
+      expect(onZipProgress.mock.calls).toStrictEqual([[2], [7], [8]]);
     });
   });
 });

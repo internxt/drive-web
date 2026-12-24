@@ -6,6 +6,8 @@ import notificationsService, { ToastType } from 'app/notifications/services/noti
 import { PublicFilesDownloader } from 'app/share/services/publicDownload.service';
 import { downloadPublicSharedItems } from 'app/share/services/share.service';
 import { AdvancedSharedItem } from 'app/share/types';
+import tasksService from 'app/tasks/services/tasks.service';
+import { DownloadFilesData, DownloadFilesTask, TaskData, TaskStatus, TaskType } from 'app/tasks/types';
 import { isFileSizePreviewable } from 'services';
 import errorService from 'services/error.service';
 import { binaryStreamToBlob } from 'services/stream.service';
@@ -20,6 +22,21 @@ interface UsePublicSharedDownloadProps {
 const isTypeAllowed = (shareItem: AdvancedSharedItem) =>
   !!getIsTypeAllowedAndFileExtensionGroupValues(shareItem)?.isTypeAllowed;
 
+const getDownloadedFile = (items: AdvancedSharedItem[]): DownloadFilesData => {
+  if (items.length > 1) {
+    return { name: 'Internxt', type: 'zip' };
+  }
+
+  const [item] = items;
+  const name = item.plainName ?? item.name;
+
+  if (item.isFolder) {
+    return { name, type: 'zip' };
+  }
+
+  return { name, type: item.type };
+};
+
 const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken }: UsePublicSharedDownloadProps) => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [previewItem, setPreviewItem] = useState<AdvancedSharedItem | null>(null);
@@ -32,6 +49,23 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
       return;
     }
 
+    const abortController = new AbortController();
+    let isCancelledByUser = false;
+    const taskId = tasksService.create<DownloadFilesTask>({
+      action: TaskType.DownloadFile,
+      file: getDownloadedFile(itemsToDownload),
+      showNotification: true,
+      cancellable: true,
+      stop: async () => {
+        isCancelledByUser = true;
+        abortController.abort();
+      },
+      // Hides the retry button, which only works with the private downloads
+      retry: async () => undefined,
+    });
+    const updateTask = (merge: Partial<TaskData>) => tasksService.updateTask({ taskId, merge });
+
+    updateTask({ status: TaskStatus.InProcess });
     setIsDownloading(true);
 
     downloadPublicSharedItems({
@@ -40,12 +74,20 @@ const usePublicSharedDownload = ({ sharingId, code, accessToken, resourcesToken 
       code,
       accessToken,
       resourcesToken,
+      onProgress: (downloadedRatio) => updateTask({ progress: downloadedRatio }),
+      onZipProgress: (downloadedBytes) => updateTask({ downloadedProgress: downloadedBytes }),
+      abortController,
     })
+      .then(() => updateTask({ status: TaskStatus.Success }))
       .catch((err) => {
         const { message } = errorService.castError(err);
         const isCancelledFromBrowser = message === ErrorMessages.DownloadCancelledFromBrowser;
-        if (isCancelledFromBrowser) return;
+        if (isCancelledFromBrowser || isCancelledByUser) {
+          updateTask({ status: TaskStatus.Cancelled });
+          return;
+        }
 
+        updateTask({ status: TaskStatus.Error });
         errorService.reportError(err);
         notificationsService.show({ text: message, type: ToastType.Error });
       })
