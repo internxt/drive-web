@@ -248,7 +248,6 @@ describe('NetworkFacade', () => {
           Buffer.from,
           expect.any(Function),
           expect.any(Function),
-          undefined,
         );
 
       beforeEach(() => {
@@ -439,7 +438,6 @@ describe('NetworkFacade', () => {
         Buffer.from,
         expect.any(Function),
         expect.any(Function),
-        undefined,
       );
     });
 
@@ -524,44 +522,6 @@ describe('NetworkFacade', () => {
       await capturedOnFinished?.();
 
       expect(getFileHmacFromShardHashes).toHaveBeenCalledWith(overrideKey, [fakeRipemd160Hash]);
-    });
-
-    test('When a token is provided in options, it is forwarded to downloadFileWithBucketKey', async () => {
-      mockDownloadFileWithBucketKey();
-      vi.mocked(getFileHmacFromShardHashes).mockResolvedValue('any-hmac');
-
-      await networkFacade.downloadWithBucketKey(bucketId, fileId, bucketKey, { token: 'test-token' });
-
-      expect(downloadFileWithBucketKey).toHaveBeenCalledWith(
-        fileId,
-        bucketId,
-        bucketKey,
-        mockNetwork,
-        expect.anything(),
-        Buffer.from,
-        expect.any(Function),
-        expect.any(Function),
-        { token: 'test-token' },
-      );
-    });
-
-    test('When no token is provided, downloadFileWithBucketKey receives undefined as the options argument', async () => {
-      mockDownloadFileWithBucketKey();
-      vi.mocked(getFileHmacFromShardHashes).mockResolvedValue('any-hmac');
-
-      await networkFacade.downloadWithBucketKey(bucketId, fileId, bucketKey);
-
-      expect(downloadFileWithBucketKey).toHaveBeenCalledWith(
-        fileId,
-        bucketId,
-        bucketKey,
-        mockNetwork,
-        expect.anything(),
-        Buffer.from,
-        expect.any(Function),
-        expect.any(Function),
-        undefined,
-      );
     });
 
     test('When the download is aborted, then an error is thrown', async () => {
