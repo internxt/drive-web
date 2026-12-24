@@ -17,6 +17,7 @@ import {
   fetchRecentsThunk,
   fetchRecentsThunkExtraReducers,
 } from '../../../../../views/Recents/store/fetchRecentsThunk';
+import { fetchSortedFolderContentThunkExtraReducers } from './fetchSortedFolderContentThunk';
 import { goToFolderThunk, goToFolderThunkExtraReducers } from './goToFolderThunk';
 import { initializeThunk, initializeThunkExtraReducers } from './initializeThunk';
 import { moveItemsThunk, moveItemsThunkExtraReducers } from './moveItemsThunk';
@@ -44,6 +45,7 @@ export const storageExtraReducers = (builder: ActionReducerMapBuilder<StorageSta
   initializeThunkExtraReducers(builder);
   resetNamePathThunkExtraReducers(builder);
   fetchFolderContentThunkExtraReducers(builder);
+  fetchSortedFolderContentThunkExtraReducers(builder);
   deleteItemsThunkExtraReducers(builder);
   goToFolderThunkExtraReducers(builder);
   updateItemMetadataThunkExtraReducers(builder);
