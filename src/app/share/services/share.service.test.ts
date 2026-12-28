@@ -9,18 +9,16 @@ import { UserSettings } from '@internxt/sdk/dist/shared/types/userSettings';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
-import { downloadFile, multipartDownloadFile } from 'app/network/download';
-import { MIN_DOWNLOAD_MULTIPART_SIZE } from 'app/network/networkConstants';
 import { FlatFolderZip } from 'services/zip.service';
 import { AdvancedSharedItem } from '../types';
 import shareService, {
-  derivePublicSharingKey,
   downloadPublicSharedFile,
   downloadPublicSharedFolder,
   downloadPublicSharedItems,
   getPublicShareLink,
   PublicSharedFile,
 } from './share.service';
+import { PublicFilesDownloader } from './publicDownload.service';
 import { decryptMnemonic } from './share.crypto';
 import { stringUtils, aes } from '@internxt/lib';
 import notificationsService from 'app/notifications/services/notifications.service';
@@ -32,6 +30,9 @@ import referralService from 'services/referral.service';
 import { ToastType } from 'app/notifications/services/notifications.service';
 import encryptedStorageService from 'services/encrypted-storage.service';
 import { encryptMnemonic } from './share.crypto';
+import { v7 as uuidV7 } from 'uuid';
+
+const SHARING_ID = uuidV7();
 
 vi.mock('utils/copyToClipboard.utils', () => ({
   copyTextToClipboard: vi.fn(),
@@ -110,6 +111,13 @@ vi.mock('services/workspace.service', () => ({
     getAllWorkspaceTeamSharedFolderFolders: vi.fn(),
     getAllWorkspaceTeamSharedFolderFiles: vi.fn(),
   },
+}));
+const { downloadPublicFile } = vi.hoisted(() => ({ downloadPublicFile: vi.fn() }));
+vi.mock('./publicDownload.service', () => ({
+  MAX_FILES_PER_LINKS_REQUEST: 50,
+  PublicFilesDownloader: vi.fn(function () {
+    return { downloadFile: downloadPublicFile };
+  }),
 }));
 vi.mock('./DomainManager', () => ({ domainManager: { getDomainsList: vi.fn() } }));
 
@@ -557,37 +565,7 @@ describe('decryptPublicSharingCodeWithOwner', () => {
   });
 });
 
-describe('derivePublicSharingKey', () => {
-  const code = 'plain-code';
-
-  test('When sharingVersion is the new sharing version, then the decrypted hex is returned as bucketKey', () => {
-    const bucketKeyHex = Buffer.from('public-sharing-bucket-key-32-byt').toString('hex');
-    const encryptionKey = aes.encrypt(bucketKeyHex, code);
-
-    const result = derivePublicSharingKey({ encryptionKey, code, sharingVersion: 'inxt-v3' });
-
-    expect(result).toEqual({ bucketKey: Buffer.from(bucketKeyHex, 'hex') });
-  });
-
-  test('When sharingVersion is not the new sharing version, then the decrypted value is returned as mnemonic', () => {
-    const mnemonic = 'test mnemonic phrase';
-    const encryptionKey = aes.encrypt(mnemonic, code);
-
-    const result = derivePublicSharingKey({ encryptionKey, code, sharingVersion: 'inxt-v2' });
-
-    expect(result).toEqual({ mnemonic });
-  });
-
-  test('When the code does not match the encryption key, then an error is thrown', () => {
-    expect(() =>
-      derivePublicSharingKey({ encryptionKey: 'bad-encrypted-key', code, sharingVersion: 'inxt-v3' }),
-    ).toThrow();
-  });
-});
-
 describe('Download public shared items', () => {
-  const CREDENTIALS = { user: 'network-user', pass: 'network-pass' };
-  const KEY = { mnemonic: 'test mnemonic' };
   const CODE = 'plain-code';
 
   const createStream = (content: Uint8Array) =>
@@ -600,7 +578,7 @@ describe('Download public shared items', () => {
 
   const createPublicFile = (plainName: string, fileId: string): AdvancedSharedItem =>
     ({
-      uuid: `${plainName}-uuid`,
+      uuid: uuidV7(),
       plainName,
       name: 'encrypted-name',
       type: 'png',
@@ -612,7 +590,7 @@ describe('Download public shared items', () => {
   const createPublicFolder = (plainName: string): AdvancedSharedItem =>
     ({
       id: 10,
-      uuid: `${plainName}-uuid`,
+      uuid: uuidV7(),
       plainName,
       name: 'encrypted-name',
       isFolder: true,
@@ -625,26 +603,20 @@ describe('Download public shared items', () => {
     });
   });
 
-  test('When a single file is downloaded, then it is fetched with the share credentials and key and streamed to Downloads with its plain name and size', async () => {
+  test('When a single file is downloaded, then it is streamed to Downloads with its plain name and size', async () => {
     const file = { ...createPublicFile('photo', 'network-file-id'), size: '3' } as AdvancedSharedItem;
     const updateNumItems = vi.fn();
     const fileStream = createStream(new Uint8Array([1, 2, 3]));
-    vi.mocked(downloadFile).mockResolvedValueOnce(fileStream);
+    downloadPublicFile.mockResolvedValueOnce(fileStream);
 
     await downloadPublicSharedItems({
       items: [file],
-      credentials: CREDENTIALS,
-      key: KEY,
+      sharingId: SHARING_ID,
       code: CODE,
       updateNumItems,
     });
 
-    expect(downloadFile).toHaveBeenCalledWith({
-      bucketId: 'bucket-id',
-      fileId: 'network-file-id',
-      creds: CREDENTIALS,
-      key: KEY,
-    });
+    expect(downloadPublicFile).toHaveBeenCalledWith(file.uuid, 3);
     expect(downloadToFs).toHaveBeenCalledWith({
       filename: 'photo.png',
       source: expect.any(Promise),
@@ -662,13 +634,12 @@ describe('Download public shared items', () => {
 
     await downloadPublicSharedItems({
       items: [file],
-      credentials: CREDENTIALS,
-      key: KEY,
+      sharingId: SHARING_ID,
       code: CODE,
       updateNumItems,
     });
 
-    expect(downloadFile).not.toHaveBeenCalled();
+    expect(downloadPublicFile).not.toHaveBeenCalled();
     const [blob, name] = vi.mocked(downloadService.downloadFileFromBlob).mock.calls[0];
     expect((blob as Blob).size).toBe(0);
     expect(name).toBe('empty.png');
@@ -676,13 +647,12 @@ describe('Download public shared items', () => {
     expect(updateNumItems).toHaveBeenCalledTimes(1);
   });
 
-  test('When a single folder is downloaded, then it is zipped with the share credentials and key through the public iterators', async () => {
+  test('When a single folder is downloaded, then it is zipped through the public iterators without network credentials', async () => {
     const folder = createPublicFolder('Documents');
 
     await downloadPublicSharedItems({
       items: [folder],
-      credentials: CREDENTIALS,
-      key: KEY,
+      sharingId: SHARING_ID,
       code: CODE,
       resourcesToken: 'level-token',
     });
@@ -691,7 +661,7 @@ describe('Download public shared items', () => {
       expect.objectContaining({
         folder,
         isSharedFolder: true,
-        options: { credentials: CREDENTIALS, key: KEY, isPublicShare: true },
+        options: { isPublicShare: true },
       }),
     );
     expect(downloadToFs).not.toHaveBeenCalled();
@@ -700,12 +670,11 @@ describe('Download public shared items', () => {
   test('When several items are downloaded, then files and folders are packed into a single zip that is closed at the end', async () => {
     const file = createPublicFile('photo', 'network-file-id');
     const folder = createPublicFolder('Documents');
-    vi.mocked(downloadFile).mockResolvedValueOnce(createStream(new Uint8Array([1, 2, 3])));
+    downloadPublicFile.mockResolvedValueOnce(createStream(new Uint8Array([1, 2, 3])));
 
     await downloadPublicSharedItems({
       items: [folder, file],
-      credentials: CREDENTIALS,
-      key: KEY,
+      sharingId: SHARING_ID,
       code: CODE,
     });
 
@@ -720,80 +689,24 @@ describe('Download public shared items', () => {
     expect(zipInstance.close).toHaveBeenCalledTimes(1);
   });
 
-  describe('Choosing how each file is fetched', () => {
-    const BUCKET_KEY = { bucketKey: Buffer.from('bucket-key') };
-    const LARGE_FILE_ID = 'large-file-id';
-
-    const createLargeFile = (overrides: Partial<AdvancedSharedItem> = {}) =>
-      ({
-        ...createPublicFile('video', LARGE_FILE_ID),
-        size: String(MIN_DOWNLOAD_MULTIPART_SIZE),
-        ...overrides,
-      }) as AdvancedSharedItem;
-
-    const downloadItems = (items: AdvancedSharedItem[]) =>
-      downloadPublicSharedItems({ items, credentials: CREDENTIALS, key: BUCKET_KEY, code: CODE });
-
-    beforeEach(() => {
-      vi.mocked(downloadFile).mockResolvedValue(createStream(new Uint8Array([1])));
-      vi.mocked(multipartDownloadFile).mockResolvedValue(createStream(new Uint8Array([1])));
-    });
-
-    test('when a large file inside a public shared folder is downloaded alone, then it is fetched in chunks with its size and the share credentials and key', async () => {
-      await downloadItems([createLargeFile()]);
-
-      expect(multipartDownloadFile).toHaveBeenCalledWith({
-        bucketId: 'bucket-id',
-        fileId: LARGE_FILE_ID,
-        creds: CREDENTIALS,
-        key: BUCKET_KEY,
-        fileSize: MIN_DOWNLOAD_MULTIPART_SIZE,
-      });
-      expect(downloadFile).not.toHaveBeenCalled();
-    });
-
-    test('when a large file and a folder are downloaded together, then the large file is fetched in chunks and added to the combined zip', async () => {
-      const largeFileStream = createStream(new Uint8Array([7]));
-      vi.mocked(multipartDownloadFile).mockResolvedValueOnce(largeFileStream);
-
-      await downloadItems([createPublicFolder('Documents'), createLargeFile()]);
-
-      const zipInstance = vi.mocked(FlatFolderZip).mock.results[0].value;
-      expect(multipartDownloadFile).toHaveBeenCalledWith(
-        expect.objectContaining({ fileId: LARGE_FILE_ID, fileSize: MIN_DOWNLOAD_MULTIPART_SIZE }),
-      );
-      expect(zipInstance.addFile).toHaveBeenCalledWith('video.png', largeFileStream);
-    });
-
-    test('when a shared file has no storage location, then the download fails with a clear message and nothing is requested', async () => {
-      const fileWithoutBucket = createLargeFile({ bucket: undefined });
-
-      await expect(downloadItems([fileWithoutBucket])).rejects.toThrow(
-        "Missing network data to download shared file 'video.png'",
-      );
-      expect(downloadFile).not.toHaveBeenCalled();
-      expect(multipartDownloadFile).not.toHaveBeenCalled();
-    });
-  });
-
-  test('When a folder is downloaded, then the folders/files iterator factories build public iterators without throwing', async () => {
-    const folder = createPublicFolder('Documents');
+  test('When more than 50 files are downloaded, then their links are requested in groups of 50', async () => {
+    const files = Array.from({ length: 51 }, (_, index) => createPublicFile(`photo-${index}`, `file-id-${index}`));
+    const fileUuids = files.map(({ uuid }) => uuid);
+    downloadPublicFile.mockImplementation(async () => createStream(new Uint8Array([1])));
 
     await downloadPublicSharedItems({
-      items: [folder],
-      credentials: CREDENTIALS,
-      key: KEY,
+      items: files,
+      sharingId: SHARING_ID,
       code: CODE,
       resourcesToken: 'level-token',
     });
 
-    const { foldersIterator, filesIterator } = vi.mocked(downloadFolderAsZip).mock.calls[0][0] as {
-      foldersIterator: (directoryUuid: string, token?: string) => unknown;
-      filesIterator: (directoryUuid: string, token?: string) => unknown;
-    };
-
-    expect(() => foldersIterator('sub-folder-uuid')).not.toThrow();
-    expect(() => filesIterator('sub-folder-uuid')).not.toThrow();
+    const requestedGroups = vi.mocked(PublicFilesDownloader).mock.calls.map(([, payload]) => payload);
+    expect(requestedGroups).toEqual([
+      { type: 'file', fileUuids: fileUuids.slice(0, 50), token: 'level-token' },
+      { type: 'file', fileUuids: fileUuids.slice(50), token: 'level-token' },
+    ]);
+    expect(downloadPublicFile).toHaveBeenCalledTimes(51);
   });
 
   describe('Listing the folder contents while zipping', () => {
@@ -806,8 +719,7 @@ describe('Download public shared items', () => {
 
       await downloadPublicSharedItems({
         items: [createPublicFolder('Documents')],
-        credentials: CREDENTIALS,
-        key: KEY,
+        sharingId: SHARING_ID,
         code: CODE,
         accessToken,
         resourcesToken: 'level-token',
@@ -815,7 +727,10 @@ describe('Download public shared items', () => {
 
       const { foldersIterator, filesIterator } = vi.mocked(downloadFolderAsZip).mock.calls.at(-1)![0] as {
         foldersIterator: (directoryUuid: string, token?: string) => { next: () => Promise<unknown> };
-        filesIterator: (directoryUuid: string, token?: string) => { next: () => Promise<unknown> };
+        filesIterator: (
+          directoryUuid: string,
+          token?: string,
+        ) => { next: () => Promise<{ value: (SharedFiles & { downloadFile?: () => Promise<unknown> })[] }> };
       };
       return { foldersIterator, filesIterator, getPublicSharedFolderContentFn };
     };
@@ -875,50 +790,75 @@ describe('Download public shared items', () => {
         undefined,
       );
     });
+
+    test('When a page of files is listed, then their links are requested together with the token of that page', async () => {
+      const firstUuid = uuidV7();
+      const secondUuid = uuidV7();
+      const { filesIterator, getPublicSharedFolderContentFn } = await getIterators('access-token');
+      getPublicSharedFolderContentFn.mockResolvedValue({
+        items: [
+          { uuid: firstUuid, size: '3' },
+          { uuid: secondUuid, size: '5' },
+        ],
+        token: 'page-token',
+      });
+
+      const { value: files } = await filesIterator(uuidV7()).next();
+      await files[1].downloadFile?.();
+
+      expect(PublicFilesDownloader).toHaveBeenCalledTimes(1);
+      expect(PublicFilesDownloader).toHaveBeenCalledWith(
+        { sharingId: SHARING_ID, code: CODE, accessToken: 'access-token' },
+        { type: 'file', fileUuids: [firstUuid, secondUuid], token: 'page-token' },
+      );
+      expect(downloadPublicFile).toHaveBeenCalledWith(secondUuid, 5);
+    });
   });
 });
 
 describe('Download public shared file', () => {
+  const FILE_UUID = uuidV7();
   const FILE_SIZE = 1000;
+  const sharingAuth = { sharingId: SHARING_ID, code: 'code', accessToken: 'access-token' };
   const FILENAME = 'report.pdf';
   const NETWORK_STREAM = new ReadableStream<Uint8Array>();
 
   const createSharedFile = (overrides: Partial<PublicSharedFile> = {}): PublicSharedFile => ({
-    bucketId: 'bucket-id',
+    uuid: FILE_UUID,
     fileId: 'file-id',
     size: FILE_SIZE,
-    encryptionKey: 'abcd',
-    token: 'item-token',
     ...overrides,
   });
 
   const downloadSharedFile = (file = createSharedFile()) => {
     const abortController = new AbortController();
     const onProgress = vi.fn();
-    const download = downloadPublicSharedFile({ file, filename: FILENAME, abortController, onProgress });
+    const download = downloadPublicSharedFile({
+      sharingAuth,
+      file,
+      filename: FILENAME,
+      abortController,
+      onProgress,
+    });
     return { download, abortController, onProgress };
   };
 
   beforeEach(() => {
     vi.mocked(getDownloadSupport).mockResolvedValue(DownloadSupport.PartialStreamApi);
-    vi.mocked(downloadFile).mockResolvedValue(NETWORK_STREAM);
+    downloadPublicFile.mockResolvedValue(NETWORK_STREAM);
     vi.mocked(downloadToFs).mockResolvedValue(undefined);
   });
 
-  test('when the file is downloaded, then it is streamed with the share token and key and the progress is reported as a fraction', async () => {
+  test('when the file is downloaded, then it is streamed with its temporary link and the progress is reported as a fraction', async () => {
     const { download, abortController, onProgress } = downloadSharedFile();
     await download;
 
-    const { options, ...networkParams } = vi.mocked(downloadFile).mock.calls[0][0];
-    options?.notifyProgress(FILE_SIZE, FILE_SIZE / 2);
+    const [fileUuid, fileSize, options] = downloadPublicFile.mock.calls[0];
+    options.notifyProgress(FILE_SIZE, FILE_SIZE / 2);
 
-    expect(networkParams).toStrictEqual({
-      bucketId: 'bucket-id',
-      fileId: 'file-id',
-      encryptionKey: Buffer.from('abcd', 'hex'),
-      token: 'item-token',
-    });
-    expect(options?.abortController).toBe(abortController);
+    expect(PublicFilesDownloader).toHaveBeenCalledWith(sharingAuth, { type: 'file', fileUuids: [FILE_UUID] });
+    expect([fileUuid, fileSize]).toStrictEqual([FILE_UUID, FILE_SIZE]);
+    expect(options.abortController).toBe(abortController);
     expect(onProgress).toHaveBeenCalledWith(0.5);
     await expect(vi.mocked(downloadToFs).mock.calls[0][0].source).resolves.toBe(NETWORK_STREAM);
   });
@@ -951,12 +891,12 @@ describe('Download public shared file', () => {
     vi.mocked(getDownloadSupport).mockReturnValue(new Promise((resolve) => (resolveSupport = resolve)));
 
     const { download } = downloadSharedFile();
-    const hasDownloadStartedBeforeSupport = vi.mocked(downloadFile).mock.calls.length > 0;
+    const hasDownloadStartedBeforeSupport = downloadPublicFile.mock.calls.length > 0;
     resolveSupport(DownloadSupport.PartialStreamApi);
     await download;
 
     expect(hasDownloadStartedBeforeSupport).toBe(false);
-    expect(downloadFile).toHaveBeenCalledTimes(1);
+    expect(downloadPublicFile).toHaveBeenCalledTimes(1);
   });
 
   test('when the shared file is empty, then an empty file is saved without downloading anything', async () => {
@@ -964,84 +904,29 @@ describe('Download public shared file', () => {
     await download;
 
     expect(downloadService.downloadFileFromBlob).toHaveBeenCalledWith(new Blob([]), FILENAME);
-    expect(downloadFile).not.toHaveBeenCalled();
+    expect(downloadPublicFile).not.toHaveBeenCalled();
     expect(downloadToFs).not.toHaveBeenCalled();
   });
 });
 
 describe('Download public shared folder', () => {
-  test('When credentials are returned, then the folder contents are downloaded with the derived key', async () => {
-    vi.spyOn(shareService, 'getPublicSharedFolderContent').mockResolvedValueOnce({
-      items: [],
-      token: '',
-      credentials: { networkUser: 'net-user', networkPass: 'net-pass' },
-    } as any);
-    const encryptionKey = aes.encrypt('bucket-key-hex', 'plain-code');
+  test('When the folder is downloaded, then it is zipped without requesting network credentials', async () => {
+    const getContentSpy = vi.spyOn(shareService, 'getPublicSharedFolderContent');
 
     await downloadPublicSharedFolder({
-      encryptionKey,
       item: { uuid: 'folder-uuid', plainName: 'Documents' },
+      sharingId: SHARING_ID,
       code: 'plain-code',
       incrementItemCount: vi.fn(),
-      sharingVersion: 'inxt-v2',
     });
 
+    expect(getContentSpy).not.toHaveBeenCalled();
     expect(downloadFolderAsZip).toHaveBeenCalledWith(
       expect.objectContaining({
-        options: expect.objectContaining({
-          credentials: { user: 'net-user', pass: 'net-pass' },
-          isPublicShare: true,
-        }),
+        folder: { uuid: 'folder-uuid', plainName: 'Documents', isFolder: true },
+        options: { isPublicShare: true },
       }),
     );
-  });
-
-  test('When the link is password protected, then the credentials are requested with the code and the access token', async () => {
-    const getContentSpy = vi.spyOn(shareService, 'getPublicSharedFolderContent').mockResolvedValueOnce({
-      items: [],
-      token: '',
-      credentials: { networkUser: 'net-user', networkPass: 'net-pass' },
-    } as any);
-    const encryptionKey = aes.encrypt('bucket-key-hex', 'plain-code');
-
-    await downloadPublicSharedFolder({
-      encryptionKey,
-      item: { uuid: 'folder-uuid', plainName: 'Documents' },
-      code: 'plain-code',
-      accessToken: 'access-token',
-      incrementItemCount: vi.fn(),
-      sharingVersion: 'inxt-v2',
-    });
-
-    expect(getContentSpy).toHaveBeenCalledWith(
-      'folder-uuid',
-      'files',
-      '',
-      0,
-      15,
-      'plain-code',
-      undefined,
-      'access-token',
-    );
-  });
-
-  test('When no credentials are returned, then an error is thrown', async () => {
-    vi.spyOn(shareService, 'getPublicSharedFolderContent').mockResolvedValueOnce({
-      items: [],
-      token: '',
-      credentials: null,
-    } as any);
-    const encryptionKey = aes.encrypt('bucket-key-hex', 'plain-code');
-
-    await expect(
-      downloadPublicSharedFolder({
-        encryptionKey,
-        item: { uuid: 'folder-uuid', plainName: 'Documents' },
-        code: 'plain-code',
-        incrementItemCount: vi.fn(),
-        sharingVersion: 'inxt-v2',
-      }),
-    ).rejects.toThrow('No Credentials!');
   });
 });
 
