@@ -1,13 +1,26 @@
 import { items as itemUtils } from '@internxt/lib';
+import { ReplacedFile } from 'app/drive/services/file.service/types';
 import { IRoot } from 'app/store/slices/storage/types';
 import { UploadFileItem, UploadFolderItem, UploadItem, UploadItemKind } from './types';
 
-export const createFileItem = (file: File, parentFolderUuid: string, parent?: UploadFolderItem): UploadFileItem => {
+export const createFileItem = (
+  file: File,
+  parentFolderUuid: string,
+  parent?: UploadFolderItem,
+  replacedFile?: ReplacedFile,
+): UploadFileItem => {
   const { filename, extension } = itemUtils.getFilenameAndExt(file.name);
 
   return {
     kind: UploadItemKind.File,
-    file: { name: filename, type: extension, size: file.size, content: file, parentFolderId: parentFolderUuid },
+    file: {
+      name: filename,
+      type: extension,
+      size: file.size,
+      content: file,
+      parentFolderId: parentFolderUuid,
+      replacedFile,
+    },
     parent,
   };
 };

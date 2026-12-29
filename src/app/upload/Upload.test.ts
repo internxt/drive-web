@@ -19,6 +19,7 @@ import {
   getFolderWithFiles,
   getUploadRepository,
 } from 'testUtils/fixtures/upload.fixtures';
+import { getDriveItemData } from 'testUtils/fixtures/drive.fixtures';
 import { QueueUtilsService } from 'utils/queueUtils';
 import { Upload } from './Upload';
 import { UploadManager } from './UploadManager';
@@ -1271,5 +1272,34 @@ describe('Several uploads at the same time', () => {
     expect(slowTask.status).toBe(TaskStatus.Success);
     expect(mineTask.status).toBe(TaskStatus.Success);
     expect(uploadedNames()).toContain('mine');
+  });
+});
+
+describe('Uploading files that replace others', () => {
+  beforeEach(() => {
+    tasksService.clearTasks();
+    vi.spyOn(errorService, 'reportError').mockReturnValue();
+  });
+
+  const replacements = [
+    { file: getFileToUpload('report.pdf'), existing: getDriveItemData({ uuid: 'old-uuid', bucket: 'old-bucket' }) },
+  ];
+  const replacedFiles = () => vi.mocked(uploadFile).mock.calls.map(([file]) => file.replacedFile);
+
+  test('When a replacement fails and is retried, then both attempts replace the existing file', async () => {
+    failUploadsOf(['report']);
+    const onItemUploaded = vi.fn();
+    const upload = createUpload([], [], { replacements, onItemUploaded });
+    await upload.run();
+    expect(onItemUploaded).not.toHaveBeenCalled();
+    vi.mocked(uploadFile).mockClear();
+    uploadSucceeds();
+
+    await tasksOf(TaskType.UploadFile)[0].retry?.();
+
+    expect(replacedFiles()).toEqual([{ uuid: 'old-uuid', bucket: 'old-bucket' }]);
+    expect(onItemUploaded).toHaveBeenCalledTimes(1);
+    expect(onItemUploaded.mock.calls[0][0]).toEqual(expect.objectContaining({ uuid: 'report-uuid' }));
+    expect(tasksOf(TaskType.UploadFile)[0].status).toBe(TaskStatus.Success);
   });
 });

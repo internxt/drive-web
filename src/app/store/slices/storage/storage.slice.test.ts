@@ -183,6 +183,17 @@ describe('storage slice', () => {
       expect(nextState.selectedItems).toEqual([second]);
     });
 
+    test('When a file is deselected without saying it is a file, then it is deselected and the folder with its uuid is not', () => {
+      const file = buildDriveItemData({ isFolder: false });
+      const folder = buildDriveItemData({ uuid: file.uuid, isFolder: true });
+      const stateWithSelection = storageReducer(buildInitialState(), storageActions.selectItems([folder, file]));
+      const uploadedFile = buildDriveItemData({ uuid: file.uuid, isFolder: undefined });
+
+      const nextState = storageReducer(stateWithSelection, storageActions.deselectItems([uploadedFile]));
+
+      expect(nextState.selectedItems).toEqual([folder]);
+    });
+
     test('When one of them is removed from a folder, then the other one stays in the folder', () => {
       const folderId = 'folder-same-id';
       const [first, second] = buildFilesWithDifferentUuids();

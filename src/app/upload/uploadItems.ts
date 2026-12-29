@@ -8,6 +8,7 @@ import {
   handleRepeatedUploadingFolders,
 } from 'app/store/slices/storage/storage.thunks/renameItemsThunk';
 import { IRoot } from 'app/store/slices/storage/types';
+import { FileReplacement } from './types';
 import { Upload } from './Upload';
 
 export const UPLOAD_ITEMS_LIMIT = 3000;
@@ -17,6 +18,7 @@ export interface UploadItemsPayload {
   destinationFolderUuid: string;
   roots: IRoot[];
   files: File[];
+  replacements?: FileReplacement[];
 }
 
 export type UploadItemsHandler = (payload: UploadItemsPayload) => Promise<void>;
@@ -173,13 +175,14 @@ export const uploadItems = async (
  * Uploads items that already went through the checks, such as those whose name collision the user resolved.
  */
 export const startUpload = async (
-  { destinationFolderUuid, roots, files }: UploadItemsPayload,
+  { destinationFolderUuid, roots, files, replacements }: UploadItemsPayload,
   context: UploadContext,
 ): Promise<void> => {
   const upload = new Upload({
     destinationFolderUuid,
     roots,
     files,
+    replacements,
     ownerUserAuthenticationData: context.ownerUserAuthenticationData,
     uploadRepository: context.uploadRepository,
     onItemUploaded: (uploadedItem, parentFolderUuid, isFolder) => {

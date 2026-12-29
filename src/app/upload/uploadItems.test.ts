@@ -1,6 +1,7 @@
 import { describe, expect, Mock, test, vi } from 'vitest';
 import uploadFile from 'app/drive/services/file.service/uploadFile';
 import folderService from 'app/drive/services/folder.service';
+import { DriveItemData } from 'app/drive/types';
 import { OwnerUserAuthenticationData } from 'app/network/types';
 import {
   handleRepeatedUploadingFiles,
@@ -16,7 +17,7 @@ import {
   MAX_UPLOAD_FILE_SIZE,
   splitByExistingNames,
 } from 'testUtils/fixtures/upload.fixtures';
-import { UPLOAD_ITEMS_LIMIT, uploadItems } from './uploadItems';
+import { startUpload, UPLOAD_ITEMS_LIMIT, uploadItems } from './uploadItems';
 
 vi.mock('app/drive/services/file.service/uploadFile', () => ({ default: vi.fn() }));
 vi.mock('app/drive/services/folder.service', () => ({ default: { createFolderByUuid: vi.fn() } }));
@@ -242,5 +243,23 @@ describe('Uploading items into a folder', () => {
       expect.objectContaining({ workspaceId: 'workspace-id', parentFolderUuid: DESTINATION_UUID, plainName: 'Photos' }),
     );
     expect(vi.mocked(uploadFile).mock.calls[0][2]).toEqual(expect.objectContaining({ ownerUserAuthenticationData }));
+  });
+
+  test('When a file is uploaded to replace an existing one, then the upload knows which file it replaces', async () => {
+    prepare();
+    const file = getFileToUpload('report.pdf');
+    const existing = { uuid: 'existing-uuid', bucket: 'existing-bucket' };
+
+    await startUpload(
+      {
+        destinationFolderUuid: DESTINATION_UUID,
+        roots: [],
+        files: [],
+        replacements: [{ file, existing: existing as DriveItemData }],
+      },
+      getUploadContext(),
+    );
+
+    expect(vi.mocked(uploadFile).mock.calls[0][0].replacedFile).toEqual(existing);
   });
 });

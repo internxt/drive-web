@@ -11,14 +11,10 @@ const mocks = vi.hoisted(() => ({
   startUpload: vi.fn(),
   fetchSortedFolderContentThunk: vi.fn(),
   popItemsToDelete: vi.fn(),
-  invalidateCache: vi.fn(),
   checkDuplicatedFiles: vi.fn(),
   getUniqueFilename: vi.fn(),
   checkFolderDuplicated: vi.fn(),
   getUniqueFolderName: vi.fn(),
-  getEnvironmentConfig: vi.fn(),
-  networkUploadFile: vi.fn(),
-  replaceFile: vi.fn(),
   handleRepeatedUploadingFiles: vi.fn(),
   handleRepeatedUploadingFolders: vi.fn(),
 }));
@@ -31,7 +27,6 @@ vi.mock('app/store/slices/storage/storage.thunks/fetchSortedFolderContentThunk',
   fetchSortedFolderContentThunk: mocks.fetchSortedFolderContentThunk,
 }));
 vi.mock('app/store/slices/storage', () => ({ storageActions: { popItemsToDelete: mocks.popItemsToDelete } }));
-vi.mock('app/store/slices/fileVersions', () => ({ fileVersionsActions: { invalidateCache: mocks.invalidateCache } }));
 vi.mock('app/store/slices/storage/fileUtils/checkDuplicatedFiles', () => ({
   checkDuplicatedFiles: mocks.checkDuplicatedFiles,
 }));
@@ -46,24 +41,11 @@ vi.mock('app/store/slices/storage/storage.thunks/renameItemsThunk', () => ({
   handleRepeatedUploadingFiles: mocks.handleRepeatedUploadingFiles,
   handleRepeatedUploadingFolders: mocks.handleRepeatedUploadingFolders,
 }));
-vi.mock('app/drive/services/network.service', () => ({
-  getEnvironmentConfig: mocks.getEnvironmentConfig,
-  Network: class {
-    uploadFile = mocks.networkUploadFile;
-  },
-}));
-vi.mock('views/Drive/services/replaceFile.service', () => ({ default: { replaceFile: mocks.replaceFile } }));
-vi.mock('views/Drive/components/VersionHistory/utils', () => ({
-  isVersioningExtensionAllowed: (item?: { type?: string }) => item?.type === 'pdf',
-}));
-
 const DESTINATION = 'destination-uuid';
-const VERSIONING_MAX_FILE_SIZE = 10;
 
 const asMoveAction = (payload: unknown) => ({ type: 'move', payload });
 const asPopAction = (payload: unknown) => ({ type: 'pop', payload });
 const asRefreshAction = (payload: unknown) => ({ type: 'refresh', payload });
-const asInvalidateCacheAction = (payload: unknown) => ({ type: 'invalidateCache', payload });
 
 const getRoot = (name = 'Photos', children: Partial<Pick<IRoot, 'childrenFiles' | 'childrenFolders'>> = {}): IRoot => ({
   name,
@@ -76,9 +58,6 @@ const getRoot = (name = 'Photos', children: Partial<Pick<IRoot, 'childrenFiles' 
 
 const getContext = (overrides: Partial<NameCollisionContext> = {}): NameCollisionContext => ({
   dispatch: mocks.dispatch as unknown as NameCollisionContext['dispatch'],
-  selectedWorkspace: null,
-  isVersioningEnabled: false,
-  versioningMaxFileSize: VERSIONING_MAX_FILE_SIZE,
   startUpload: mocks.startUpload,
   ...overrides,
 });
@@ -140,24 +119,8 @@ const failMovesOf = (failingItems: DriveItemData[]) =>
 
 const succeedAllMoves = () => failMovesOf([]);
 
-const getPdfCollision = (name: string, size: number) => ({
-  file: new File(['x'.repeat(size)], `${name}.pdf`),
-  existing: getDriveItemData({ uuid: `existing-${name}`, plainName: name, type: 'pdf' }),
-});
-
 const resolve = (params: Omit<ResolveCollisionParams, 'destinationUuid'>, context = getContext()) =>
   resolveCollision({ ...params, destinationUuid: DESTINATION }, context);
-
-const replaceWithVersioning = (collisions: ReturnType<typeof getPdfCollision>[]) =>
-  resolve(
-    {
-      operationType: 'upload',
-      operation: 'replace',
-      items: collisions.map(({ file }) => file),
-      existingItems: collisions.map(({ existing }) => existing),
-    },
-    getContext({ isVersioningEnabled: true }),
-  );
 
 /**
  * Mocks are reset by hand because the browser test project does not do it between tests.
@@ -173,9 +136,6 @@ beforeEach(() => {
   mocks.popItemsToDelete.mockImplementation(asPopAction);
   mocks.startUpload.mockResolvedValue(undefined);
   mocks.fetchSortedFolderContentThunk.mockImplementation(asRefreshAction);
-  mocks.invalidateCache.mockImplementation(asInvalidateCacheAction);
-  mocks.getEnvironmentConfig.mockResolvedValue({ bridgeUser: 'u', bridgePass: 'p', encryptionKey: 'k', bucketId: 'b' });
-  mocks.networkUploadFile.mockReturnValue([Promise.resolve('new-file-id'), undefined]);
 });
 
 describe('resolveCollision', () => {
@@ -391,64 +351,103 @@ describe('resolveCollision', () => {
     ]);
   });
 
-  test('when uploading with replace and versioning is off, then only matched existing items are trashed and re-uploaded', async () => {
-    const matched = new File(['content'], 'report.pdf');
+  test('when uploading with replace, then matched files are replaced whatever their type and size, unmatched files are uploaded under a free name and nothing is trashed', async () => {
+    const pdf = new File(['content'], 'report.pdf');
+    const video = new File(['x'.repeat(1024)], 'clip.mp4');
     const unmatched = new File(['content'], 'other.txt');
-    const existing = getDriveItemData({ uuid: 'existing', plainName: 'report', type: 'pdf' });
+    const existingPdf = getDriveItemData({ uuid: 'existing-pdf', plainName: 'report', type: 'pdf' });
+    const existingVideo = getDriveItemData({ uuid: 'existing-mp4', plainName: 'clip', type: 'mp4' });
+    mocks.getUniqueFilename.mockResolvedValue('other (1)');
 
     await resolve({
       operationType: 'upload',
       operation: 'replace',
-      items: [matched, unmatched],
-      existingItems: [existing],
+      items: [pdf, video, unmatched],
+      existingItems: [existingPdf, existingVideo],
     });
 
-    expect(mocks.moveItemsToTrash).toHaveBeenCalledWith([existing]);
-    expect(mocks.networkUploadFile).not.toHaveBeenCalled();
-    expect(mocks.startUpload).toHaveBeenCalledWith({ destinationFolderUuid: DESTINATION, roots: [], files: [matched] });
+    expect(mocks.moveItemsToTrash).not.toHaveBeenCalled();
+    expect(mocks.startUpload.mock.calls).toEqual([
+      [
+        {
+          destinationFolderUuid: DESTINATION,
+          roots: [],
+          files: [],
+          replacements: [
+            { file: pdf, existing: existingPdf },
+            { file: video, existing: existingVideo },
+          ],
+        },
+      ],
+      [{ destinationFolderUuid: DESTINATION, roots: [], files: [expect.objectContaining({ name: 'other (1).txt' })] }],
+    ]);
     expect(mocks.dispatch.mock.calls).toEqual([[asRefreshAction(DESTINATION)]]);
   });
 
-  test('when uploading with replace and versioning is on, then allowed extensions become a new version while folders and other files are trashed and re-uploaded', async () => {
-    const context = getContext({ isVersioningEnabled: true, selectedWorkspace: { id: 'ws' } as never });
-    const pdf = new File(['content'], 'report.pdf');
-    const image = new File(['content'], 'photo.png');
+  test('when uploading files and folders with replace, then the existing folder is trashed before uploading and the existing file is kept', async () => {
+    const file = new File(['content'], 'report.pdf');
     const root = getRoot();
-    const existingPdf = getDriveItemData({ uuid: 'existing-pdf', plainName: 'report', type: 'pdf' });
-    const existingImage = getDriveItemData({ uuid: 'existing-png', plainName: 'photo', type: 'png' });
-    const existingFolder = getDriveItemData({
-      uuid: 'existing-folder',
-      plainName: 'Photos',
-      isFolder: true,
-      type: 'pdf',
+    const existingFile = getDriveItemData({ uuid: 'existing-pdf', plainName: 'report', type: 'pdf' });
+    const existingFolder = getDriveItemData({ uuid: 'existing-folder', plainName: 'Photos', isFolder: true });
+    const callOrder: string[] = [];
+    mocks.moveItemsToTrash.mockImplementation(async () => callOrder.push('trash'));
+    mocks.startUpload.mockImplementation(async () => callOrder.push('upload'));
+
+    await resolve({
+      operationType: 'upload',
+      operation: 'replace',
+      items: [file, root],
+      existingItems: [existingFile, existingFolder],
     });
 
-    await resolve(
-      {
-        operationType: 'upload',
-        operation: 'replace',
-        items: [pdf, image, root],
-        existingItems: [existingPdf, existingImage, existingFolder],
-      },
-      context,
-    );
+    expect(callOrder).toEqual(['trash', 'upload']);
+    expect(mocks.moveItemsToTrash.mock.calls).toEqual([[[existingFolder]]]);
+    expect(mocks.startUpload.mock.calls).toEqual([
+      [
+        {
+          destinationFolderUuid: DESTINATION,
+          roots: [root],
+          files: [],
+          replacements: [{ file, existing: existingFile }],
+        },
+      ],
+    ]);
+  });
 
-    expect(mocks.moveItemsToTrash).toHaveBeenCalledWith([existingImage, existingFolder]);
-    expect(mocks.getEnvironmentConfig).toHaveBeenCalledWith(true);
-    expect(mocks.networkUploadFile).toHaveBeenCalledWith(
-      'b',
-      expect.objectContaining({ filecontent: pdf, filesize: pdf.size }),
-      { taskId: expect.stringMatching(/^replace-existing-pdf-\d+$/) },
-    );
-    expect(mocks.replaceFile).toHaveBeenCalledWith('existing-pdf', { fileId: 'new-file-id', size: pdf.size });
-    expect(mocks.startUpload).toHaveBeenCalledWith({
-      destinationFolderUuid: DESTINATION,
-      roots: [root],
-      files: [image],
-    });
-    expect(mocks.dispatch.mock.calls).toEqual([
-      [asInvalidateCacheAction('existing-pdf')],
-      [asRefreshAction(DESTINATION)],
+  test('when two uploaded files collide with the same existing file and the user replaces, then the first replaces it and the second is uploaded under a free name', async () => {
+    const first = new File(['first'], 'report.pdf');
+    const second = new File(['second'], 'report.pdf');
+    const existing = getDriveItemData({ uuid: 'existing-pdf', plainName: 'report', type: 'pdf' });
+
+    await resolve({ operationType: 'upload', operation: 'replace', items: [first, second], existingItems: [existing] });
+
+    expect(mocks.startUpload.mock.calls).toEqual([
+      [{ destinationFolderUuid: DESTINATION, roots: [], files: [], replacements: [{ file: first, existing }] }],
+      [{ destinationFolderUuid: DESTINATION, roots: [], files: [expect.objectContaining({ name: 'report (1).pdf' })] }],
+    ]);
+  });
+
+  test('when an uploaded file has no existing file left to replace and the user replaces, then it is uploaded under a free name', async () => {
+    const file = new File(['content'], 'report.pdf');
+
+    await resolve({ operationType: 'upload', operation: 'replace', items: [file], existingItems: [] });
+
+    expect(mocks.startUpload.mock.calls).toEqual([
+      [{ destinationFolderUuid: DESTINATION, roots: [], files: [expect.objectContaining({ name: 'report (1).pdf' })] }],
+    ]);
+  });
+
+  test('when two uploaded folders collide with the same existing folder and the user replaces, then the existing folder is trashed once and the second is uploaded under a free name', async () => {
+    const first = getRoot();
+    const second = getRoot();
+    const existing = getDriveItemData({ uuid: 'existing-folder', plainName: 'Photos', isFolder: true });
+
+    await resolve({ operationType: 'upload', operation: 'replace', items: [first, second], existingItems: [existing] });
+
+    expect(mocks.moveItemsToTrash.mock.calls).toEqual([[[existing]]]);
+    expect(mocks.startUpload.mock.calls).toEqual([
+      [{ destinationFolderUuid: DESTINATION, roots: [first], files: [], replacements: [] }],
+      [{ destinationFolderUuid: DESTINATION, roots: [{ ...second, name: 'Photos (1)' }], files: [] }],
     ]);
   });
 
@@ -509,80 +508,5 @@ describe('resolveCollision', () => {
 
     expect(mocks.startUpload).not.toHaveBeenCalled();
     expect(mocks.dispatch.mock.calls).toEqual([[asRefreshAction(DESTINATION)]]);
-  });
-
-  test('when several files are versioned, then they are replaced one at a time', async () => {
-    let inFlight = 0;
-    let maxInFlight = 0;
-    mocks.replaceFile.mockImplementation(async () => {
-      inFlight += 1;
-      maxInFlight = Math.max(maxInFlight, inFlight);
-      await Promise.resolve();
-      inFlight -= 1;
-    });
-
-    await resolve(
-      {
-        operationType: 'upload',
-        operation: 'replace',
-        items: [new File(['a'], 'a.pdf'), new File(['b'], 'b.pdf')],
-        existingItems: [
-          getDriveItemData({ uuid: 'a', plainName: 'a', type: 'pdf' }),
-          getDriveItemData({ uuid: 'b', plainName: 'b', type: 'pdf' }),
-        ],
-      },
-      getContext({ isVersioningEnabled: true }),
-    );
-
-    expect(mocks.replaceFile).toHaveBeenCalledTimes(2);
-    expect(maxInFlight).toBe(1);
-    expect(mocks.moveItemsToTrash).not.toHaveBeenCalled();
-    expect(mocks.dispatch.mock.calls).toEqual([
-      [asInvalidateCacheAction('a')],
-      [asInvalidateCacheAction('b')],
-      [asRefreshAction(DESTINATION)],
-    ]);
-  });
-
-  test.each([
-    ['under', VERSIONING_MAX_FILE_SIZE - 1],
-    ['exactly at', VERSIONING_MAX_FILE_SIZE],
-  ])(
-    'when replacing a versionable file %s the versioning size limit, then it becomes a new version and nothing is trashed',
-    async (_, size) => {
-      const { file, existing } = getPdfCollision('report', size);
-
-      await replaceWithVersioning([{ file, existing }]);
-
-      expect(mocks.replaceFile).toHaveBeenCalledWith(existing.uuid, { fileId: 'new-file-id', size });
-      expect(mocks.moveItemsToTrash).not.toHaveBeenCalled();
-      expect(mocks.startUpload).not.toHaveBeenCalled();
-    },
-  );
-
-  test('when replacing a versionable file over the versioning size limit, then the existing file is trashed and the new one is uploaded', async () => {
-    const { file, existing } = getPdfCollision('report', VERSIONING_MAX_FILE_SIZE + 1);
-
-    await replaceWithVersioning([{ file, existing }]);
-
-    expect(mocks.replaceFile).not.toHaveBeenCalled();
-    expect(mocks.networkUploadFile).not.toHaveBeenCalled();
-    expect(mocks.moveItemsToTrash).toHaveBeenCalledWith([existing]);
-    expect(mocks.startUpload).toHaveBeenCalledWith({ destinationFolderUuid: DESTINATION, roots: [], files: [file] });
-  });
-
-  test('when replacing versionable files of mixed sizes at once, then only the ones within the limit become new versions', async () => {
-    const small = getPdfCollision('small', VERSIONING_MAX_FILE_SIZE);
-    const big = getPdfCollision('big', VERSIONING_MAX_FILE_SIZE + 1);
-
-    await replaceWithVersioning([small, big]);
-
-    expect(mocks.replaceFile).toHaveBeenCalledTimes(1);
-    expect(mocks.replaceFile).toHaveBeenCalledWith(small.existing.uuid, {
-      fileId: 'new-file-id',
-      size: small.file.size,
-    });
-    expect(mocks.moveItemsToTrash).toHaveBeenCalledWith([big.existing]);
-    expect(mocks.startUpload).toHaveBeenCalledWith(expect.objectContaining({ files: [big.file] }));
   });
 });

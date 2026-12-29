@@ -71,6 +71,12 @@ describe('findExistingItemFor', () => {
   ])('when given %s, then the matching item is returned', (_, item, expected) => {
     expect(findExistingItemFor(item, existingItems)).toBe(expected);
   });
+
+  test('when the existing file has an empty type, then an uploaded file without extension matches it', () => {
+    const existing = getDriveItemData({ plainName: 'LICENSE', type: '' });
+
+    expect(findExistingItemFor(new File([''], 'LICENSE'), [existing])).toBe(existing);
+  });
 });
 
 describe('getCollisionPairs', () => {
