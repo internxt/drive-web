@@ -10,7 +10,7 @@ import { createFilesIterator, createFoldersIterator } from 'app/drive/services/f
 import { DriveFileData, DriveFolderData } from 'app/drive/types';
 import tasksService from 'app/tasks/services/tasks.service';
 import { QueueUtilsService } from 'utils/queueUtils';
-import { afterEach, beforeEach, describe, expect, it, MockInstance, vi } from 'vitest';
+import { describe, expect, it, MockInstance, vi } from 'vitest';
 import { DownloadManager } from './DownloadManager';
 import { ConnectionLostError } from './requests';
 import errorService from 'services/error.service';
@@ -82,14 +82,6 @@ describe('downloadManager', () => {
     const unexpected = (Object.keys(spies) as DownloadMethod[]).filter((method) => method !== expected);
     unexpected.forEach((method) => expect(spies[method]).not.toHaveBeenCalled());
   };
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
 
   const downloadCases: Array<{
     name: string;

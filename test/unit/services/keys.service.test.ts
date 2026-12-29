@@ -11,14 +11,9 @@ import {
 } from '../../../src/app/crypto/services/keys.service';
 import { isValid } from '../../../src/app/crypto/services/utilspgp';
 
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 describe('Generate keys', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.resetModules();
-  });
-
   it('should generate new keys', async () => {
     const password = 'test pwd';
     const keys = await getKeys(password);

@@ -47,10 +47,10 @@ const sentPayload = (): CompleteAccountSetupPayload => authClient.completeAccoun
 describe('Completing the setup of a paid account', () => {
   beforeEach(() => {
     globalThis.Buffer = Buffer;
-    globalThis.grecaptcha = {
+    vi.stubGlobal('grecaptcha', {
       ready: (callback: () => void) => callback(),
       execute: vi.fn().mockResolvedValue(CAPTCHA_TOKEN),
-    } as never;
+    } as never);
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => (key === 'secret' ? 'crypto-secret' : 'value'));
     createAuthClient.mockReturnValue(authClient);
     authClient.completeAccountSetup.mockImplementation(async (payload: CompleteAccountSetupPayload) =>

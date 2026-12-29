@@ -1,15 +1,17 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { match } from 'react-router';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { stringUtils } from '@internxt/lib';
 import { SharingMeta } from '@internxt/sdk/dist/drive/share/types';
 import { ErrorMessages } from 'app/core/constants';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import shareService from 'app/share/services/share.service';
 import errorService from 'services/error.service';
+import { v7 as uuidV7 } from 'uuid';
 import ShareFileView from './ShareFileView';
 
 vi.mock('app/store/hooks', () => ({
-  useAppSelector: vi.fn().mockReturnValue(false),
+  useAppSelector: vi.fn(() => false),
   useAppDispatch: vi.fn(),
 }));
 
@@ -19,16 +21,16 @@ vi.mock('app/i18n/provider/TranslationProvider', () => ({
 
 const FILE_SIZE = 1000;
 const SHARING_ID = 'f32a91da-c799-4e13-aa17-8c4d9e0323c9';
-const BANNER_WAIT_TIMEOUT_MS = 4000;
+const FILE_UUID = uuidV7();
+const BANNER_DELAY_MS = 3000;
 
 const sharingMeta = {
-  encryptionKey: 'abcd',
-  itemToken: 'item-token',
-  item: { plainName: 'report', type: 'pdf', size: FILE_SIZE, bucket: 'bucket-id', fileId: 'file-id' },
+  accessToken: 'access-token',
+  item: { uuid: FILE_UUID, plainName: 'report', type: 'pdf', size: FILE_SIZE, fileId: 'file-id' },
 } as unknown as SharingMeta;
 
 const routeMatch: match<{ token: string; code: string }> = {
-  params: { token: SHARING_ID.replaceAll('-', ''), code: 'code' },
+  params: { token: stringUtils.encodeV4Uuid(SHARING_ID), code: 'code' },
   isExact: true,
   path: '',
   url: '',
@@ -51,20 +53,24 @@ const startDownload = async () => {
 };
 
 describe('Public shared file download', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.spyOn(shareService, 'getPublicSharingMeta').mockResolvedValue(sharingMeta);
     vi.spyOn(shareService, 'downloadPublicSharedFile').mockResolvedValue(undefined);
     vi.spyOn(notificationsService, 'show').mockImplementation(() => 'toast-id');
     vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
   });
 
-  test('when the download starts, then the shared file is downloaded with its name, network data and an abort controller', async () => {
+  test('when the download starts, then the shared file is downloaded with its name, the sharing access and an abort controller', async () => {
     await startDownload();
 
     await waitFor(() =>
       expect(shareService.downloadPublicSharedFile).toHaveBeenCalledWith({
-        file: { bucketId: 'bucket-id', fileId: 'file-id', size: FILE_SIZE, encryptionKey: 'abcd', token: 'item-token' },
+        sharingAuth: { sharingId: SHARING_ID, code: 'code', accessToken: 'access-token' },
+        file: { uuid: FILE_UUID, fileId: 'file-id', size: FILE_SIZE },
         filename: 'report.pdf',
         abortController: expect.any(AbortController),
         onProgress: expect.any(Function),
@@ -146,10 +152,12 @@ describe('Public shared file download', () => {
   test('when the file has been downloaded, then the Internxt banner is shown shortly after', async () => {
     const { getByText } = await renderLoadedView();
     const isBannerVisibleBeforeDownload = getByText('Try out Internxt').checkVisibility();
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
 
     fireEvent.click(getByText('actions.download'));
+    await act(() => vi.advanceTimersByTimeAsync(BANNER_DELAY_MS));
 
-    await waitFor(() => expect(getByText('Try out Internxt')).toBeVisible(), { timeout: BANNER_WAIT_TIMEOUT_MS });
+    expect(getByText('Try out Internxt')).toBeVisible();
     expect(isBannerVisibleBeforeDownload).toBe(false);
   });
 });

@@ -14,9 +14,7 @@ vi.mock('services/auth.service', () => ({
 }));
 
 vi.mock('app/i18n/provider/TranslationProvider', () => ({
-  useTranslationContext: vi.fn().mockReturnValue({
-    translate: vi.fn().mockImplementation((key: string) => key),
-  }),
+  useTranslationContext: () => ({ translate: (key: string) => key }),
 }));
 
 const mockProfile = {

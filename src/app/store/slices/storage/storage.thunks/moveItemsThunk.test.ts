@@ -1,9 +1,9 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { TaskStatus, TaskType } from 'app/tasks/types';
 
-const mockMoveItem = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mockMoveItem = vi.hoisted(() => vi.fn(async () => undefined));
 const { mockTasksCreate, mockTasksUpdate } = vi.hoisted(() => ({
-  mockTasksCreate: vi.fn().mockReturnValue('mock-task-id'),
+  mockTasksCreate: vi.fn(() => 'mock-task-id'),
   mockTasksUpdate: vi.fn(),
 }));
 
@@ -15,7 +15,7 @@ vi.mock('app/drive/services/storage.service', () => ({
 
 vi.mock('app/database/services/database.service', () => ({
   default: {
-    get: vi.fn().mockResolvedValue(null),
+    get: vi.fn(async () => null),
     put: vi.fn(),
   },
   DatabaseCollection: {
@@ -25,7 +25,7 @@ vi.mock('app/database/services/database.service', () => ({
 
 vi.mock('app/drive/services/items-list.service', () => ({
   default: {
-    pushItems: vi.fn().mockReturnValue([]),
+    pushItems: vi.fn(() => []),
   },
 }));
 
@@ -50,7 +50,7 @@ import { moveItemsThunk, MoveItemPayload } from './moveItemsThunk';
 import { getDriveItemData } from 'testUtils/fixtures/drive.fixtures';
 
 function buildMockDispatch() {
-  return vi.fn().mockResolvedValue(undefined);
+  return vi.fn(async () => undefined);
 }
 
 function buildMockGetState() {

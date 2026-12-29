@@ -26,7 +26,6 @@ describe('User Storage Polling', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.clearAllMocks();
   });
 
   test('When an interval tick occurs, then the limit is fetched', async () => {

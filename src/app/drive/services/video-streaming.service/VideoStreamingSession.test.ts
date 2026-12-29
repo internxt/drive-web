@@ -157,8 +157,8 @@ describe('Video Streaming Session', () => {
 
   describe('Resizing iframe', () => {
     test('When READY message includes video dimensions, then resizes iframe maintaining aspect ratio', async () => {
-      Object.defineProperty(window, 'innerWidth', { value: 1920, writable: true });
-      Object.defineProperty(window, 'innerHeight', { value: 1080, writable: true });
+      vi.stubGlobal('innerWidth', 1920);
+      vi.stubGlobal('innerHeight', 1080);
 
       const session = new VideoStreamingSession(createConfig());
       await session.init(mockContainer, vi.fn(), vi.fn());
@@ -171,8 +171,8 @@ describe('Video Streaming Session', () => {
     });
 
     test('When video width exceeds max width, then scales down width', async () => {
-      Object.defineProperty(window, 'innerWidth', { value: 1000, writable: true, configurable: true });
-      Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true, configurable: true });
+      vi.stubGlobal('innerWidth', 1000);
+      vi.stubGlobal('innerHeight', 1000);
 
       const session = new VideoStreamingSession(createConfig());
       await session.init(mockContainer, vi.fn(), vi.fn());
@@ -184,8 +184,8 @@ describe('Video Streaming Session', () => {
     });
 
     test('When video height exceeds max height, then scales down height', async () => {
-      Object.defineProperty(window, 'innerWidth', { value: 2000, writable: true, configurable: true });
-      Object.defineProperty(window, 'innerHeight', { value: 500, writable: true, configurable: true });
+      vi.stubGlobal('innerWidth', 2000);
+      vi.stubGlobal('innerHeight', 500);
 
       const session = new VideoStreamingSession(createConfig());
       await session.init(mockContainer, vi.fn(), vi.fn());

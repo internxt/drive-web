@@ -1,9 +1,9 @@
-import { describe, expect, it, vi, beforeEach, test } from 'vitest';
+import { describe, expect, it, vi, test } from 'vitest';
 import { deleteFile, moveFileByUuid } from '.';
 import { DriveFileData } from 'app/drive/types';
 import { EncryptionVersion, FileStatus } from '@internxt/sdk/dist/drive/storage/types';
 
-const mockDeleteFileByUuid = vi.hoisted(() => vi.fn().mockResolvedValue({}));
+const mockDeleteFileByUuid = vi.hoisted(() => vi.fn(async () => ({})));
 const mockMoveFileByUuid = vi.hoisted(() => vi.fn());
 const mockCreateNewStorageClient = vi.hoisted(() =>
   vi.fn(() => ({ deleteFileByUuid: mockDeleteFileByUuid, moveFileByUuid: mockMoveFileByUuid })),
@@ -26,19 +26,11 @@ vi.mock('i18next', () => ({
   t: vi.fn((key: string) => key),
 }));
 
+vi.mock('./uploadFile', () => ({
+  default: vi.fn(),
+}));
+
 describe('fileService', () => {
-  vi.mock('./uploadFile', () => ({
-    default: vi.fn(),
-  }));
-
-  beforeEach(() => {
-    mockGetNewApiInstance.mockImplementation(() => ({ createNewStorageClient: mockCreateNewStorageClient }));
-    mockCreateNewStorageClient.mockImplementation(() => ({
-      deleteFileByUuid: mockDeleteFileByUuid,
-      moveFileByUuid: mockMoveFileByUuid,
-    }));
-  });
-
   describe('deleteFileByUuid', () => {
     const mockFile: DriveFileData = {
       uuid: 'uuid',

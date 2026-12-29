@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { FlatFolderZip } from 'services/zip.service';
 import { addAllFoldersToZip, addAllSharedFoldersToZip } from './foldersZip.service';
 
@@ -17,24 +17,19 @@ class MockFlatFolderZip {
 }
 
 describe('foldersZip', () => {
-  afterEach(() => {
-    vi.resetModules();
-  });
-
   describe('addAllSharedFoldersToZip', () => {
     const foldersPage1 = [{ name: 'folder1' }, { name: 'folder2' }];
     const foldersPage2 = [{ name: 'folder3' }, { name: 'folder4' }];
     const foldersPage3 = [{ name: 'folder5' }];
 
-    const iterator = {
-      next: vi
-        .fn()
-        .mockReturnValueOnce({ value: foldersPage1, done: false, token: 'token1' })
-        .mockReturnValueOnce({ value: foldersPage2, done: false, token: 'token2' })
-        .mockReturnValueOnce({ value: foldersPage3, done: true, token: 'token3' }),
-    };
-
     test('should add all shared folders to the zip correctly', async () => {
+      const iterator = {
+        next: vi
+          .fn()
+          .mockReturnValueOnce({ value: foldersPage1, done: false, token: 'token1' })
+          .mockReturnValueOnce({ value: foldersPage2, done: false, token: 'token2' })
+          .mockReturnValueOnce({ value: foldersPage3, done: true, token: 'token3' }),
+      };
       const zip = new MockFlatFolderZip();
       const addFolder = vi.spyOn(zip.zip, 'addFolder');
       const result = await addAllSharedFoldersToZip('/path/to/folders', iterator, zip as unknown as FlatFolderZip);
@@ -68,16 +63,16 @@ describe('foldersZip', () => {
     const foldersPage2 = [{ name: 'folder3' }, { name: 'folder4' }];
     const foldersPage3 = [];
 
-    const iterator = {
-      next: vi
-        .fn()
-        .mockReturnValueOnce({ value: foldersPage1, done: false })
-        .mockReturnValueOnce({ value: foldersPage2, done: false })
-        .mockReturnValueOnce({ value: foldersPage3, done: true }),
-    };
     const zip = new MockFlatFolderZip();
 
     test('should add all folders to the zip correctly', async () => {
+      const iterator = {
+        next: vi
+          .fn()
+          .mockReturnValueOnce({ value: foldersPage1, done: false })
+          .mockReturnValueOnce({ value: foldersPage2, done: false })
+          .mockReturnValueOnce({ value: foldersPage3, done: true }),
+      };
       const addFolder = vi.spyOn(zip.zip, 'addFolder');
       const result = await addAllFoldersToZip('/path/to/folders', iterator, zip as unknown as FlatFolderZip);
       const allFoldersLength = foldersPage1.length + foldersPage2.length + foldersPage3.length;

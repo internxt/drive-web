@@ -37,7 +37,7 @@ describe('submitBlogSignup', () => {
 
     vi.spyOn(globalThis, 'open' as any).mockImplementation(vi.fn());
 
-    globalThis.gtag = vi.fn() as any;
+    vi.stubGlobal('gtag', vi.fn() as any);
 
     (envService.getVariable as Mock).mockReturnValue('https://drive.internxt.com');
   });
@@ -59,7 +59,7 @@ describe('submitBlogSignup', () => {
   describe('Successful signup', () => {
     it('when signup succeeds with redirect enabled, then user should be redirected to app', async () => {
       const mockOpen = vi.fn();
-      globalThis.open = mockOpen;
+      vi.stubGlobal('open', mockOpen);
       (authenticateUser as Mock).mockResolvedValue(undefined);
 
       await submitBlogSignup({
@@ -88,7 +88,7 @@ describe('submitBlogSignup', () => {
 
     it('when signup succeeds with redirect disabled, then user should stay on current page', async () => {
       const mockOpen = vi.fn();
-      globalThis.open = mockOpen;
+      vi.stubGlobal('open', mockOpen);
       (authenticateUser as Mock).mockResolvedValue(undefined);
 
       await submitBlogSignup({

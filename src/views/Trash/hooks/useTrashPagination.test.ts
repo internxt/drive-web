@@ -3,7 +3,7 @@
  */
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { OrderDirection } from 'app/core/types';
-import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+import { describe, expect, it, test, vi } from 'vitest';
 import { useTrashPagination } from './useTrashPagination';
 
 describe('useTrashPagination', () => {
@@ -17,10 +17,6 @@ describe('useTrashPagination', () => {
     isTrash: true,
     order: { by: 'name', direction: OrderDirection.Asc },
   };
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   test('When the trash is opened, then nothing is loaded until the explorer asks for a page', () => {
     renderHook(() => useTrashPagination(defaultProps));

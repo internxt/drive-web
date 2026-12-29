@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { NetworkFacade } from './NetworkFacade';
 import { Network as NetworkModule } from '@internxt/sdk';
 import { uploadMultipartFile } from '@internxt/sdk/dist/network/upload';
@@ -110,10 +110,6 @@ describe('NetworkFacade.uploadMultipart', () => {
 
     vi.mocked(uploadFileUint8Array).mockImplementation(storageHost.put);
     stubSdkMultipartUpload((signal) => (sdkAbortSignal = signal));
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   const startUploadWithParts = (totalParts: number): Promise<string> => {

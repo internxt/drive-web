@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { uploadFile } from './upload';
 import { ConnectionLostError } from './requests';
 import { Network } from '@internxt/sdk/dist/network';
@@ -15,15 +15,29 @@ const uploadParams = {
 };
 
 vi.mock('./NetworkFacade', () => ({
-  NetworkFacade: vi.fn().mockImplementation(function () {
+  NetworkFacade: vi.fn(function () {
     return {
-      uploadMultipart: vi.fn().mockResolvedValue('multipart-upload-success'),
+      uploadMultipart: vi.fn(async () => 'multipart-upload-success'),
       upload: uploadMock,
     };
   }),
 }));
 
+// The credentials are hashed with real crypto first, so the retry timers only exist once the first attempt has run.
+const runRetryDelays = async () => {
+  await vi.waitFor(() => expect(uploadMock).toHaveBeenCalled());
+  await vi.runAllTimersAsync();
+};
+
 describe('uploadFile', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('should successfully upload a file', async () => {
     uploadMock.mockResolvedValue('upload-success');
 
@@ -46,7 +60,9 @@ describe('uploadFile', () => {
   it('should retry upload on failure and succeed on second attempt', async () => {
     uploadMock.mockRejectedValueOnce(new Error('Temporary error')).mockResolvedValue('upload-success');
 
-    const result = await uploadFile('bucket123', uploadParams);
+    const upload = uploadFile('bucket123', uploadParams);
+    await runRetryDelays();
+    const result = await upload;
 
     expect(uploadMock).toBeCalledTimes(2);
     expect(result).toBe('upload-success');
@@ -55,7 +71,9 @@ describe('uploadFile', () => {
   it('should throw ConnectionLostError if connection is lost', async () => {
     uploadMock.mockRejectedValue(new ConnectionLostError());
 
-    await expect(uploadFile('bucket123', uploadParams)).rejects.toThrow(ConnectionLostError);
+    const upload = expect(uploadFile('bucket123', uploadParams)).rejects.toThrow(ConnectionLostError);
+    await runRetryDelays();
+    await upload;
   });
 
   it('should throw an error after max retries', async () => {
@@ -64,7 +82,9 @@ describe('uploadFile', () => {
       .mockRejectedValueOnce(new Error('Temporary error'))
       .mockRejectedValueOnce(new Error('Temporary error'));
 
-    await expect(uploadFile('bucket123', uploadParams)).rejects.toThrow('Temporary error');
+    const upload = expect(uploadFile('bucket123', uploadParams)).rejects.toThrow('Temporary error');
+    await runRetryDelays();
+    await upload;
     expect(uploadMock).toBeCalledTimes(3);
   });
 });

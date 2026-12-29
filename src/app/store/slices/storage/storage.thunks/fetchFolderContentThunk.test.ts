@@ -90,10 +90,6 @@ describe('Thunk of fetch folder content', () => {
   const createFolders = (count: number) =>
     Array.from({ length: count }, (_, i) => ({ uuid: `folder-uuid-${i}`, plainName: `Folder ${i}`, id: i }));
 
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   test('When an error occurs during fetch, then an error indicating so is thrown', async () => {
     const mockError = new Error('Network error');
     const mockCastedError = { name: 'NetworkError', message: 'Network error', status: 500 };

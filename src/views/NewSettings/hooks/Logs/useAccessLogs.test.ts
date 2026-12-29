@@ -1,4 +1,4 @@
-import { vi, describe, beforeEach, it, expect, Mock } from 'vitest';
+import { vi, describe, it, expect, Mock } from 'vitest';
 import workspacesService from 'services/workspace.service';
 import { renderHook, waitFor } from '@testing-library/react';
 import { ACCESS_LOGS_DEFAULT_LIMIT, useAccessLogs } from './useAccessLogs';
@@ -26,10 +26,6 @@ vi.mock('services/error.service', () => ({
 }));
 
 describe('useAccessLogs', () => {
-  beforeEach(() => {
-    vi.resetModules();
-  });
-
   it('fetches logs on mount', async () => {
     const mockLogs = [
       { id: 'log1', type: 'login', platform: 'WEB', updatedAt: new Date() },

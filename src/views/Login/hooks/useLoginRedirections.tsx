@@ -6,6 +6,14 @@ import referralService from 'services/referral.service';
 import { workspaceThunks } from 'app/store/slices/workspaces/workspacesStore';
 import { AppDispatch } from 'app/store';
 import { wait } from 'utils/timeUtils';
+import { validate as isUuid } from 'uuid';
+
+const INVITATION_ACTIONS = ['accept', 'decline'];
+
+const isInvitationLinkValid = (invitationId: string | null, action: string | null): invitationId is string =>
+  isUuid(invitationId ?? '') && INVITATION_ACTIONS.includes(action ?? '');
+
+const isSessionExpiredError = (error: unknown): boolean => (error as { status?: number })?.status === 401;
 
 const useLoginRedirections = ({
   navigateTo,
@@ -14,8 +22,8 @@ const useLoginRedirections = ({
   showNotification,
 }: {
   navigateTo: (viewId: AppView, queryMap?: Record<string, unknown>) => void;
-  processInvitation: (isDeclineAction: boolean, sharingId: string, sharingToken: string) => Promise<void>;
-  processWorkspaceInvitation: (isDeclineAction: boolean, invitationId: string, token: string) => Promise<void>;
+  processInvitation: (isDeclineAction: boolean, sharingId: string) => Promise<void>;
+  processWorkspaceInvitation: (isDeclineAction: boolean, invitationId: string) => Promise<void>;
   showNotification: ({ text, isError }: { text: string; isError: boolean }) => void;
 }) => {
   const urlParams = new URLSearchParams(globalThis.location.search);
@@ -24,7 +32,6 @@ const useLoginRedirections = ({
   const folderuuidToRedirect = urlParams.get('folderuuid');
   const workspaceInvitationId = urlParams.get('invitationId');
 
-  const token = urlParams.get('token');
   const sharingAction = urlParams.get('action');
 
   const redirectUri = urlParams.get('redirectUri');
@@ -33,29 +40,37 @@ const useLoginRedirections = ({
   const isUniversalLinkMode = urlParams.get('universalLink') === 'true';
   const isAuthOrigin = urlParams.get('authOrigin');
 
-  const handleShareInvitation = () => {
-    if (isSharingInvitation && sharingId && token) {
-      const isDeclineAction = sharingAction === 'decline';
-
-      processInvitation(isDeclineAction, sharingId, token)
-        .then(() => {
-          navigateTo(AppView.Login);
-          const notificationText = isDeclineAction
-            ? t('modals.shareModal.invite.declinedSuccessfully')
-            : t('modals.shareModal.invite.acceptedSuccessfully');
-          showNotification({ text: notificationText, isError: false });
-        })
-        .catch(() => {
-          const notificationText = isDeclineAction
-            ? t('modals.shareModal.invite.error.declinedError')
-            : t('modals.shareModal.invite.error.acceptedError');
-          showNotification({ text: notificationText, isError: true });
-        });
+  const handleShareInvitation = async (): Promise<{ isSessionExpired: boolean }> => {
+    if (!isInvitationLinkValid(sharingId, sharingAction)) {
+      return { isSessionExpired: false };
     }
+
+    const isDeclineAction = sharingAction === 'decline';
+
+    try {
+      await processInvitation(isDeclineAction, sharingId);
+
+      const notificationText = isDeclineAction
+        ? t('modals.shareModal.invite.declinedSuccessfully')
+        : t('modals.shareModal.invite.acceptedSuccessfully');
+      showNotification({ text: notificationText, isError: false });
+    } catch (error) {
+      if (isSessionExpiredError(error)) {
+        return { isSessionExpired: true };
+      }
+
+      errorService.reportError(error);
+      const notificationText = isDeclineAction
+        ? t('modals.shareModal.invite.error.declinedError')
+        : t('modals.shareModal.invite.error.acceptedError');
+      showNotification({ text: notificationText, isError: true });
+    }
+
+    return { isSessionExpired: false };
   };
 
-  const handleWorkspaceInvitation = async (dispatch: AppDispatch) => {
-    if (workspaceInvitationId && token) {
+  const handleWorkspaceInvitation = async (dispatch: AppDispatch): Promise<{ isSessionExpired: boolean }> => {
+    if (isInvitationLinkValid(workspaceInvitationId, sharingAction)) {
       const isDeclineAction = sharingAction === 'decline';
       try {
         await workspacesService.validateWorkspaceInvitation(workspaceInvitationId);
@@ -66,27 +81,32 @@ const useLoginRedirections = ({
           isError: true,
         });
 
-        return;
+        return { isSessionExpired: false };
       }
 
       try {
-        await processWorkspaceInvitation(isDeclineAction, workspaceInvitationId, token);
+        await processWorkspaceInvitation(isDeclineAction, workspaceInvitationId);
 
-        navigateTo(AppView.Login);
         const notificationText = isDeclineAction
           ? t('preferences.workspace.members.invitationFlow.declinedSuccessfully')
           : t('preferences.workspace.members.invitationFlow.acceptedSuccessfully');
         showNotification({ text: notificationText, isError: false });
-        await wait(2000);
-        dispatch(workspaceThunks.fetchWorkspaces());
+        wait(2000)
+          .then(() => dispatch(workspaceThunks.fetchWorkspaces()))
+          .catch((error) => errorService.reportError(error));
       } catch (error) {
-        console.error('ERROR WHILE ACCEPTING OR DECLINING WORKSPACE INVITATION: ', error);
+        if (isSessionExpiredError(error)) {
+          return { isSessionExpired: true };
+        }
+        errorService.reportError(error);
         const notificationText = isDeclineAction
           ? t('preferences.workspace.members.invitationFlow.error.declinedError')
           : t('preferences.workspace.members.invitationFlow.error.acceptedError');
         showNotification({ text: notificationText, isError: true });
       }
     }
+
+    return { isSessionExpired: false };
   };
 
   const redirectWithCredentials = (

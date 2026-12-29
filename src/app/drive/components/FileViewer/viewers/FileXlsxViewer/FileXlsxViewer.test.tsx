@@ -1,5 +1,5 @@
 import { render, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { PreviewFileItem } from 'app/share/types';
 import FileXlsxViewer from './FileXlsxViewer';
 
@@ -10,10 +10,6 @@ vi.mock('xlsx-preview', () => ({ __esModule: true, default: { xlsx2Html } }));
 const file = { name: 'budget', type: 'xlsx' } as PreviewFileItem;
 
 describe('Spreadsheet preview', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   test('When the spreadsheet is shown and then closed, then the memory used by its preview is released', async () => {
     xlsx2Html.mockResolvedValue(new TextEncoder().encode('<table></table>').buffer);
     const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL');

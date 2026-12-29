@@ -31,119 +31,118 @@ const DUMMY_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 const mockSecret = '123456789QWERTY';
 const mockApi = 'https://mock';
 
+vi.mock('services/navigation.service', () => ({
+  default: {
+    isCurrentPath: vi.fn(),
+    push: vi.fn(),
+  },
+}));
+vi.mock('@internxt/analytics', () => ({
+  trackSignUp: vi.fn(),
+  trackLead: vi.fn(),
+}));
+vi.mock('app/database/services/database.service', () => ({
+  default: {
+    clear: vi.fn(),
+  },
+  DatabaseCollection: {},
+  DatabaseProvider: {},
+  LRUCacheTypes: {},
+}));
+vi.mock('app/core/factory/sdk', () => ({
+  SdkFactory: {
+    getNewApiInstance: vi.fn(() => ({
+      createAuthClient: vi.fn(() => ({
+        login: vi.fn(),
+      })),
+      createDesktopAuthClient: vi.fn(() => ({
+        login: vi.fn(),
+      })),
+    })),
+  },
+}));
+vi.mock('app/store', () => ({
+  AppDispatch: vi.fn(),
+}));
+vi.mock('app/store/slices/plan', () => ({
+  planThunks: {
+    initializeThunk: vi.fn(),
+  },
+}));
+
+vi.mock('app/store/slices/referrals', () => ({
+  referralsThunks: {
+    initializeThunk: vi.fn(),
+  },
+}));
+
+vi.mock('app/store/slices/user', () => ({
+  initializeUserThunk: vi.fn(),
+  userThunks: {
+    initializeUserThunk: vi.fn(),
+    setUserThunk: vi.fn(),
+  },
+}));
+
+vi.mock('app/store/slices/workspaces/workspacesStore', () => ({
+  workspaceThunks: {
+    fetchWorkspaces: vi.fn(),
+    checkAndSetLocalWorkspace: vi.fn(),
+  },
+}));
+
+vi.mock('app/analytics/utils', () => ({
+  getCookie: vi.fn(),
+  setCookie: vi.fn(),
+}));
+
+vi.mock('services/local-storage.service', () => ({
+  default: {
+    get: vi.fn(),
+    clear: vi.fn(),
+    clearExcept: vi.fn(),
+    set: vi.fn(),
+  },
+}));
+vi.mock('services/encrypted-storage.service', () => ({
+  default: {
+    getToken: vi.fn(),
+    setToken: vi.fn(),
+    clear: vi.fn(),
+    getUser: vi.fn(),
+  },
+}));
+vi.mock('./vpnAuth.service', () => ({
+  default: {
+    logOut: vi.fn(),
+  },
+}));
+
+vi.mock('services/error.service', () => ({
+  default: {
+    castError: vi.fn((e) => ({ message: e.message || 'Default error message' })),
+    reportError: vi.fn(),
+  },
+}));
+
+vi.mock('bip39', async () => {
+  const actual = await vi.importActual<typeof import('bip39')>('bip39');
+  return {
+    ...actual,
+    validateMnemonic: vi.fn(),
+    generateMnemonic: vi.fn(),
+  };
+});
+vi.mock('utils', () => ({
+  generateCaptchaToken: vi.fn(),
+}));
+
 beforeAll(() => {
   globalThis.Buffer = Buffer;
-
   globalThis.gtag = vi.fn();
-  vi.mock('services/navigation.service', () => ({
-    default: {
-      isCurrentPath: vi.fn(),
-      push: vi.fn(),
-    },
-  }));
-  vi.mock('@internxt/analytics', () => ({
-    trackSignUp: vi.fn(),
-    trackLead: vi.fn(),
-  }));
-  vi.mock('app/database/services/database.service', () => ({
-    default: {
-      clear: vi.fn(),
-    },
-    DatabaseCollection: {},
-    DatabaseProvider: {},
-    LRUCacheTypes: {},
-  }));
-  vi.mock('app/core/factory/sdk', () => ({
-    SdkFactory: {
-      getNewApiInstance: vi.fn(() => ({
-        createAuthClient: vi.fn(() => ({
-          login: vi.fn(),
-        })),
-        createDesktopAuthClient: vi.fn(() => ({
-          login: vi.fn(),
-        })),
-      })),
-    },
-  }));
-  vi.mock('app/store', () => ({
-    AppDispatch: vi.fn(),
-  }));
-  vi.mock('app/store/slices/plan', () => ({
-    planThunks: {
-      initializeThunk: vi.fn(),
-    },
-  }));
-
-  vi.mock('app/store/slices/referrals', () => ({
-    referralsThunks: {
-      initializeThunk: vi.fn(),
-    },
-  }));
-
-  vi.mock('app/store/slices/user', () => ({
-    initializeUserThunk: vi.fn(),
-    userThunks: {
-      initializeUserThunk: vi.fn(),
-      setUserThunk: vi.fn(),
-    },
-  }));
-
-  vi.mock('app/store/slices/workspaces/workspacesStore', () => ({
-    workspaceThunks: {
-      fetchWorkspaces: vi.fn(),
-      checkAndSetLocalWorkspace: vi.fn(),
-    },
-  }));
-
-  vi.mock('app/analytics/utils', () => ({
-    getCookie: vi.fn(),
-    setCookie: vi.fn(),
-  }));
-
-  vi.mock('services/local-storage.service', () => ({
-    default: {
-      get: vi.fn(),
-      clear: vi.fn(),
-      clearExcept: vi.fn(),
-      set: vi.fn(),
-    },
-  }));
-  vi.mock('services/encrypted-storage.service', () => ({
-    default: {
-      getToken: vi.fn(),
-      setToken: vi.fn(),
-      clear: vi.fn(),
-      getUser: vi.fn(),
-    },
-  }));
-  vi.mock('./vpnAuth.service', () => ({
-    default: {
-      logOut: vi.fn(),
-    },
-  }));
-
-  vi.mock('services/error.service', () => ({
-    default: {
-      castError: vi.fn().mockImplementation((e) => ({ message: e.message || 'Default error message' })),
-      reportError: vi.fn(),
-    },
-  }));
-
-  vi.mock('bip39', async () => {
-    const actual = await vi.importActual<typeof import('bip39')>('bip39');
-    return {
-      ...actual,
-      validateMnemonic: vi.fn(),
-      generateMnemonic: vi.fn(),
-    };
-  });
-  vi.mock('utils', () => ({
-    generateCaptchaToken: vi.fn(),
-  }));
 });
 
 beforeEach(() => {
-  vi.resetModules();
   vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
     if (key === 'newApi') return mockApi;
     if (key === 'secret') return mockSecret;
@@ -599,10 +598,6 @@ describe('Change password', () => {
 });
 
 describe('updateCredentialsWithToken', () => {
-  beforeEach(() => {
-    (validateMnemonic as any).mockReset();
-  });
-
   it('should successfully update credentials with token and without backup data', async () => {
     const mockToken = 'test-reset-token';
     const mockNewPassword = 'newPassword123';
@@ -969,24 +964,11 @@ describe('Security and validation', () => {
 
   describe('readReferalCookie', () => {
     it('reads referral code from cookies', () => {
-      const originalCookie = document.cookie;
-
-      Object.defineProperty(document, 'cookie', {
-        writable: true,
-        value: 'REFERRAL=ABC123; other=value',
-      });
+      vi.spyOn(document, 'cookie', 'get').mockReturnValue('REFERRAL=ABC123; other=value');
       expect(authService.readReferalCookie()).toBe('ABC123');
 
-      Object.defineProperty(document, 'cookie', {
-        writable: true,
-        value: 'other=value',
-      });
+      vi.spyOn(document, 'cookie', 'get').mockReturnValue('other=value');
       expect(authService.readReferalCookie()).toBeUndefined();
-
-      Object.defineProperty(document, 'cookie', {
-        writable: true,
-        value: originalCookie,
-      });
     });
   });
 });
@@ -1098,6 +1080,23 @@ describe('logOut', () => {
       });
     });
 
+    it('When the session ends while answering an invitation, then the invitation is kept in the login page', async () => {
+      mockCurrentPath(AppView.Login);
+      globalThis.history.replaceState(
+        {},
+        '',
+        '/login?sharingId=sharing&invitationId=invitation&action=accept&token=old',
+      );
+
+      await authService.logOut();
+
+      expect(navigationService.push).toHaveBeenCalledWith(AppView.Login, {
+        sharingId: 'sharing',
+        invitationId: 'invitation',
+        action: 'accept',
+      });
+    });
+
     it('should give priority to the given login params over the preserved url params', async () => {
       mockCurrentPath(AppView.Drive);
       globalThis.history.replaceState({}, '', '/?redirectUri=/preserved&authOrigin=web');
@@ -1203,6 +1202,7 @@ describe('getPasswordDetails', () => {
 
 describe('recoverAccountWithBackupKey', () => {
   it('should restore account access using legacy backup key', async () => {
+    vi.mocked(validateMnemonic).mockReturnValue(true);
     const mockAuthClient = {
       legacyRecoverAccount: vi.fn().mockResolvedValue(undefined),
     };
@@ -1217,6 +1217,7 @@ describe('recoverAccountWithBackupKey', () => {
   });
 
   it('should restore account access using modern backup key with encryption keys', async () => {
+    vi.mocked(validateMnemonic).mockReturnValue(true);
     const mockAuthClient = {
       changePasswordWithLinkV2: vi.fn().mockResolvedValue(undefined),
     };
@@ -1470,6 +1471,7 @@ describe('authService default export', () => {
   });
 
   it('should reset account with token and new password', async () => {
+    vi.mocked(validateMnemonic).mockReturnValue(true);
     const mockAuthClient = {
       resetAccountWithToken: vi.fn().mockResolvedValue(undefined),
     };

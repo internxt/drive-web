@@ -37,7 +37,7 @@ vi.mock('app/store/slices/storage/storage.thunks/renameItemsThunk', () => ({
 }));
 
 vi.mock('services/drag-and-drop.service', () => ({
-  transformDraggedItems: vi.fn().mockResolvedValue({ rootList: [], files: [] }),
+  transformDraggedItems: vi.fn(async () => ({ rootList: [], files: [] })),
 }));
 
 const createMockBreadcrumbItem = (overrides?: Partial<BreadcrumbItemData>): BreadcrumbItemData => ({
@@ -88,10 +88,8 @@ const createMockDriveItem = (overrides?: Partial<DriveItemData>): DriveItemData 
 const mockDispatch = vi.fn() as unknown as AppDispatch;
 
 beforeEach(() => {
-  vi.clearAllMocks();
   vi.spyOn(notificationsService, 'show').mockReturnValue(undefined as never);
   vi.spyOn(errorService, 'reportError').mockReturnValue();
-  vi.resetModules();
 });
 
 describe('getItemsToMove', () => {

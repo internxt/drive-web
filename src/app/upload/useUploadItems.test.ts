@@ -70,7 +70,6 @@ const dispatchedActions = () => dispatch.mock.calls.map(([action]) => action);
 
 describe('Uploading items into the Drive the user is in', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.spyOn(notificationsService, 'show').mockReturnValue('toast-id');
     vi.spyOn(planThunks, 'fetchUsageThunk').mockReturnValue({ type: 'fetchUsage' } as never);
     vi.spyOn(planThunks, 'fetchBusinessLimitUsageThunk').mockReturnValue({ type: 'fetchBusinessLimitUsage' } as never);

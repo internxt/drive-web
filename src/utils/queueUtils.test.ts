@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { QueueObject } from 'async';
 import { QueueUtilsService } from './queueUtils';
 
@@ -7,19 +7,11 @@ describe('QueueUtilsService', () => {
   const service = QueueUtilsService.instance;
 
   const mockMemory = (usedHeap: number, heapLimit: number) => {
-    Object.defineProperty(globalThis.window, 'performance', {
-      value: { memory: { usedJSHeapSize: usedHeap, jsHeapSizeLimit: heapLimit } },
-      writable: true,
-      configurable: true,
-    });
+    vi.stubGlobal('performance', { memory: { usedJSHeapSize: usedHeap, jsHeapSizeLimit: heapLimit } });
   };
 
   beforeEach(() => {
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    consoleWarnSpy.mockRestore();
   });
 
   describe('Getting the concurrency depending on the browser performance', () => {
@@ -50,22 +42,15 @@ describe('QueueUtilsService', () => {
     });
 
     it('should handle missing performance.memory API gracefully', () => {
-      Object.defineProperty(globalThis.window, 'performance', {
-        value: {},
-        writable: true,
-        configurable: true,
-      });
+      vi.stubGlobal('performance', {});
 
       expect(service.getConcurrencyUsingPerformance(5, 10)).toBe(5);
       expect(consoleWarnSpy).toHaveBeenCalledWith('Memory usage control is not available');
     });
 
     it('should handle performance API errors gracefully', () => {
-      Object.defineProperty(globalThis.window, 'performance', {
-        get: () => {
-          throw new Error('Performance API error');
-        },
-        configurable: true,
+      vi.spyOn(window, 'performance', 'get').mockImplementation(() => {
+        throw new Error('Performance API error');
       });
 
       expect(service.getConcurrencyUsingPerformance(5, 10)).toBe(5);
