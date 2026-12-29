@@ -4,21 +4,34 @@ import authService, { generateNew2FA } from 'services/auth.service';
 import { Button, Copyable, Input, Loader, Modal } from '@internxt/ui';
 import appStoreIcon from 'app/../assets/icons/app-store.svg';
 import playStoreIcon from 'app/../assets/icons/play-store.svg';
-import useEffectAsync from 'hooks/useEffectAsync';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import { useTranslationContext } from 'app/i18n/provider/TranslationProvider';
 import errorService from 'services/error.service';
+
+const INVALID_2FA_CODE_MESSAGE = 'Invalid 2FA code';
 
 const TwoFactorAuthenticationEnableModal = ({
   isOpen,
   onClose,
   onEnabled,
+  password,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onEnabled: () => void;
+  password: string;
 }): JSX.Element => {
   const { translate } = useTranslationContext();
+
+  const showErrorToast = (err: unknown) => {
+    const { message, requestId } = errorService.castError(err);
+    notificationsService.show({
+      text: message || translate('error.serverError'),
+      type: ToastType.Error,
+      requestId,
+    });
+  };
+
   useEffect(() => {
     if (isOpen) {
       setStep(0);
@@ -53,11 +66,24 @@ const TwoFactorAuthenticationEnableModal = ({
 
   const [qr, setQR] = useState<null | { img: string; key: string }>(null);
 
-  useEffectAsync(async () => {
+  useEffect(() => {
     if (!isOpen) return;
 
-    const { qr: img, backupKey: key } = await generateNew2FA();
-    setQR({ img, key });
+    let cancelled = false;
+    generateNew2FA()
+      .then(({ qr: img, backupKey: key }) => {
+        if (!cancelled) setQR({ img, key });
+      })
+      .catch((err) => {
+        errorService.reportError(err);
+        if (cancelled) return;
+        showErrorToast(err);
+        onClose();
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen]);
 
   const qrStep = (
@@ -101,13 +127,18 @@ const TwoFactorAuthenticationEnableModal = ({
     if (qr) {
       try {
         setActivateState('loading');
-        await authService.store2FA(qr.key, activateValue);
+        await authService.store2FA(qr.key, activateValue, password);
         notificationsService.show({ text: translate('success.twoFactorAuthActivated'), type: ToastType.Success });
         onEnabled();
         onClose();
       } catch (err) {
         errorService.reportError(err);
-        setActivateState('error');
+        if (errorService.castError(err).message === INVALID_2FA_CODE_MESSAGE) {
+          setActivateState('error');
+        } else {
+          setActivateState('ready');
+          showErrorToast(err);
+        }
       }
     }
   }
