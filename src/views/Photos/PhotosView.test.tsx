@@ -1878,6 +1878,7 @@ describe('Photos view', () => {
       await tick('IMG_LIVE.HEIC');
       moveSelectionToTrash();
       await waitFor(() => expect(screen.queryByRole('img', { name: 'IMG_LIVE.HEIC' })).not.toBeInTheDocument());
+      expect(await screen.findByRole('img', { name: 'IMG_OCTOBER.jpg' })).toBeInTheDocument();
       const foldersRequestedBeforeUndo = requestedFolders().length;
 
       await undo();
