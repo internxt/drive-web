@@ -145,6 +145,11 @@ const DriveExplorerListItem = ({ item, isTrash }: DriveExplorerItemProps): JSX.E
       role="none"
       className={itemClassNames}
       onClick={onItemClicked}
+      onMouseDown={(e) => {
+        if (e.shiftKey) {
+          e.preventDefault();
+        }
+      }}
       onDoubleClick={isInteractive ? onItemDoubleClicked : undefined}
       data-test={`${basicFileDataTest}-parent`}
     >

@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useRef } from 'react';
+import React, { FC, useEffect, useMemo, useRef } from 'react';
 import { connect } from 'react-redux';
 import { useAppDispatch } from 'app/store/hooks';
 import { fetchSortedFolderContentThunk } from 'app/store/slices/storage/storage.thunks/fetchSortedFolderContentThunk';
@@ -8,6 +8,8 @@ import { Grid } from '@internxt/ui';
 import DriveGridItemSkeleton from '../../DriveGridItemSkeleton';
 import EditItemNameDialog from 'app/drive/components/EditItemNameDialog/EditItemNameDialog';
 import DriveExplorerGridItem from './DriveExplorerGridItem';
+import { ShiftSelectionProvider } from 'views/Drive/contexts/ShiftSelectionContext';
+import { getGridVisualOrder } from '../helpers/gridVisualOrder';
 
 interface DriveExplorerGridProps {
   folderId: string;
@@ -26,13 +28,6 @@ const DriveExplorerGrid: FC<DriveExplorerGridProps> = (props: DriveExplorerGridP
   const [editNameItem, setEditNameItem] = React.useState<DriveItemData | null>(null);
   const dispatch = useAppDispatch();
 
-  function itemsList(): JSX.Element[] {
-    return props.items.map((item) => {
-      const itemKey = `${item.isFolder ? 'folder' : 'file'}-${item.uuid}`;
-      return <DriveExplorerGridItem setEditNameItem={setEditNameItem} key={itemKey} item={item} />;
-    });
-  }
-
   function handleMouseEnter() {
     props.onHoverListItems?.(true);
   }
@@ -41,45 +36,27 @@ const DriveExplorerGrid: FC<DriveExplorerGridProps> = (props: DriveExplorerGridP
     props.onHoverListItems?.(false);
   }
 
-  function itemsFileList(): JSX.Element[] {
-    return props.items
-      .filter((item) => !item.isFolder)
-      .map((item) => {
-        const itemParentId = item.parentId || item.folderId;
-        const itemKey = `'file'-${item.uuid}-${itemParentId}`;
+  function itemsVisualList(items: DriveItemData[]): JSX.Element[] {
+    return items.map((item) => {
+      const itemParentId = item.parentId || item.folderId;
+      const itemKey = `'${item.isFolder ? 'folder' : 'file'}'-${item.uuid}-${itemParentId}`;
 
-        return (
-          <DriveExplorerGridItem
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            setEditNameItem={setEditNameItem}
-            key={itemKey}
-            item={item}
-          />
-        );
-      });
-  }
-
-  function itemsFolderList(): JSX.Element[] {
-    return props.items
-      .filter((item) => item.isFolder)
-      .map((item) => {
-        const itemParentId = item.parentId || item.folderId;
-        const itemKey = `'folder'-${item.uuid}-${itemParentId}`;
-
-        return (
-          <DriveExplorerGridItem
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            setEditNameItem={setEditNameItem}
-            key={itemKey}
-            item={item}
-          />
-        );
-      });
+      return (
+        <DriveExplorerGridItem
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          setEditNameItem={setEditNameItem}
+          key={itemKey}
+          item={item}
+        />
+      );
+    });
   }
 
   const { isLoading, onEndOfScroll, hasMoreItems } = props;
+
+  // Visual order matches render order: folders first, then files
+  const visualItems = useMemo(() => getGridVisualOrder(props.items), [props.items]);
 
   const isFirstLoad = useRef(true);
 
@@ -90,7 +67,7 @@ const DriveExplorerGrid: FC<DriveExplorerGridProps> = (props: DriveExplorerGridP
   }, [isLoading, isFirstLoad]);
 
   return (
-    <>
+    <ShiftSelectionProvider items={visualItems} toggleOnModifierClick={true}>
       {isLoading && isFirstLoad.current ? (
         <Grid className="grow">{loadingSkeleton()}</Grid>
       ) : (
@@ -112,7 +89,7 @@ const DriveExplorerGrid: FC<DriveExplorerGridProps> = (props: DriveExplorerGridP
             />
           )}
           <InfiniteScroll
-            dataLength={itemsList().length}
+            dataLength={visualItems.length}
             next={onEndOfScroll}
             hasMore={hasMoreItems}
             loader={<Grid>{loadingSkeleton()}</Grid>}
@@ -121,14 +98,11 @@ const DriveExplorerGrid: FC<DriveExplorerGridProps> = (props: DriveExplorerGridP
             style={{ overflow: 'visible' }}
             scrollThreshold={0.6}
           >
-            <Grid>
-              {itemsFolderList()}
-              {itemsFileList()}
-            </Grid>
+            <Grid>{itemsVisualList(visualItems)}</Grid>
           </InfiniteScroll>
         </div>
       )}
-    </>
+    </ShiftSelectionProvider>
   );
 };
 

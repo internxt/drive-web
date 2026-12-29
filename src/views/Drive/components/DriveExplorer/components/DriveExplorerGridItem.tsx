@@ -97,6 +97,11 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
         group relative box-border rounded-lg p-4 hover:bg-gray-1`}
       onContextMenu={handleRightClick}
       onClick={onItemClicked}
+      onMouseDown={(e) => {
+        if (e.shiftKey) {
+          e.preventDefault();
+        }
+      }}
       onDoubleClick={onItemDoubleClicked}
       onMouseEnter={props.onMouseEnter}
       onMouseLeave={props.onMouseLeave}
@@ -109,6 +114,11 @@ const DriveExplorerGridItem = (props: DriveExplorerItemProps): JSX.Element => {
             <MenuButton
               id="dropdown-basic"
               ref={itemButton}
+              onClick={(e) => {
+                if (isItemSelected(item)) {
+                  e.stopPropagation();
+                }
+              }}
               className="h-5 w-5 cursor-pointer rounded-1/2 bg-white font-bold text-primary opacity-0 transition group-hover:opacity-100 outline-none"
             >
               <UilEllipsisH className="h-full w-full" />

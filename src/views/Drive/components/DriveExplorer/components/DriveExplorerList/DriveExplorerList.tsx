@@ -38,6 +38,8 @@ import {
 import { List } from '@internxt/ui';
 import { DownloadManager } from 'app/network/DownloadManager';
 import { useVersionHistoryMenuConfig } from 'views/Drive/hooks/useVersionHistoryMenuConfig';
+import { updateAnchorOnSelect } from 'views/Drive/hooks/useShiftSelection';
+import { ShiftSelectionProvider, useShiftSelectionContext } from 'views/Drive/contexts/ShiftSelectionContext';
 import { useMoveItems } from 'hooks/moveItems/useMoveItems';
 import { getDriveItemId } from 'utils/driveItemsUtils';
 
@@ -109,7 +111,7 @@ const resetDriveOrder = ({
   dispatch(fetchSortedFolderContentThunk(currentFolderId));
 };
 
-const DriveExplorerList: React.FC<DriveExplorerListProps> = memo((props) => {
+const DriveExplorerListContent: React.FC<DriveExplorerListProps> = memo((props) => {
   const {
     dispatch,
     isLoading,
@@ -125,6 +127,7 @@ const DriveExplorerList: React.FC<DriveExplorerListProps> = memo((props) => {
   const selectedWorkspace = useSelector(workspacesSelectors.getSelectedWorkspace);
   const workspaceCredentials = useAppSelector(workspacesSelectors.getWorkspaceCredentials);
   const [editNameItem, setEditNameItem] = useState<DriveItemData | null>(null);
+  const shiftSelectionContext = useShiftSelectionContext();
   const { restoreItemFromTrash, restoreItemsFromTrash } = useMoveItems();
 
   const isWorkspaceSelected = !!selectedWorkspace;
@@ -154,6 +157,10 @@ const DriveExplorerList: React.FC<DriveExplorerListProps> = memo((props) => {
     const deselectedItems = findUniqueItems<DriveItemData>(updatedSelectedItems, props.selectedItems);
     dispatch(storageActions.deselectItems(deselectedItems));
     dispatch(storageActions.selectItems(updatedSelectedItems));
+
+    if (shiftSelectionContext) {
+      updateAnchorOnSelect(shiftSelectionContext.anchorRef, changes);
+    }
   };
 
   const currentFolderId = useAppSelector(storageSelectors.currentFolderId);
@@ -567,6 +574,12 @@ const DriveExplorerList: React.FC<DriveExplorerListProps> = memo((props) => {
     </div>
   );
 });
+
+const DriveExplorerList: React.FC<DriveExplorerListProps> = memo((props) => (
+  <ShiftSelectionProvider items={props.items} toggleOnModifierClick={false}>
+    <DriveExplorerListContent {...props} />
+  </ShiftSelectionProvider>
+));
 
 export default connect((state: RootState) => ({
   selectedItems: state.storage.selectedItems,

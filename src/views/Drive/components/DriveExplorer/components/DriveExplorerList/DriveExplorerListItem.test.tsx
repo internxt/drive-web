@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { FileStatus } from '@internxt/sdk/dist/drive/storage/types';
 import { getDriveItemData } from 'testUtils/fixtures/drive.fixtures';
 import DriveExplorerListItem from './DriveExplorerListItem';
@@ -65,4 +65,24 @@ describe('Trash list item location', () => {
     expect(screen.getByText('Holidays')).toBeInTheDocument();
     expect(screen.queryByText('sideNav.photos')).not.toBeInTheDocument();
   });
+});
+
+describe('Row mouse down', () => {
+  afterEach(cleanup);
+
+  test.each([
+    { description: 'with shift', shiftKey: true, isPrevented: true },
+    { description: 'without shift', shiftKey: false, isPrevented: false },
+  ])(
+    'When the row is pressed $description, then the default is prevented: $isPrevented',
+    ({ shiftKey, isPrevented }) => {
+      const { container } = renderTrashItem({});
+      const row = container.querySelector('[data-test$="-parent"]') as HTMLElement;
+      const event = createEvent.mouseDown(row, { shiftKey });
+
+      fireEvent(row, event);
+
+      expect(event.defaultPrevented).toBe(isPrevented);
+    },
+  );
 });
