@@ -40,7 +40,6 @@ describe('Refreshing the plan after the subscription changes', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.restoreAllMocks();
     mockDispatch.mockReset();
   });
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { ActionReducerMapBuilder } from '@reduxjs/toolkit';
 import { StorageState } from 'app/store/slices/storage/storage.model';
 import { AppConfig } from 'app/core/types';
@@ -29,10 +29,6 @@ vi.mock('app/store/slices/storage', () => ({
 describe('fetchRecentsThunk', () => {
   const dispatch = vi.fn();
   const getState = vi.fn();
-
-  beforeEach(() => {
-    vi.restoreAllMocks();
-  });
 
   it('should load recent files and update the store with decrypted names', async () => {
     const { fetchRecentsThunk } = await import('./fetchRecentsThunk');

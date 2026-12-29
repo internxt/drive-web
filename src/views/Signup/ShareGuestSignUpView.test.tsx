@@ -77,7 +77,7 @@ vi.mock('./components/SignupForm', () => ({
 }));
 
 vi.mock('./hooks/useSignup', () => ({
-  useSignUp: vi.fn().mockReturnValue({ doRegisterPreCreatedUser: vi.fn() }),
+  useSignUp: vi.fn(() => ({ doRegisterPreCreatedUser: vi.fn() })),
 }));
 
 vi.mock('./hooks/useGuestSignupState', () => ({
@@ -104,9 +104,9 @@ vi.mock('./hooks/useGuestSignupState', () => ({
 }));
 
 vi.mock('./hooks/useInvitationValidation', () => ({
-  useInvitationValidation: vi.fn().mockReturnValue({
+  useInvitationValidation: vi.fn(() => ({
     invitationValidation: { isLoading: false, isValid: true },
-  }),
+  })),
 }));
 
 vi.mock('components/PasswordStrengthIndicator', () => ({
@@ -115,7 +115,7 @@ vi.mock('components/PasswordStrengthIndicator', () => ({
 
 vi.mock('services/error.service', () => ({
   default: {
-    castError: vi.fn().mockImplementation((e) => ({ message: e.message || 'Default error message' })),
+    castError: vi.fn((e) => ({ message: e.message || 'Default error message' })),
     reportError: vi.fn(),
   },
 }));
@@ -139,11 +139,7 @@ vi.mock('services/navigation.service', () => ({
 }));
 
 vi.mock('app/i18n/provider/TranslationProvider', () => ({
-  useTranslationContext: vi.fn().mockReturnValue({
-    translate: vi.fn().mockImplementation((value: string) => {
-      return value;
-    }),
-  }),
+  useTranslationContext: () => ({ translate: (value: string) => value }),
 }));
 
 vi.mock('components', () => ({
@@ -152,7 +148,7 @@ vi.mock('components', () => ({
 }));
 
 vi.mock('query-string', () => {
-  const parse = vi.fn().mockImplementation((input: string) => input);
+  const parse = vi.fn((input: string) => input);
   return { default: { parse }, parse };
 });
 
@@ -192,14 +188,14 @@ vi.mock('../../utils', () => ({
 
 vi.mock('services/workspace.service', () => ({
   default: {
-    validateWorkspaceInvitation: vi.fn().mockImplementation(() => {
+    validateWorkspaceInvitation: vi.fn(() => {
       return true;
     }),
   },
 }));
 
 vi.mock('app/store/hooks', () => ({
-  useAppDispatch: vi.fn().mockReturnValue(vi.fn()),
+  useAppDispatch: vi.fn(() => vi.fn()),
 }));
 
 vi.mock('app/store/slices/plan', () => ({
@@ -223,7 +219,6 @@ vi.mock('app/store/slices/user', () => ({
 
 describe('onSubmit', () => {
   beforeEach(() => {
-    vi.resetModules();
     vi.spyOn(envService, 'getVariable').mockImplementation((key) => {
       if (key === 'newApi') return mockApi;
       if (key === 'secret') return mockSecret;

@@ -48,12 +48,11 @@ vi.mock('../app/core/factory/sdk', () => ({
 }));
 
 vi.mock('utils', () => ({
-  generateCaptchaToken: vi.fn().mockResolvedValue('mocked-captcha-token'),
+  generateCaptchaToken: vi.fn(async () => 'mocked-captcha-token'),
 }));
 
 describe('userService', () => {
   beforeEach(() => {
-    vi.resetModules();
     vi.spyOn(encryptedStorageService, 'getToken').mockReturnValue(testToken);
   });
 

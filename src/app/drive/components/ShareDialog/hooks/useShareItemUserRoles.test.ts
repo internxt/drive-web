@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { describe, expect, vi, beforeEach, test, afterEach } from 'vitest';
+import { describe, expect, vi, beforeEach, test } from 'vitest';
 import { useShareItemUserRoles } from './useShareItemUserRoles';
 import shareService from 'app/share/services/share.service';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
@@ -83,10 +83,6 @@ describe('Share Items User Roles', () => {
       },
       dispatch: mockDispatch,
     });
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('Change Item Access', () => {

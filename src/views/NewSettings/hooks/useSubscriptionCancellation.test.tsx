@@ -1,5 +1,5 @@
 import { renderHook, act } from '@testing-library/react';
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import longNotificationsService from 'app/notifications/services/longNotification.service';
@@ -42,6 +42,10 @@ describe('Subscription Cancellation - Custom Hook', () => {
     longNotificationShowSpy = vi.spyOn(longNotificationsService, 'show').mockImplementation(() => '');
     vi.spyOn(errorService, 'reportError').mockImplementation(() => undefined);
     vi.spyOn(errorService, 'castError').mockReturnValue({ requestId: 'request-id' } as any);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   describe('Cancelling subscription', () => {

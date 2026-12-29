@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { corsMaskedErrorInterceptor } from './corsErrorInterceptor';
 
@@ -16,10 +16,6 @@ describe('corsMaskedErrorInterceptor', () => {
 
   beforeEach(() => {
     vi.stubGlobal('navigator', { onLine: true });
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   it('When a CORS-masked network error occurs while online, then it converts it to a 429 response', async () => {

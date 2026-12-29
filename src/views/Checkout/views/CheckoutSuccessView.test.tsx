@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   navigationPush: vi.fn(),
   retrievePaymentIntent: vi.fn(),
   retrieveSetupIntent: vi.fn(),
-  sendPurchaseEvents: vi.fn().mockResolvedValue(undefined),
+  sendPurchaseEvents: vi.fn(async () => undefined),
   userStoragePolling: vi.fn(),
   notificationsShow: vi.fn(),
   isProduction: vi.fn(() => true),
@@ -48,10 +48,10 @@ vi.mock('app/notifications/services/notifications.service', () => ({
 }));
 vi.mock('../services', () => ({
   paymentService: {
-    getStripe: vi.fn().mockResolvedValue({
+    getStripe: vi.fn(async () => ({
       retrievePaymentIntent: mocks.retrievePaymentIntent,
       retrieveSetupIntent: mocks.retrieveSetupIntent,
-    }),
+    })),
   },
 }));
 

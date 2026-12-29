@@ -7,7 +7,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import _ from 'utils/lodash';
 
 import { act } from 'react-dom/test-utils';
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import { describe, expect, it, Mock, vi } from 'vitest';
 import newStorageService from 'app/drive/services/new-storage.service';
 import { DriveItemData } from 'app/drive/types';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
@@ -49,10 +49,6 @@ describe('useBackupsPagination', () => {
   ).length;
   const FOLDER_CONTENT_2_LENGTH = FOLDER_CONTENT_2.files.length;
   const TOTAL_LENGTH = FOLDER_CONTENT_1_LENGTH + FOLDER_CONTENT_2_LENGTH;
-
-  beforeEach(() => {
-    vi.resetModules();
-  });
 
   it('Should not fetch more items as there are less than 50 items in total', async () => {
     (newStorageService.getFolderContentByUuid as Mock).mockReturnValue([

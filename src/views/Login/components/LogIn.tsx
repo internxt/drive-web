@@ -1,4 +1,4 @@
-import { auth } from '@internxt/lib';
+import { auth, TokenStatus } from '@internxt/lib';
 import QueryString from 'qs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -37,6 +37,16 @@ const showNotification = ({ text, isError }: { text: string; isError: boolean })
   });
 };
 
+const hasActiveSession = () => {
+  const token = encryptedStorageService.getToken();
+  if (!token) {
+    return false;
+  }
+
+  const tokenStatus = auth.validateTokenAndCheckExpiration(token);
+  return tokenStatus !== TokenStatus.INVALID && tokenStatus !== TokenStatus.EXPIRED;
+};
+
 export default function LogIn(): JSX.Element {
   const { translate } = useTranslationContext();
   const dispatch = useAppDispatch();
@@ -73,10 +83,11 @@ export default function LogIn(): JSX.Element {
 
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
-  useEffect(() => {
-    handleShareInvitation();
-    handleWorkspaceInvitation(dispatch);
-  }, []);
+  const answerInvitation = async (): Promise<{ isSessionExpired: boolean }> => {
+    const shareInvitation = await handleShareInvitation();
+    const workspaceInvitation = await handleWorkspaceInvitation(dispatch);
+    return { isSessionExpired: shareInvitation.isSessionExpired || workspaceInvitation.isSessionExpired };
+  };
 
   useEffect(() => {
     if (autoSubmit.enabled && autoSubmit.credentials) {
@@ -85,9 +96,14 @@ export default function LogIn(): JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (user && mnemonic && !isOAuthFlow) {
+    if (user && mnemonic && !isOAuthFlow && hasActiveSession()) {
       (async () => {
         await dispatch(userThunks.setUserThunk(user));
+        const { isSessionExpired } = await answerInvitation();
+        if (isSessionExpired) {
+          return;
+        }
+
         redirectWithCredentials(
           user,
           mnemonic,
@@ -174,7 +190,7 @@ export default function LogIn(): JSX.Element {
     }
   };
 
-  const handleSuccessfulAuth = (user: UserSettings, mnemonic: string): void => {
+  const handleSuccessfulAuth = async (user: UserSettings, mnemonic: string): Promise<void> => {
     const newToken = encryptedStorageService.getToken();
 
     if (!newToken) {
@@ -202,6 +218,11 @@ export default function LogIn(): JSX.Element {
       vpnAuthService.logIn(newToken);
     }
 
+    const { isSessionExpired } = await answerInvitation();
+    if (isSessionExpired) {
+      return;
+    }
+
     redirectWithCredentials(user, mnemonic, { universalLinkMode: isUniversalLinkMode, isSharingInvitation });
   };
 
@@ -227,7 +248,7 @@ export default function LogIn(): JSX.Element {
         };
 
         const { user, mnemonic } = await authenticateUser(authParams);
-        handleSuccessfulAuth(user, mnemonic);
+        await handleSuccessfulAuth(user, mnemonic);
       } else {
         setShowTwoFactor(true);
         setLoginError([]);

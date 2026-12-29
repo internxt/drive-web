@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import useBeforeUnload from './useBeforeUnload';
 
 vi.mock('../app/tasks/services/tasks.service', () => ({
@@ -9,7 +9,7 @@ vi.mock('../app/tasks/services/tasks.service', () => ({
 }));
 
 vi.mock('i18next', () => ({
-  t: vi.fn().mockReturnValue('reload-page-message'),
+  t: vi.fn(() => 'reload-page-message'),
 }));
 
 import tasksService from '../app/tasks/services/tasks.service';
@@ -31,11 +31,6 @@ describe('useBeforeUnload', () => {
   beforeEach(() => {
     addEventListenerSpy = vi.spyOn(window, 'addEventListener');
     removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
-  });
-
-  afterEach(() => {
-    addEventListenerSpy.mockRestore();
-    removeEventListenerSpy.mockRestore();
   });
 
   test('When the hook mounts, then a beforeunload listener is registered and removed on unmount', () => {

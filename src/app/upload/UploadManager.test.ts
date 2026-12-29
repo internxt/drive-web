@@ -471,7 +471,6 @@ describe('Uploading folders', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   test('When a folder tree is uploaded, then each folder is created inside its parent and each file inside its folder', async () => {
@@ -646,7 +645,6 @@ describe('Uploading a folder that already exists', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   const runUntilItSettles = async (upload: Promise<UploadResult>) => {
@@ -1001,7 +999,6 @@ describe('Pausing an upload', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   test('When a file is paused before it starts, then it neither starts nor ends until it is resumed', async () => {

@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import iconService from 'app/drive/services/icon.service';
 import sizeService from 'app/drive/services/size.service';
-import network from 'app/network';
-import shareService from 'app/share/services/share.service';
+import shareService, { PublicSharedFile } from 'app/share/services/share.service';
+import { PublicSharingAuth } from 'app/share/types';
 import { TaskProgress } from 'app/tasks/types';
 import { useEffect, useState } from 'react';
 import { match } from 'react-router';
@@ -18,7 +18,6 @@ import { CheckIcon, DownloadSimpleIcon, EyeIcon } from '@phosphor-icons/react';
 import notificationsService, { ToastType } from 'app/notifications/services/notifications.service';
 import './components/ShareView.scss';
 
-import { ShareTypes } from '@internxt/sdk/dist/drive';
 import { PublicSharedItemInfo, SharingMeta } from '@internxt/sdk/dist/drive/share/types';
 import errorService from 'services/error.service';
 import { binaryStreamToBlob } from 'services/stream.service';
@@ -165,33 +164,28 @@ export default function ShareFileView(props: Readonly<ShareViewProps>): JSX.Elem
     }
   };
 
-  const isEmptySharedFile = !info?.encryptionKey || Number(info?.item?.size) === 0 || !info?.item?.fileId;
+  const sharingAuth: PublicSharingAuth = { sharingId, code, accessToken: info?.accessToken ?? undefined };
+  const sharedFile: PublicSharedFile = {
+    uuid: info?.item?.uuid,
+    fileId: info?.item?.fileId,
+    size: Number(info?.item?.size),
+  };
+  const isEmptySharedFile = sharedFile.size === 0 || !sharedFile.fileId;
 
-  function getBlob(abortController: AbortController): Promise<Blob> {
+  async function getBlob(abortController: AbortController): Promise<Blob> {
     if (isEmptySharedFile) {
       setBlobProgress(1);
-      return Promise.resolve(new Blob([]));
+      return new Blob([]);
     }
 
-    const fileInfo = info as unknown as ShareTypes.ShareLink;
-
-    const encryptionKey = fileInfo.encryptionKey;
-
-    const readable = network.downloadFile({
-      bucketId: fileInfo.item.bucket,
-      fileId: fileInfo.item?.fileId,
-      encryptionKey: Buffer.from(encryptionKey, 'hex'),
-      token: fileInfo.itemToken,
-      options: {
-        abortController,
-        notifyProgress: (totalBytes, downloadedBytes) => {
-          const progress = downloadedBytes / totalBytes;
-          setBlobProgress(progress);
-        },
-      },
+    const fileStream = await shareService.getPublicSharedFileStream({
+      sharingAuth,
+      file: sharedFile,
+      abortController,
+      onProgress: setBlobProgress,
     });
 
-    return readable.then(binaryStreamToBlob);
+    return binaryStreamToBlob(fileStream);
   }
 
   function onDownloadFromPreview() {
@@ -201,13 +195,8 @@ export default function ShareFileView(props: Readonly<ShareViewProps>): JSX.Elem
 
   const saveFile = (abortController: AbortController): Promise<void> =>
     shareService.downloadPublicSharedFile({
-      file: {
-        bucketId: info.item.bucket,
-        fileId: info.item.fileId,
-        size: Number(info.item.size),
-        encryptionKey: info.encryptionKey,
-        token: info.itemToken,
-      },
+      sharingAuth,
+      file: sharedFile,
       filename: getFormatFileName(),
       abortController,
       onProgress: (downloadedRatio) => {

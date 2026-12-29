@@ -14,7 +14,6 @@ describe('getUniqueFilename', () => {
   let renameIfNeededSpy;
 
   beforeEach(() => {
-    vi.resetModules();
     renameIfNeededSpy = vi.spyOn(internxtLib.items, 'renameIfNeeded');
   });
 

@@ -58,7 +58,6 @@ const openedFileName = (result: { current: ReturnType<typeof useFileViewerNaviga
 
 describe('Moving between files in the file viewer', () => {
   beforeEach(() => {
-    vi.restoreAllMocks();
     vi.spyOn(navigationService, 'isCurrentPath').mockReturnValue(false);
   });
 

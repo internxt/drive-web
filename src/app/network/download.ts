@@ -1,7 +1,7 @@
 import { createDecipheriv, Decipher } from 'crypto';
 
 import { buildProgressStream, joinReadableBinaryStreams } from 'services/stream.service';
-import { getFileInfoWithAuth, getFileInfoWithToken, getMirrors, Mirror } from './requests';
+import { getFileInfoWithAuth, getMirrors, Mirror } from './requests';
 
 import { FileVersionOneError } from '@internxt/sdk/dist/network/download';
 import envService from 'services/env.service';
@@ -92,8 +92,6 @@ export interface IDownloadParams {
   fileId: string | null;
   creds?: NetworkCredentials;
   key?: FileKey;
-  token?: string;
-  encryptionKey?: Buffer;
   options?: {
     notifyProgress: DownloadProgressCallback;
     abortController?: AbortController;
@@ -103,17 +101,6 @@ export interface IDownloadParams {
 interface MetadataRequiredForDownload {
   mirrors: Mirror[];
   fileMeta: FileInfo;
-}
-
-async function getRequiredFileMetadataWithToken(
-  bucketId: string,
-  fileId: string,
-  token: string,
-): Promise<MetadataRequiredForDownload> {
-  const fileMeta: FileInfo = await getFileInfoWithToken(bucketId, fileId, token);
-  const mirrors: Mirror[] = await getMirrors(bucketId, fileId, null, token);
-
-  return { fileMeta, mirrors };
 }
 
 async function getRequiredFileMetadataWithAuth(
@@ -156,28 +143,20 @@ export async function multipartDownloadFile(
 }
 
 export async function _downloadFile(params: IDownloadParams): Promise<ReadableStream<Uint8Array>> {
-  const { bucketId, fileId, token, creds } = params;
+  const { bucketId, fileId, creds } = params;
 
-  let metadata: MetadataRequiredForDownload;
-
-  if (creds) {
-    metadata = await getRequiredFileMetadataWithAuth(bucketId, fileId ?? '', creds);
-  } else if (token) {
-    metadata = await getRequiredFileMetadataWithToken(bucketId, fileId ?? '', token);
-  } else {
+  if (!creds) {
     throw new Error('Download error 1');
   }
 
-  const { mirrors, fileMeta } = metadata;
+  const { mirrors, fileMeta } = await getRequiredFileMetadataWithAuth(bucketId, fileId ?? '', creds);
   const downloadUrls: string[] = mirrors.map((m) => m.url);
 
   const index = Buffer.from(fileMeta.index, 'hex');
   const iv = index.slice(0, 16);
   let key: Buffer;
 
-  if (params.encryptionKey) {
-    key = params.encryptionKey;
-  } else if (params.key?.mnemonic) {
+  if (params.key?.mnemonic) {
     key = await generateFileKey(params.key.mnemonic, bucketId, index);
   } else if (params.key?.bucketKey) {
     key = await generateFileKeyFromBucketKey(params.key.bucketKey, index);
@@ -192,6 +171,6 @@ export async function _downloadFile(params: IDownloadParams): Promise<ReadableSt
   );
 
   return buildProgressStream(downloadStream, (readBytes) => {
-    params.options?.notifyProgress(metadata.fileMeta.size, readBytes);
+    params.options?.notifyProgress(fileMeta.size, readBytes);
   });
 }

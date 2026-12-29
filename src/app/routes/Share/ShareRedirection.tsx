@@ -6,10 +6,9 @@ const SharingRedirect = () => {
   const history = useHistory();
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.search).get('token');
     const sharingId = params?.sharingId;
     const action = params?.action;
-    const redirectURL = `/login?sharingId=${sharingId}&action=${action}&token=${token}`;
+    const redirectURL = `/login?sharingId=${sharingId}&action=${action}`;
 
     history.push(redirectURL);
   }, [params, history]);

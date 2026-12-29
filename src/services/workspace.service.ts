@@ -35,6 +35,7 @@ import {
 } from '@internxt/sdk/dist/workspaces';
 import { SdkFactory } from 'app/core/factory/sdk';
 import errorService from 'services/error.service';
+import encryptedStorageService from 'services/encrypted-storage.service';
 import transformItemService from 'app/drive/services/item-transform.service';
 
 export function getWorkspaces(): Promise<WorkspacesResponse> {
@@ -79,11 +80,13 @@ export function inviteUserToTeam(inviteUserBody: InviteMemberBody): Promise<void
   });
 }
 
-export const processInvitation = async (
-  isDeclineAction: boolean,
-  invitationId: string,
-  token: string,
-): Promise<void> => {
+export const processInvitation = async (isDeclineAction: boolean, invitationId: string): Promise<void> => {
+  const token = encryptedStorageService.getToken();
+
+  if (!token) {
+    throw new Error('A session is required to answer a workspace invitation');
+  }
+
   const invitationData = {
     invitationId,
     token,

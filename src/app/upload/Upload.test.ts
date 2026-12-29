@@ -104,7 +104,6 @@ const countUploadsAtTheSameTime = (failingNames: Set<string>) => {
 
 describe('Uploading what the user picked', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     tasksService.clearTasks();
     vi.spyOn(errorService, 'reportError').mockReturnValue();
     vi.mocked(newStorageService.deleteFolderByUuid).mockResolvedValue(undefined as never);
@@ -419,7 +418,6 @@ describe('Uploading what the user picked', () => {
 
 describe('Retrying what failed', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     tasksService.clearTasks();
     vi.spyOn(errorService, 'reportError').mockReturnValue();
     vi.mocked(newStorageService.deleteFolderByUuid).mockResolvedValue(undefined as never);
@@ -828,7 +826,6 @@ const statusOf = (taskId: string) => tasksService.findTask(taskId)?.status;
 describe('Pausing an upload', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.clearAllMocks();
     tasksService.clearTasks();
     vi.spyOn(errorService, 'reportError').mockReturnValue();
     vi.mocked(newStorageService.deleteFolderByUuid).mockResolvedValue(undefined as never);
@@ -839,7 +836,6 @@ describe('Pausing an upload', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   test('When the user pauses a folder, then no new file inside it starts uploading', async () => {
@@ -1109,7 +1105,6 @@ describe('Pausing an upload', () => {
 
 describe('Keeping the tasks list up to date', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     tasksService.clearTasks();
     vi.spyOn(errorService, 'reportError').mockReturnValue();
     fakeFolderCreationTaking();
@@ -1183,7 +1178,6 @@ describe('Several uploads at the same time', () => {
   const fileNames = (prefix: string, count: number) => Array.from({ length: count }, (_, index) => `${prefix}${index}`);
 
   beforeEach(() => {
-    vi.clearAllMocks();
     tasksService.clearTasks();
     vi.spyOn(errorService, 'reportError').mockReturnValue();
     vi.spyOn(QueueUtilsService.instance, 'getConcurrencyUsingPerformance').mockReturnValue(MAX_CONCURRENT_UPLOADS);

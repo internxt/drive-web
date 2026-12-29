@@ -79,7 +79,6 @@ describe('Stream Saver Service', () => {
 
   afterEach(() => {
     document.body.appendChild = originalAppendChild;
-    vi.clearAllMocks();
   });
 
   const createStreamSaverWithoutTransferableStreams = (): StreamSaver => {

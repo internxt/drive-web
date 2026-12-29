@@ -1,24 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import operatingSystemService from './operating-system.service';
 
 describe('operating-system service', () => {
-  const originalNavigator = globalThis.navigator;
-
-  afterEach(() => {
-    Object.defineProperty(globalThis, 'navigator', {
-      value: originalNavigator,
-      writable: true,
-      configurable: true,
-    });
-  });
-
   const mockNavigatorWithAppVersion = (appVersion: string) => {
-    Object.defineProperty(globalThis, 'navigator', {
-      value: {
-        appVersion,
-      },
-      writable: true,
-      configurable: true,
+    vi.stubGlobal('navigator', {
+      appVersion,
     });
   };
 
@@ -29,11 +15,7 @@ describe('operating-system service', () => {
     userAgent?: string;
     appVersion?: string;
   }) => {
-    Object.defineProperty(globalThis, 'navigator', {
-      value: nav,
-      writable: true,
-      configurable: true,
-    });
+    vi.stubGlobal('navigator', nav);
   };
 
   describe('getOperatingSystem', () => {

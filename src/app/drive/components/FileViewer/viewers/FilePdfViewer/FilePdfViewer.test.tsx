@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { PreviewFileItem } from 'app/share/types';
 import FilePdfViewer from './FilePdfViewer';
 
@@ -42,11 +42,6 @@ describe('PDF preview', () => {
   beforeEach(() => {
     activeObservers = 0;
     vi.stubGlobal('IntersectionObserver', CountingIntersectionObserver);
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
   });
 
   test('When the document cannot be read, then the preview is marked as unavailable', async () => {

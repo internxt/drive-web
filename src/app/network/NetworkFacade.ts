@@ -48,7 +48,6 @@ interface UploadMultipartOptions extends UploadOptions {
 
 interface DownloadOptions {
   key?: Buffer;
-  token?: string;
   abortController?: AbortController;
   downloadingCallback?: DownloadProgressCallback;
 }
@@ -318,17 +317,7 @@ export class NetworkFacade {
   ): Promise<ReadableStream> {
     return this.downloadInternal(
       (onDownloadables, onDecrypt) =>
-        downloadFile(
-          fileId,
-          bucketId,
-          mnemonic,
-          this.network,
-          this.cryptoLib,
-          Buffer.from,
-          onDownloadables,
-          onDecrypt,
-          options?.token ? { token: options.token } : undefined,
-        ),
+        downloadFile(fileId, bucketId, mnemonic, this.network, this.cryptoLib, Buffer.from, onDownloadables, onDecrypt),
       options,
     );
   }
@@ -350,7 +339,6 @@ export class NetworkFacade {
           Buffer.from,
           onDownloadables,
           onDecrypt,
-          options?.token ? { token: options.token } : undefined,
         ),
       options,
     );
@@ -410,8 +398,6 @@ export class NetworkFacade {
       fileStream = decryptStream(encryptedContentStreams, (options?.key || key) as Buffer, iv as Buffer, chunkStart);
     };
 
-    const tokenOpts = (options?.token && { token: options.token }) || undefined;
-
     if (options?.bucketKey) {
       await downloadFileWithBucketKey(
         fileId,
@@ -422,7 +408,6 @@ export class NetworkFacade {
         Buffer.from,
         onDownloadables,
         onDecrypt,
-        tokenOpts,
       );
     } else {
       await downloadFile(
@@ -434,7 +419,6 @@ export class NetworkFacade {
         Buffer.from,
         onDownloadables,
         onDecrypt,
-        tokenOpts,
       );
     }
 

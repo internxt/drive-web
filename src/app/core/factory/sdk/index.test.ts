@@ -73,7 +73,7 @@ vi.mock('i18next', () => ({
 
 vi.mock('services/date.service', () => ({
   default: {
-    hasElapsed: vi.fn().mockReturnValue(true),
+    hasElapsed: vi.fn(() => true),
   },
 }));
 

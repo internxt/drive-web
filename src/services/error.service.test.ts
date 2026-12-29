@@ -1,7 +1,7 @@
 import { AppError } from '@internxt/sdk';
 import { AxiosResponseError, AxiosUnknownError } from '@internxt/sdk/dist/shared/types/errors';
 import { AxiosError, AxiosResponse } from 'axios';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import envService from './env.service';
 import errorService from './error.service';
 
@@ -14,10 +14,6 @@ describe('Error Service', () => {
 
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   const createAxiosError = (data: unknown, status?: number, headers?: Record<string, string>): AxiosError => {

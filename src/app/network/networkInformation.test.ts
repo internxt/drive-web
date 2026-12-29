@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getNetworkInformation, logNetworkInfoForUpload } from './networkInformation';
 
 const defineNavigatorConnection = (value: unknown) => {
-  Object.defineProperty(navigator, 'connection', { value, writable: true, configurable: true });
+  vi.spyOn(navigator as Navigator & { connection: unknown }, 'connection', 'get').mockReturnValue(value);
 };
 
 describe('getNetworkInformation', () => {
@@ -64,7 +64,6 @@ describe('getNetworkInformation', () => {
 describe('logNetworkInfoForUpload', () => {
   beforeEach(() => {
     defineNavigatorConnection(undefined);
-    vi.restoreAllMocks();
   });
 
   it('does not call console.log when the Network Information API is not supported', () => {

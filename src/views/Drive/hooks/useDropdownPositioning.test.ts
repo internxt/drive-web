@@ -1,22 +1,13 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { MutableRefObject } from 'react';
 import { useDropdownPositioning } from './useDropdownPositioning';
 
-const originalInnerHeight = window.innerHeight;
 const setRefCurrent = <T>(ref: React.RefObject<T>, value: T) => {
   (ref as MutableRefObject<T | null>).current = value;
 };
 
 describe('Version menu behavior', () => {
-  beforeEach(() => {
-    Object.defineProperty(window, 'innerHeight', { value: originalInnerHeight, writable: true, configurable: true });
-  });
-
-  afterEach(() => {
-    Object.defineProperty(window, 'innerHeight', { value: originalInnerHeight, writable: true, configurable: true });
-  });
-
   it('when clicking inside the menu, then it stays open', () => {
     const { result } = renderHook(() => useDropdownPositioning());
     const dropdownElement = document.createElement('div');
@@ -52,7 +43,7 @@ describe('Version menu behavior', () => {
   });
 
   it('when there is space below the item, then the menu opens below', async () => {
-    Object.defineProperty(window, 'innerHeight', { value: 500, writable: true, configurable: true });
+    vi.stubGlobal('innerHeight', 500);
     const { result } = renderHook(() => useDropdownPositioning());
     const mockItem = {
       getBoundingClientRect: () => ({ bottom: 100 }) as DOMRect,
@@ -69,7 +60,7 @@ describe('Version menu behavior', () => {
   });
 
   it('when space is tight below the item, then the menu opens above', async () => {
-    Object.defineProperty(window, 'innerHeight', { value: 150, writable: true, configurable: true });
+    vi.stubGlobal('innerHeight', 150);
     const { result } = renderHook(() => useDropdownPositioning());
     const mockItem = {
       getBoundingClientRect: () => ({ bottom: 20 }) as DOMRect,
