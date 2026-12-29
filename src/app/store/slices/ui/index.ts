@@ -27,6 +27,7 @@ interface UISliceState {
   isMoveItemsDialogOpen: boolean;
   isClearTrashDialogOpen: boolean;
   isEditFolderNameDialog: boolean;
+  isEditItemNameDialogOpen: boolean;
   isPreferencesDialogOpen: boolean;
   isReachedPlanLimitDialogOpen: boolean;
   isReachedFileSizeLimitDialogOpen: boolean;
@@ -72,6 +73,7 @@ const initialState: UISliceState = {
   isMoveItemsDialogOpen: false,
   isClearTrashDialogOpen: false,
   isEditFolderNameDialog: false,
+  isEditItemNameDialogOpen: false,
   isPreferencesDialogOpen: false,
   isReachedPlanLimitDialogOpen: false,
   isReachedFileSizeLimitDialogOpen: false,
@@ -170,6 +172,9 @@ export const uiSlice = createSlice({
     },
     setIsEditFolderNameDialog: (state: UISliceState, action: PayloadAction<boolean>) => {
       state.isEditFolderNameDialog = action.payload;
+    },
+    setIsEditItemNameDialogOpen: (state: UISliceState, action: PayloadAction<boolean>) => {
+      state.isEditItemNameDialogOpen = action.payload;
     },
     setIsPreferencesDialogOpen: (state: UISliceState, action: PayloadAction<boolean>) => {
       state.isPreferencesDialogOpen = action.payload;
@@ -272,6 +277,7 @@ export const uiSelectors = {
     state.ui.isShareWhithTeamDialogOpen ||
     state.ui.isInvitationsDialogOpen ||
     state.ui.isEditFolderNameDialog ||
+    state.ui.isEditItemNameDialogOpen ||
     state.ui.isMoveItemsDialogOpen ||
     state.ui.isCreateFolderDialogOpen ||
     state.ui.isDeleteItemsDialogOpen ||

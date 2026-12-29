@@ -225,6 +225,33 @@ describe('storage slice', () => {
       expect(nextState.selectedItems).toEqual([selected]);
     });
 
+    test('When an item that is not selected is deselected, then the selection keeps the same reference', () => {
+      const [selected, notSelected] = buildFiles();
+      const stateWithSelection = storageReducer(buildInitialState(), storageActions.selectItems([selected]));
+
+      const nextState = storageReducer(stateWithSelection, storageActions.deselectItems([notSelected]));
+
+      expect(nextState.selectedItems).toBe(stateWithSelection.selectedItems);
+    });
+
+    test('When an item that is already selected is selected again, then it is not duplicated', () => {
+      const [selected] = buildFiles();
+      const stateWithSelection = storageReducer(buildInitialState(), storageActions.selectItems([selected]));
+
+      const nextState = storageReducer(stateWithSelection, storageActions.selectItems([{ ...selected }]));
+
+      expect(nextState.selectedItems).toEqual([selected]);
+    });
+
+    test('When the selection has duplicates of an item and it is deselected, then every duplicate is removed', () => {
+      const [duplicated, other] = buildFiles();
+      const stateWithDuplicates = { ...buildInitialState(), selectedItems: [duplicated, other, { ...duplicated }] };
+
+      const nextState = storageReducer(stateWithDuplicates, storageActions.deselectItems([duplicated]));
+
+      expect(nextState.selectedItems).toEqual([other]);
+    });
+
     test('When an item that is not on trash is popped from trash, then the trash does not change', () => {
       const [onTrash, notOnTrash] = buildFiles();
       const stateWithTrash = storageReducer(buildInitialState(), storageActions.setItemsOnTrash([onTrash]));

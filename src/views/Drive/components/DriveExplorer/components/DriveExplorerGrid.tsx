@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useMemo, useRef } from 'react';
+import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react';
 import { connect } from 'react-redux';
 import { useAppDispatch } from 'app/store/hooks';
 import { fetchSortedFolderContentThunk } from 'app/store/slices/storage/storage.thunks/fetchSortedFolderContentThunk';
@@ -28,13 +28,16 @@ const DriveExplorerGrid: FC<DriveExplorerGridProps> = (props: DriveExplorerGridP
   const [editNameItem, setEditNameItem] = React.useState<DriveItemData | null>(null);
   const dispatch = useAppDispatch();
 
-  function handleMouseEnter() {
-    props.onHoverListItems?.(true);
-  }
+  const onHoverListItemsRef = useRef(props.onHoverListItems);
+  onHoverListItemsRef.current = props.onHoverListItems;
 
-  function handleMouseLeave() {
-    props.onHoverListItems?.(false);
-  }
+  const handleMouseEnter = useCallback(() => {
+    onHoverListItemsRef.current?.(true);
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    onHoverListItemsRef.current?.(false);
+  }, []);
 
   function itemsVisualList(items: DriveItemData[]): JSX.Element[] {
     return items.map((item) => {
