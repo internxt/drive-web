@@ -10,104 +10,38 @@ vi.mock('app/store/slices/workspaces/workspaces.selectors', () => ({
   default: { getSelectedWorkspace: vi.fn(), getWorkspaceCredentials: vi.fn() },
 }));
 
-const mockUploadRetryItem = vi.hoisted(() => vi.fn());
-vi.mock('app/store/slices/storage/hooks/useReduxActions', () => ({
-  useReduxActions: () => ({ uploadRetryItem: mockUploadRetryItem }),
-}));
-
-const aFailedUpload = (name: string, type: string): RetryableTask => ({
-  taskId: 'task-1',
-  type: RetryableTaskType.Upload,
+const aFailedDownload = (): RetryableTask => ({
+  taskId: 'task-2',
+  type: RetryableTaskType.Download,
   params: {
-    filecontent: { content: new File(['content'], name), type, name, size: 1024, parentFolderId: 'folder-1' },
-    parentFolderId: 'folder-1',
-    taskId: 'task-1',
-    userEmail: 'user@example.com',
+    uuid: 'uuid-7',
+    plainName: 'Report',
+    name: 'encrypted',
+    type: 'pdf',
+    size: 10,
+    updatedAt: '2025-01-09',
+    isFolder: false,
   },
   status: RetryableTaskStatus.Failed,
 });
 
-const retryFirstFailedItem = (task: RetryableTask) => {
-  const { result } = renderHook(() => useRetryManagerFailedItems([task]));
-  result.current[0].retry();
-};
-
-describe('Failed items kept by the retry manager', () => {
+describe('Failed downloads kept by the retry manager', () => {
   beforeEach(() => {
     vi.spyOn(RetryManager, 'changeStatus');
-    mockUploadRetryItem.mockReturnValue({ unwrap: async () => undefined });
-  });
-
-  test('When a failed upload is retried, then it is uploaded again into its folder and shown as retrying', async () => {
-    retryFirstFailedItem(aFailedUpload('file', 'txt'));
-
-    expect(RetryManager.changeStatus).toHaveBeenCalledWith('task-1', RetryableTaskStatus.Retrying);
-    await vi.waitFor(() => expect(mockUploadRetryItem).toHaveBeenCalled());
-    expect(mockUploadRetryItem).toHaveBeenCalledWith({
-      uploadFile: expect.any(File),
-      parentFolderId: 'folder-1',
-      taskId: 'task-1',
-      fileType: 'txt',
-    });
-  });
-
-  test.each([
-    { name: 'Screenshot 2026-10-12 at 11.48.02 PM', type: 'png', expected: 'Screenshot 2026-10-12 at 11.48.02 PM.png' },
-    { name: 'Makefile', type: '', expected: 'Makefile' },
-  ])('When a file named "$name" is retried, then it is uploaded with its full original name', async (scenario) => {
-    retryFirstFailedItem(aFailedUpload(scenario.name, scenario.type));
-
-    await vi.waitFor(() => expect(mockUploadRetryItem).toHaveBeenCalled());
-    expect(mockUploadRetryItem.mock.calls[0][0].uploadFile.name).toBe(scenario.expected);
-  });
-
-  test('When retrying an upload fails, then it is shown as failed again', async () => {
-    mockUploadRetryItem.mockReturnValueOnce({ unwrap: () => Promise.reject(new Error('Upload failed')) });
-
-    retryFirstFailedItem(aFailedUpload('file', 'txt'));
-
-    await vi.waitFor(() =>
-      expect(RetryManager.changeStatus).toHaveBeenLastCalledWith('task-1', RetryableTaskStatus.Failed),
-    );
+    vi.mocked(DownloadManager.downloadItem).mockResolvedValue(undefined as never);
   });
 
   test('When a download failed, then it is shown with its decrypted name', () => {
-    const failedDownload: RetryableTask = {
-      taskId: 'task-2',
-      type: RetryableTaskType.Download,
-      params: {
-        plainName: 'Report',
-        name: 'encrypted',
-        type: 'pdf',
-        size: 10,
-        updatedAt: '2025-01-09',
-        isFolder: false,
-      },
-      status: RetryableTaskStatus.Failed,
-    };
-
-    const { result } = renderHook(() => useRetryManagerFailedItems([failedDownload]));
+    const { result } = renderHook(() => useRetryManagerFailedItems([aFailedDownload()]));
 
     expect(result.current[0]).toEqual(expect.objectContaining({ name: 'Report', type: 'pdf', isRetrying: false }));
   });
 
   test('When a failed download is retried, then it is downloaded again and shown as failed if it still is', async () => {
-    const downloadItem = {
-      uuid: 'uuid-7',
-      plainName: 'Report',
-      name: 'encrypted',
-      type: 'pdf',
-      size: 10,
-      updatedAt: '2025-01-09',
-    };
-    const failedDownload: RetryableTask = {
-      taskId: 'task-2',
-      type: RetryableTaskType.Download,
-      params: downloadItem,
-      status: RetryableTaskStatus.Failed,
-    };
+    const failedDownload = aFailedDownload();
+    const { result } = renderHook(() => useRetryManagerFailedItems([failedDownload]));
 
-    retryFirstFailedItem(failedDownload);
+    result.current[0].retry();
 
     expect(RetryManager.changeStatus).toHaveBeenCalledWith('task-2', RetryableTaskStatus.Retrying, { uuid: 'uuid-7' });
     await vi.waitFor(() =>
@@ -116,12 +50,12 @@ describe('Failed items kept by the retry manager', () => {
       }),
     );
     expect(DownloadManager.downloadItem).toHaveBeenCalledWith(
-      expect.objectContaining({ payload: [downloadItem], taskId: 'task-2' }),
+      expect.objectContaining({ payload: [failedDownload.params], taskId: 'task-2' }),
     );
   });
 
-  test('When a failed upload cannot be retried, then it is shown as not retryable', () => {
-    const notRetryable = { ...aFailedUpload('file', 'txt'), retryable: false };
+  test('When a failed download cannot be retried, then it is shown as not retryable', () => {
+    const notRetryable = { ...aFailedDownload(), retryable: false };
 
     const { result } = renderHook(() => useRetryManagerFailedItems([notRetryable]));
 

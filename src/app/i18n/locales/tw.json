@@ -1217,9 +1217,6 @@
     "fetchingFolderContent": "獲取文件夾內容時出錯",
     "togglingFavorite": "更新我的最愛時發生錯誤",
     "togglingSomeFavorites": "部分我的最愛無法更新",
-    "uploadingFolder": "上傳文件夾時出錯",
-    "uploadingFile": "上傳文件時出錯：{{reason}}",
-    "uploadingItems": "部分元素無法上傳",
     "downloadingFile": "下載文件時出錯：{{message}}",
     "downloadingFolder": "下載文件夾時出錯：{{message}}",
     "movingItemInsideItself": "您不能將文件夾移動到其內部",
@@ -1461,7 +1458,6 @@
       "folder-removal-failed": "無法移除已上傳的資料夾"
     },
     "generalErrorMessages": {
-      "retryUploadFailed": "重試上傳時出現問題。請重新上傳",
       "retryDownloadFailed": "重試下載時出現問題。請重新下載",
       "openUploadedFileFailed": "打開檔案時出現問題",
       "openUploadedFolderFailed": "打開資料夾時出現問題"
@@ -1544,7 +1540,6 @@
     "upgradeNow": "立即升級",
     "upgrade": "升級",
     "buyStorage": "立即升級",
-    "buy": "購買",
     "cancel": "取消",
     "create": "創建",
     "save": "保存",
@@ -1943,7 +1938,6 @@
         "current": "當前",
         "upgrade": "升級",
         "downgrade": "降級",
-        "free": "免費獲取最多 10GB",
         "manageBilling": "管理帳單",
         "changeTerm": "變更計費週期",
         "changePlan": "變更方案",
@@ -2044,47 +2038,6 @@
             "bytesTitle": "{{bytes}}",
             "features": ["{{bytes}} 加密雲端儲存空間", "加密 VPN"]
           }
-        },
-        "businessPlanFeaturesList": {
-          "1TB": {
-            "title": "標準版",
-            "features": [
-              "每個使用者 1TB 加密雲端儲存空間",
-              "後量子加密",
-              "零知識加密",
-              "雙重身份驗證",
-              "備份您的電腦",
-              "受密碼保護的檔案分享",
-              "邀請、分享與協作",
-              "符合 GDPR 標準",
-              "CLI 與 WebDAV",
-              "組織管理",
-              "加密 VPN",
-              "防毒",
-              "清理工具"
-            ]
-          },
-          "2TB": {
-            "title": "專業版",
-            "features": [
-              "每個使用者 2TB 加密雲端儲存空間",
-              "後量子加密",
-              "零知識加密",
-              "雙重身份驗證",
-              "檔案版本控制",
-              "備份您的電腦",
-              "受密碼保護的檔案分享",
-              "邀請、分享與協作",
-              "符合 GDPR 標準",
-              "支援 CLI、WebDAV、Rclone 和 NAS",
-              "組織管理",
-              "加密 VPN",
-              "防毒",
-              "清理工具",
-              "Meet",
-              "郵件"
-            ]
-          }
         }
       },
       "security": {
@@ -2106,7 +2059,6 @@
   },
   "workspaces": {
     "workspaces": "工作區",
-    "workspace": "工作區",
     "workspaceTypes": {
       "personal": "個人工作區",
       "business": "商務工作區"

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, Mock } from 'vitest';
-import { getTrash, getTrashPaginated, getWorkspaceTrashPaginated } from './getTrash.service';
+import { getTrashPaginated, getWorkspaceTrashPaginated } from './getTrash.service';
 import errorService from 'services/error.service';
 import localStorageService from 'services/local-storage.service';
 import workspacesService from 'services/workspace.service';
@@ -68,28 +68,6 @@ vi.mock('i18next', () => ({
 }));
 
 describe('get_trash', () => {
-  describe('getTrash', () => {
-    it('should fetch trash items and dispatch them to store', async () => {
-      const mockFiles = [{ id: 1, name: 'file1' }];
-      const mockFolders = [{ id: 2, name: 'folder1' }];
-      const mockGetTrash = vi.fn().mockResolvedValue({
-        files: mockFiles,
-        children: mockFolders,
-      });
-
-      mockSdkFactory({ createTrashClient: { getTrash: mockGetTrash } });
-
-      await getTrash();
-
-      expect(mockGetTrash).toHaveBeenCalled();
-      expect(mockFolders[0]).toHaveProperty('isFolder', true);
-      expect(store.dispatch).toHaveBeenCalledWith(storageActions.clearSelectedItems());
-      expect(store.dispatch).toHaveBeenCalledWith(
-        storageActions.setItemsOnTrash(expect.arrayContaining([...mockFiles, ...mockFolders])),
-      );
-    });
-  });
-
   describe('getTrashPaginated', () => {
     it('should fetch paginated trash folders', async () => {
       const mockResult = [{ plainName: 'folder1', id: 1 }];

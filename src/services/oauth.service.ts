@@ -141,28 +141,8 @@ export const sendAuthSuccess = (user: UserSettings, newToken: string): boolean =
   }
 };
 
-/**
- * Checks if the current page was opened as an OAuth popup
- *
- * @returns {boolean} True if window.opener exists
- */
-export const isOAuthPopup = (): boolean => {
-  return !!window.opener;
-};
-
-/**
- * Gets the list of allowed target origins (for configuration/debugging)
- *
- * @returns {string[]} Array of allowed origins
- */
-export const getAllowedOrigins = (): string[] => {
-  return [...ALLOWED_TARGET_ORIGINS];
-};
-
 const oauthService = {
   sendAuthSuccess,
-  isOAuthPopup,
-  getAllowedOrigins,
   OAuthMessageType,
 };
 

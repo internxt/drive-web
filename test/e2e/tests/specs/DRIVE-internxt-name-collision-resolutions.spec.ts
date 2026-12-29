@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../helper/fixtures';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -6,7 +6,6 @@ import {
   buildExistingFile,
   buildExistingFolder,
   buildTrashedFile,
-  failMovesOf,
   MoveRequest,
   ROOT_FOLDER_UUID,
   TrashedFile,
@@ -89,8 +88,6 @@ const createPhotosDirectory = () => {
 };
 
 test.describe('Internxt name collision resolutions', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   test('TC1: Validate that keeping both on a duplicated file uploads it under a numbered name', async ({ page }) => {
     const { drivePage, collisionDialog, requests } = await openMockedDrive(page, existingDrive);
 
@@ -307,8 +304,8 @@ test.describe('Internxt name collision resolutions', () => {
       const { drivePage, collisionDialog, requests } = await openMockedDrive(page, {
         ...driveWithTrash,
         trashedFiles: [trashedReport, trashedOther],
+        failingMoveUuids: [trashedOther.uuid],
       });
-      const rejectedMoves = await failMovesOf(page, trashedOther);
 
       await drivePage.openTrash();
       await expect(drivePage.fileRow('report.txt')).toHaveCount(1);
@@ -323,7 +320,7 @@ test.describe('Internxt name collision resolutions', () => {
 
       await collisionDialog.expectClosed();
       await expect
-        .poll(() => rejectedMoves, { timeout: 10000 })
+        .poll(() => requests.rejectedMoves, { timeout: 10000 })
         .toEqual([{ uuid: trashedOther.uuid, destinationFolder: archive.uuid, name: 'other (1)' }]);
       await drivePage.expectListedItems(['other.txt']);
       expect(requests.moves).toEqual([

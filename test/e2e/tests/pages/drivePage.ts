@@ -173,7 +173,7 @@ export class DrivePage {
     await this.itemsCheckbox.nth(+randomNumber).check();
   }
   async clickOnSendToTrashButton() {
-    expect(this.sendToTrashHeaderButton).toBeVisible();
+    await expect(this.sendToTrashHeaderButton).toBeVisible();
     await this.sendToTrashHeaderButton.click();
     await expect(this.movingToTrashAndMovedSign).toBeVisible();
     const movingToTrashSign = await this.movingToTrashAndMovedSign.textContent();

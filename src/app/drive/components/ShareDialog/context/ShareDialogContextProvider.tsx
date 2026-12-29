@@ -6,7 +6,6 @@ import {
   ShareDialogContextProps,
   ActionTypes,
 } from './ShareDialogContext';
-import { UserRole } from '../types';
 
 const initialState: ShareDialogState = {
   view: 'general',
@@ -56,16 +55,6 @@ const reducer = (state: ShareDialogState, action: ShareDialogAction): ShareDialo
 
     case ActionTypes.SET_CURRENT_USER_FOLDER_ROLE:
       return { ...state, currentUserFolderRole: action.payload };
-
-    case ActionTypes.UPDATE_USER_ROLE:
-      return {
-        ...state,
-        invitedUsers: state.invitedUsers.map((user) =>
-          user.email === action.payload.email
-            ? { ...user, roleId: action.payload.roleId, roleName: action.payload.roleName as UserRole }
-            : user,
-        ),
-      };
 
     case ActionTypes.REMOVE_USER:
       return {

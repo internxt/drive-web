@@ -1,4 +1,5 @@
-import { expect, Page, test } from '@playwright/test';
+import { Page } from '@playwright/test';
+import { expect, test } from '../helper/fixtures';
 import { readFileSync } from 'fs';
 import { MAX_CONVERTIBLE_IMAGE_PREVIEW_BYTES } from 'app/drive/components/FileViewer/utils/fileViewerConstants';
 import { buildTiff, concatBytes } from 'testUtils/imageBuilders';
@@ -106,7 +107,6 @@ const uploadAndOpen = async (page: Page, file: UploadFile, options?: MockedDrive
 };
 
 test.describe('Internxt RAW/TIFF image preview', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
   test.skip(({ browserName }) => browserName !== 'chromium', 'bridge relay (upload worker PUT) is Chromium-only');
 
   test('when a TIFF file is uploaded and opened, then the viewer shows the converted image', async ({ page }) => {

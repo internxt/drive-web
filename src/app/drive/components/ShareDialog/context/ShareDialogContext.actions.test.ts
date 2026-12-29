@@ -57,10 +57,6 @@ describe('Actions for Share Dialog', () => {
       type: ActionTypes.SET_CURRENT_USER_FOLDER_ROLE,
       payload: 'owner',
     });
-    expect(actions.updateUserRole({ email: 'user@example.com', roleId: '1', roleName: 'editor' })).toEqual({
-      type: ActionTypes.UPDATE_USER_ROLE,
-      payload: { email: 'user@example.com', roleId: '1', roleName: 'editor' },
-    });
     expect(actions.removeUser('user@example.com')).toEqual({
       type: ActionTypes.REMOVE_USER,
       payload: 'user@example.com',

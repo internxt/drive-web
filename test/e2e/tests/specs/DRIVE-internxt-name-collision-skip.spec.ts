@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../helper/fixtures';
 import { buildExistingFile } from '../helper/driveRouteMocks';
 import { buildUploadFile, openMockedDrive } from '../helper/mockedDrive';
 import { staticData } from '../helper/staticData';
@@ -17,8 +17,6 @@ const allOptions = [
 ];
 
 test.describe('Internxt name collision skip option', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   let drive: Awaited<ReturnType<typeof openMockedDrive>>;
 
   test.beforeEach('Logging in with existing files in Drive', async ({ page }) => {

@@ -64,9 +64,8 @@ export class SignUpPage {
   async clickOnCreateAccountButton() {
     const createAccountbuttonText = await this.createAccountButtonText.textContent();
     expect(createAccountbuttonText).toEqual('Create account');
-    expect(this.createAccountButton).toBeEnabled();
+    await expect(this.createAccountButton).toBeEnabled();
     await this.createAccountButton.click();
-    await this.page.waitForTimeout(1000);
   }
   async UserAlreadyExistAssertion() {
     await this.userAlreadyRegistered.waitFor({ state: 'visible' });

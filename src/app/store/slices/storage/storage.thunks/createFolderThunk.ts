@@ -13,7 +13,6 @@ import workspacesSelectors from '../../workspaces/workspaces.selectors';
 import { StorageState } from '../storage.model';
 
 interface CreateFolderThunkOptions {
-  relatedTaskId: string;
   showErrors: boolean;
 }
 
@@ -26,8 +25,7 @@ interface CreateFolderPayload {
 
 export const createFolderThunk = createAsyncThunk<DriveFolderData, CreateFolderPayload, { state: RootState }>(
   'storage/createFolder',
-  async ({ folderName, parentFolderId, options }: CreateFolderPayload, { getState, dispatch }) => {
-    options = Object.assign({ showErrors: true }, options || {});
+  async ({ folderName, parentFolderId }: CreateFolderPayload, { getState, dispatch }) => {
     const currentFolderId = storageSelectors.currentFolderId(getState());
     const selectedWorkspace = workspacesSelectors.getSelectedWorkspace(getState());
     const workspaceId = selectedWorkspace?.workspace?.id;
@@ -45,7 +43,6 @@ export const createFolderThunk = createAsyncThunk<DriveFolderData, CreateFolderP
       }
 
       const taskId = tasksService.create<CreateFolderTask>({
-        relatedTaskId: options.relatedTaskId,
         action: TaskType.CreateFolder,
         folderName: folderName,
         parentFolderId: parentFolderId,

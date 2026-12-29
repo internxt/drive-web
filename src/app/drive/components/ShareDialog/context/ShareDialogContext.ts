@@ -33,7 +33,6 @@ export type ShareDialogAction =
   | { type: 'SET_SHARING_META'; payload: SharingMeta | null }
   | { type: 'SET_INVITED_USERS'; payload: InvitedUserProps[] }
   | { type: 'SET_CURRENT_USER_FOLDER_ROLE'; payload?: string }
-  | { type: 'UPDATE_USER_ROLE'; payload: { email: string; roleId: string; roleName: string } }
   | { type: 'REMOVE_USER'; payload: string }
   | { type: 'SET_SELECTED_USER_LIST_INDEX'; payload: number | null }
   | { type: 'SET_USER_OPTIONS_EMAIL'; payload?: InvitedUserProps }
@@ -55,7 +54,6 @@ export const ActionTypes = {
   SET_SHARING_META: 'SET_SHARING_META',
   SET_INVITED_USERS: 'SET_INVITED_USERS',
   SET_CURRENT_USER_FOLDER_ROLE: 'SET_CURRENT_USER_FOLDER_ROLE',
-  UPDATE_USER_ROLE: 'UPDATE_USER_ROLE',
   REMOVE_USER: 'REMOVE_USER',
   SET_SELECTED_USER_LIST_INDEX: 'SET_SELECTED_USER_LIST_INDEX',
   SET_USER_OPTIONS_EMAIL: 'SET_USER_OPTIONS_EMAIL',

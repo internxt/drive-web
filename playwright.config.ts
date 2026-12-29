@@ -21,8 +21,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  /* GitHub's ubuntu runners for public repositories have 4 vCPUs. */
+  workers: process.env.CI ? 4 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
@@ -39,22 +39,15 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
-      name: 'setup',
-      testMatch: /.*\.setup\.ts/,
-      testDir: './test/e2e/tests/specs',
-    },
-    {
       name: 'Internxt E2E tests on chromium',
       testDir: './test/e2e/tests/specs',
-      use: { ...devices['Desktop Chrome'], storageState: './test/e2e/tests/specs/playwright/auth/user.json' },
-      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'Internxt E2E tests on firefox',
       testDir: './test/e2e/tests/specs',
-      use: { ...devices['Desktop Firefox'], storageState: './test/e2e/tests/specs/playwright/auth/user.json' },
-      dependencies: ['setup'],
+      use: { ...devices['Desktop Firefox'] },
     },
 
     // {
@@ -75,16 +68,6 @@ export default defineConfig({
     // },
 
     /* Test against branded browsers. */
-    {
-      name: 'Internxt E2E tests on Edge',
-      testDir: './test/e2e/tests/specs',
-      use: {
-        ...devices['Desktop Edge'],
-        channel: 'msedge',
-        storageState: './test/e2e/tests/specs/playwright/auth/user.json',
-      },
-      dependencies: ['setup'],
-    },
     // {
     //   name: 'Google Chrome',
     //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
