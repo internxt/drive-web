@@ -30,7 +30,8 @@ describe('Formatting the price to have 2 decimals', () => {
     expect(formatPrice(10.0000001)).toBe('10');
   });
 
-  test('When there is a floating point precision error (19.99 * 100 = 1998.999... in JS), then it truncates to 2 decimals (19.99 -> 19.98)', () => {
-    expect(formatPrice(19.99)).toBe('19.98');
+  test('When multiplying the price by 100 has a floating point error (19.99 * 100 = 1998.999... in JS), then the price is kept (19.99 -> 19.99)', () => {
+    expect(formatPrice(19.99)).toBe('19.99');
+    expect(formatPrice(4.35)).toBe('4.35');
   });
 });

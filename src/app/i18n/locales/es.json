@@ -226,6 +226,9 @@
     "billingTermSelector": {
       "title": "Elige el periodo de facturación",
       "monthly": "Mensual",
+      "annual": "Anual",
+      "biennial": "Bianual",
+      "triennial": "Trianual",
       "monthlyDescription": "Se factura cada mes",
       "monthlyCommitmentDescription": "Se factura cada mes, permanencia de 12 meses",
       "years_one": "{{count}} año",
@@ -636,7 +639,7 @@
             "commitment": {
               "firstMonthDescription": "Como todavía estás en tu período de prueba de 30 días, tu cancelación será inmediata. Ya no se te cobrará y tu cuenta volverá al plan gratuito de 1 GB ahora."
             },
-            "directCancellationDescription": "Estás a punto de cancelar tu suscripción. Perderás el acceso a tu plan y tu cuenta volverá al plan gratuito. Por favor, confirma tu elección para continuar.",
+            "directCancellationDescription": "Estás a punto de cancelar tu suscripción. Se cancelará de inmediato: perderás el acceso a tu plan y tu cuenta volverá al plan gratuito. Por favor, confirma tu elección para continuar.",
             "keepSubscription": "Mantener suscripción",
             "cancelSubscription": "Cancelar suscripción",
             "infoBox": {

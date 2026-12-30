@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import i18next from 'i18next';
 import { I18nextProvider } from 'react-i18next';
-import { UserType } from '@internxt/sdk/dist/drive/payments/types/types';
+import { CouponCodeData, UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import { PriceWithTax } from '@internxt/sdk/dist/payments/types';
 import { TranslationProvider } from 'app/i18n/provider/TranslationProvider';
 import enJson from 'app/i18n/locales/en.json';
@@ -37,6 +37,7 @@ const THREE_YEARS_TERM: BillingTerm = {
   intervalCount: 3,
   hasCommitment: false,
   amount: 199.99,
+  amountWithDiscount: 199.99,
   currency: 'eur',
   isDisabled: false,
 };
@@ -47,11 +48,16 @@ const MONTHLY_WITH_COMMITMENT_TERM: BillingTerm = {
   intervalCount: 1,
   hasCommitment: true,
   amount: 9.99,
+  amountWithDiscount: 9.99,
   currency: 'eur',
   isDisabled: false,
 };
 
-const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
+const MONTHLY_TERM: BillingTerm = { ...MONTHLY_WITH_COMMITMENT_TERM, hasCommitment: false };
+
+const ANNUAL_BILLED_MONTHLY_NOTICE = /^Annual plan, billed at/;
+
+const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm, couponCodeData?: CouponCodeData) => {
   void i18next.init({ lng: 'en', resources: { en: { translation: enJson } }, initAsync: false });
 
   render(
@@ -63,6 +69,7 @@ const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
           onRemoveAppliedCouponCode={vi.fn()}
           onCouponInputChange={vi.fn()}
           selectedTerm={selectedTerm}
+          couponCodeData={couponCodeData}
         />
       </TranslationProvider>
     </I18nextProvider>,
@@ -70,10 +77,24 @@ const renderCard = (selectedPlan: PriceWithTax, selectedTerm?: BillingTerm) => {
 };
 
 describe('Checkout summary of the plan being bought', () => {
-  test('When the plan is billed every few years, then the summary says how many years it covers', () => {
+  test('When a coupon is applied, then the summary shows the price, taxes and total charged by the backend', () => {
+    const monthlyWithCoupon: PriceWithTax = {
+      ...MONTHLY_PLAN,
+      taxes: { tax: 63, decimalTax: 0.63, amountWithTax: 363, decimalAmountWithTax: 3.63 },
+    };
+
+    renderCard(monthlyWithCoupon, MONTHLY_TERM, { codeId: 'promo', codeName: '70OFF', percentOff: 70 });
+
+    expect(screen.getByText('€3')).toBeInTheDocument();
+    expect(screen.getByText('€0.63')).toBeInTheDocument();
+    expect(screen.getByText('€3.63')).toBeInTheDocument();
+    expect(screen.queryByText('€2.99')).not.toBeInTheDocument();
+  });
+
+  test('When the plan is billed every few years, then the summary names the term and says how often it is billed', () => {
     renderCard(YEARLY_PLAN, THREE_YEARS_TERM);
 
-    expect(screen.getByText((text) => text.endsWith(' 3 years') && !text.startsWith('Billed'))).toBeInTheDocument();
+    expect(screen.getByText((text) => text.endsWith(' Triennial'))).toBeInTheDocument();
     expect(screen.getByText('Billed every 3 years')).toBeInTheDocument();
   });
 
@@ -96,5 +117,24 @@ describe('Checkout summary of the plan being bought', () => {
 
     expect(screen.getByText(/annual$/)).toBeInTheDocument();
     expect(screen.getByText('Billed monthly')).toBeInTheDocument();
+  });
+
+  test('When the monthly term without commitment is chosen, then the summary does not present it as an annual plan', () => {
+    renderCard(MONTHLY_PLAN, MONTHLY_TERM);
+
+    expect(screen.getByText('Billed every month')).toBeInTheDocument();
+    expect(screen.queryByText(ANNUAL_BILLED_MONTHLY_NOTICE)).not.toBeInTheDocument();
+  });
+
+  test('When the monthly term with a commitment is chosen, then the summary explains it is an annual plan billed monthly', () => {
+    renderCard(MONTHLY_PLAN, MONTHLY_WITH_COMMITMENT_TERM);
+
+    expect(screen.getByText(ANNUAL_BILLED_MONTHLY_NOTICE)).toBeInTheDocument();
+  });
+
+  test('When a monthly price is bought from a link without choosing a term, then the summary still explains it is an annual plan billed monthly', () => {
+    renderCard(MONTHLY_PLAN);
+
+    expect(screen.getByText(ANNUAL_BILLED_MONTHLY_NOTICE)).toBeInTheDocument();
   });
 });

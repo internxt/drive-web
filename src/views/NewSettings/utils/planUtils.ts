@@ -9,6 +9,7 @@ import { bytesToString } from 'app/drive/services/size.service';
 import { t } from 'i18next';
 import { FreeStoragePlan } from 'app/drive/types';
 import moneyService from 'views/Checkout/services/currency.service';
+import { formatPrice } from 'views/Checkout/utils';
 import { ChangePlanType } from '../components/Sections/Account/Plans/components/PlanCard';
 
 function displayAmount(value: number, decimalPoints = 2) {
@@ -189,7 +190,7 @@ const getPlanInfo = (storagePlan: StoragePlan | null) => {
   if (!storagePlan) return t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.free');
 
   const formatAmount = (amount: number) =>
-    `${Math.trunc(amount * 100) / 100} ${moneyService.getCurrencySymbol(storagePlan.currency)}`;
+    `${formatPrice(amount)} ${moneyService.getCurrencySymbol(storagePlan.currency)}`;
   const perMonth = `${formatAmount(storagePlan.monthlyPrice)}/${t('views.account.tabs.billing.cancelSubscriptionModal.infoBox.month')}`;
 
   if (storagePlan.commitment?.enabled) {

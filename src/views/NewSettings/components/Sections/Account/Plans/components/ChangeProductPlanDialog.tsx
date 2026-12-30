@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Button, Modal } from '@internxt/ui';
 import { UserSubscription, UserType } from '@internxt/sdk/dist/drive/payments/types/types';
 import { bytesToString } from 'app/drive/services/size.service';
@@ -174,7 +175,7 @@ const ChangeProductPlanDialog = ({
     );
   };
 
-  return (
+  return createPortal(
     <Modal isOpen onClose={onClose} preventClosing={isChangingPlan} maxWidth="max-w-xl">
       <div className="flex flex-col space-y-4">
         <h3 className="text-2xl font-medium text-gray-100">
@@ -222,7 +223,8 @@ const ChangeProductPlanDialog = ({
           </Button>
         </div>
       </div>
-    </Modal>
+    </Modal>,
+    document.body,
   );
 };
 

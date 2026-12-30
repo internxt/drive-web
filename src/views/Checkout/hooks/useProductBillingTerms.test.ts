@@ -326,6 +326,19 @@ describe('Billing terms of a product in the checkout', () => {
       });
     });
 
+    test('When a coupon is applied, then each term shows its price with the coupon and the summary keeps the full price to discount', async () => {
+      vi.spyOn(checkoutService, 'getProductPrices').mockResolvedValue(ESSENTIAL_PRICES_WITH_COUPON);
+
+      const { result } = renderTerms({ promoCodeName: 'DISCOUNT20', selectedPriceId: 'price_3_years' });
+
+      await waitFor(() => expect(result.current.selectedPlan).toBeDefined());
+      const threeYears = result.current.billingTerms?.find((term) => term.priceId === 'price_3_years');
+      const oneYear = result.current.billingTerms?.find((term) => term.priceId === 'price_1_year');
+      expect(threeYears?.amountWithDiscount).toBe(159.99);
+      expect(oneYear?.amountWithDiscount).toBe(89.99);
+      expect(result.current.selectedPlan?.price.decimalAmount).toBe(199.99);
+    });
+
     test('When the prices with a new coupon are still loading, then the plan keeps the previous prices', async () => {
       vi.spyOn(checkoutService, 'getProductPrices')
         .mockResolvedValueOnce(ESSENTIAL_PRICES)

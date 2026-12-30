@@ -62,6 +62,14 @@ describe('planUtils', () => {
 
       expect(getPlanInfo(null)).toBe('views.account.tabs.billing.cancelSubscriptionModal.infoBox.free');
     });
+
+    it('When the price has cents that floating point cannot represent exactly, then the exact price is shown', () => {
+      const monthlyPlan = { monthlyPrice: 19.99, currency: 'eur', renewalPeriod: RenewalPeriod.Monthly } as any;
+      const annualPlan = { price: 4.35, currency: 'eur', renewalPeriod: RenewalPeriod.Annually } as any;
+
+      expect(getPlanInfo(monthlyPlan)).toContain('19.99 ');
+      expect(getPlanInfo(annualPlan)).toContain('4.35 ');
+    });
   });
 
   describe('determineSubscriptionChangeType', () => {
