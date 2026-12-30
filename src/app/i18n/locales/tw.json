@@ -1534,7 +1534,7 @@
     "change": "更改",
     "download": "下載",
     "downloading": "下載中",
-    "downloadingItems": "正在下載 {{Items}} 項目...",
+    "downloadingItems": "正在下載 {{nItems}} 項目...",
     "downloaded": "已下載",
     "view": "預覽",
     "upgradeNow": "立即升級",

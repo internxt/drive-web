@@ -28,6 +28,7 @@ import errorService from 'services/error.service';
 import workspacesService from 'services/workspace.service';
 import { downloadFolderAsZip } from 'app/drive/services/folder.service';
 import { DownloadManager } from '../../network/DownloadManager';
+import { DownloadFileOptions } from 'app/network/download/v2';
 import downloadService from 'app/drive/services/download.service';
 import { DownloadSupport, downloadToFs, getDownloadSupport } from 'app/drive/services/download.service/downloadFile';
 import { FlatFolderZip } from 'services/zip.service';
@@ -483,6 +484,7 @@ class DirectoryPublicSharedFolderIterator implements Iterator<SharedFolders> {
 interface PublicSharedFilesQuery extends PublicSharingAuth {
   directoryId: string;
   resourcesToken?: string;
+  getDownloadOptions: () => DownloadFileOptions;
 }
 
 class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
@@ -497,7 +499,7 @@ class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
   }
 
   async next() {
-    const { directoryId, resourcesToken, sharingId, code, accessToken } = this.queryValues;
+    const { directoryId, resourcesToken, sharingId, code, accessToken, getDownloadOptions } = this.queryValues;
 
     const items = await getPublicSharedFolderContent(
       directoryId,
@@ -516,7 +518,7 @@ class DirectoryPublicSharedFilesIterator implements Iterator<SharedFiles> {
     const files = items.items.map((file) => ({
       ...file,
       name: file?.plainName ?? file.name,
-      downloadFile: () => pageDownloader.downloadFile(file.uuid, Number(file.size)),
+      downloadFile: () => pageDownloader.downloadFile(file.uuid, Number(file.size), getDownloadOptions()),
     }));
     this.page += 1;
     const done = files.length < this.itemsPerPage;
@@ -648,6 +650,9 @@ export async function downloadPublicSharedItems({
   accessToken,
   resourcesToken,
   updateNumItems,
+  onProgress,
+  onZipProgress,
+  abortController,
 }: {
   items: AdvancedSharedItem[];
   sharingId: string;
@@ -655,9 +660,27 @@ export async function downloadPublicSharedItems({
   accessToken?: string;
   resourcesToken?: string;
   updateNumItems?: () => void;
+  /** Only reported when a single file is downloaded, because the total size of a zip is unknown */
+  onProgress?: (downloadedRatio: number) => void;
+  onZipProgress?: (downloadedBytes: number) => void;
+  abortController?: AbortController;
 }): Promise<void> {
   const initPage = 0;
   const itemsPerPage = 15;
+  let zipDownloadedBytes = 0;
+
+  const getZipFileOptions = (): DownloadFileOptions => {
+    let fileDownloadedBytes = 0;
+
+    return {
+      abortController,
+      notifyProgress: (_totalBytes, downloadedBytes) => {
+        zipDownloadedBytes += downloadedBytes - fileDownloadedBytes;
+        fileDownloadedBytes = downloadedBytes;
+        onZipProgress?.(zipDownloadedBytes);
+      },
+    };
+  };
 
   const createFoldersIterator = (directoryUuid: string, token?: string) => {
     return new DirectoryPublicSharedFolderIterator(
@@ -669,7 +692,14 @@ export async function downloadPublicSharedItems({
 
   const createFilesIterator = (directoryUuid: string, token?: string) => {
     return new DirectoryPublicSharedFilesIterator(
-      { directoryId: directoryUuid, resourcesToken: token ?? resourcesToken, sharingId, code, accessToken },
+      {
+        directoryId: directoryUuid,
+        resourcesToken: token ?? resourcesToken,
+        sharingId,
+        code,
+        accessToken,
+        getDownloadOptions: getZipFileOptions,
+      },
       initPage,
       itemsPerPage,
     );
@@ -685,14 +715,14 @@ export async function downloadPublicSharedItems({
     batchFileUuids.forEach((uuid) => downloaderByFileUuid.set(uuid, batchDownloader));
   }
 
-  const downloadFileStream = async (file: AdvancedSharedItem) => {
+  const downloadFileStream = async (file: AdvancedSharedItem, options: DownloadFileOptions) => {
     const fileDownloader = downloaderByFileUuid.get(file.uuid);
 
     if (!fileDownloader) {
       return new Blob([]).stream();
     }
 
-    return fileDownloader.downloadFile(file.uuid, Number(file.size));
+    return fileDownloader.downloadFile(file.uuid, Number(file.size), options);
   };
 
   if (items.length === 1 && !items[0].isFolder) {
@@ -701,7 +731,12 @@ export async function downloadPublicSharedItems({
       filename: getPublicItemDownloadName(file),
       size: Number(file.size),
       isEmptyFile: !hasNetworkContent(file),
-      getSource: () => downloadFileStream(file),
+      abortController,
+      getSource: () =>
+        downloadFileStream(file, {
+          abortController,
+          notifyProgress: (totalBytes, downloadedBytes) => onProgress?.(downloadedBytes / totalBytes),
+        }),
     });
     updateNumItems?.();
     return;
@@ -715,27 +750,32 @@ export async function downloadPublicSharedItems({
       filesIterator: createFilesIterator,
       updateProgress: () => {},
       updateNumItems: updateNumItems ?? (() => {}),
+      abortController,
       options: destination ? { isPublicShare: true, destination, closeWhenFinished: false } : { isPublicShare: true },
     });
 
   if (items.length === 1) {
     await downloadFolderToZip(items[0]);
-    return;
-  }
+  } else {
+    const zip = new FlatFolderZip('Internxt', { abortController });
 
-  const zip = new FlatFolderZip('Internxt', {});
-
-  for (const item of items) {
-    if (item.isFolder) {
-      await downloadFolderToZip(item, zip);
-    } else {
-      const fileStream = await downloadFileStream(item);
-      zip.addFile(getPublicItemDownloadName(item), fileStream);
-      updateNumItems?.();
+    for (const item of items) {
+      if (item.isFolder) {
+        await downloadFolderToZip(item, zip);
+      } else {
+        const fileStream = await downloadFileStream(item, getZipFileOptions());
+        zip.addFile(getPublicItemDownloadName(item), fileStream);
+        updateNumItems?.();
+      }
     }
+
+    await zip.close();
   }
 
-  await zip.close();
+  // An aborted zip ends without an error, even when it was aborted because a download failed
+  if (abortController?.signal.aborted) {
+    throw new Error(t('tasks.messages.failedToDownload'));
+  }
 }
 
 export async function downloadPublicSharedFolder({

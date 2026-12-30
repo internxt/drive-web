@@ -1514,7 +1514,7 @@
     "change": "Изменить",
     "download": "Загрузить",
     "downloading": "Загрузка",
-    "downloadingItems": "Загрузка элементов {{Items}}...",
+    "downloadingItems": "Загрузка элементов {{nItems}}...",
     "downloaded": "Загружено",
     "view": "Предварительный просмотр",
     "upgradeNow": "Обновить сейчас",
